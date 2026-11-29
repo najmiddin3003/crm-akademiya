@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import V2DateField from "@/components/v2/form/V2DateField";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import { fieldCls } from "@/components/v2/form/fields";
+import { useShell } from "@/components/v2/shell/ShellContext";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { dayMonthLabel } from "@/components/v2/ui/V2DateRange";
 import { ROW_TINT } from "@/components/v2/ui/table";
@@ -18,6 +19,7 @@ import { uzDateIso } from "@/lib/uzTime";
 import {
   EMPTY_CELLS,
   UB_MAJ_SHORT,
+  UB_REMOVE_ADMIN_ONLY,
   avgOf,
   cellsCalc,
   cellsEmpty,
@@ -134,6 +136,7 @@ export default function UbEntry({
 }) {
   const { t, lang } = useT();
   const { showSuccess, showError } = useToast();
+  const { isAdmin } = useShell();
 
   const [edits, setEdits] = useState<Record<number, DraftCells>>(() => {
     const out: Record<number, DraftCells> = {};
@@ -261,6 +264,10 @@ export default function UbEntry({
     if (!payload.length) {
       showError(t("Saqlanadigan o'zgarish yo'q"));
       return;
+    }
+    // Saqlangan natijani bo'shatish = o'chirish — faqat rahbar (server ham 403 beradi).
+    if (!isAdmin && dirtyRows.some((v, i) => v.r.saved && cellsEmpty(payload[i]))) {
+      return showError(t(UB_REMOVE_ADMIN_ONLY));
     }
     const needDir = payload.some((p) => !cellsEmpty(p) && (!p.b1s || !p.b2s));
     if (needDir) return showError(t("Yo'nalishni tanlang — 1-blok va 2-blok fani"));

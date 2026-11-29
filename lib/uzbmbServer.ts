@@ -6,6 +6,7 @@ import { uzStamp } from "@/lib/uzTime";
 import {
   DATE_RE,
   UB_DEFAULT_SCHEME,
+  UB_REMOVE_ADMIN_ONLY,
   UB_DEFAULT_SUBJECTS,
   blockSubjects,
   cellsCalc,
@@ -318,6 +319,8 @@ export async function saveSheet(
   testId: number,
   input: unknown,
   author: string,
+  /** Bo'sh qator bilan BOR natijani o'chirish — faqat rahbar (admin), 29.11.2026. */
+  opts: { canRemove: boolean },
 ): Promise<{ ok: true; saved: number; removed: number; skipped: number; results: UbResult[] } | Fail> {
   const test = await findTest(db, scope, testId);
   if (!test) return fail("Test topilmadi", 404);
@@ -368,6 +371,11 @@ export async function saveSheet(
   ]);
   const nameOf = new Map(pupils.map((p) => [Number(p.id), pupilFullName({ firstName: String(p.firstName ?? ""), lastName: String(p.lastName ?? "") })]));
   const exOf = new Map(existing.map((d) => [Number(d.pupilId), d]));
+  // Kiritilgan natijani o'chirish (bo'sh qator) — faqat rahbar. Hech narsa yozilishidan OLDIN
+  // tekshiriladi: varaqning qolgan o'zgarishlari ham saqlanmaydi, yarim saqlanish bo'lmaydi.
+  if (!opts.canRemove && rows.some((r) => r.clear && exOf.has(r.pupilId) && nameOf.has(r.pupilId))) {
+    return fail(UB_REMOVE_ADMIN_ONLY, 403);
+  }
   const branchId = Number.isFinite(Number(group.branchId)) ? Number(group.branchId) : branchForInsert(scope);
   const now = uzStamp();
 

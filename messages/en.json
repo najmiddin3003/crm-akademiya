@@ -6441,6 +6441,8 @@
   "Arxivda — Sarhisob ro'yxati, ko'rsatkichlar va ochiq sahifada ko'rinmaydi. Tangalar va botdagi natija o'zgarmagan.": "Archived — hidden from the Summary list, stats and the public page. Coins and the bot result are unchanged.",
   "Sarhisob topilmadi": "Summary not found",
   "Sarhisobni faqat rahbar (administrator) o'chira oladi": "Only the head (administrator) can delete a summary",
+  "Natijani faqat rahbar (administrator) o'chira oladi": "Only the head (administrator) can delete a result",
+  "Kiritilgan natijani faqat rahbar (administrator) o'chira oladi. Bo'shatilgan qatorni qayta to'ldiring.": "Only the head (administrator) can delete an entered result. Fill the cleared row back in.",
   "Natijani tahrirlash": "Edit results",
   "sarhisobdagi ustoz": "teacher on the summary",
   "Sarhisob yangilandi — {groupLabel} · {studentCount} o'quvchi · o'rtacha {avgPct}%": "Summary updated — {groupLabel} · {studentCount} students · average {avgPct}%",

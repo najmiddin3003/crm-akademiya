@@ -19,6 +19,7 @@ import Select from "@/components/ui/Select";
 import MonthYearPicker, { monthYearFromIso, monthYearToIso } from "@/components/ui/MonthYearPicker";
 import Modal from "@/components/ui/Modal";
 import { useT } from "@/components/shared/Language";
+import { useBranch } from "@/components/shared/BranchContext";
 
 // Imtihon → UzBMB tabi. Referens HTML'dagi "UZBMB" konteyneri va uning uch
 // modali (natija kiritish, import, solishtirish) bilan bir xil.
@@ -106,6 +107,7 @@ const numInputCls =
 export default function UzbmbView({ pupilNames }: { pupilNames: string[] }) {
   const { t } = useT();
   const { showSuccess, showError } = useToast();
+  const { isAdmin } = useBranch();
 
   const [exams, setExams] = useState<UzbmbExam[]>([]);
   const [loading, setLoading] = useState(true);
@@ -576,16 +578,19 @@ export default function UzbmbView({ pupilNames }: { pupilNames: string[] }) {
                       >
                         {t("Solishtirish")}
                       </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          remove(r);
-                        }}
-                        className="h-8 w-8 rounded-md hover:bg-rose-500/10 hover:text-rose-600 inline-flex items-center justify-center text-muted-foreground"
-                        title={t("O'chirish")}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {/* O'chirish — faqat rahbar (admin, 29.11.2026); server ham 403 beradi. */}
+                      {isAdmin && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            remove(r);
+                          }}
+                          className="h-8 w-8 rounded-md hover:bg-rose-500/10 hover:text-rose-600 inline-flex items-center justify-center text-muted-foreground"
+                          title={t("O'chirish")}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

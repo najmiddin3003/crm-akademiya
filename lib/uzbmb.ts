@@ -137,6 +137,12 @@ export const UB_DEFAULT_CONFIG: UbConfig = { scheme: UB_DEFAULT_SCHEME, subjects
 
 export const UB_NAME_MAX = 60;
 
+/**
+ * Kiritilgan natijani varaqdagi qatorni bo'shatib o'chirish — FAQAT RAHBAR (admin), 29.11.2026 egasi
+ * (eski versiyadagi savatcha — app/api/imtihon/uzbmb/[id]). Server va mijoz bitta matn.
+ */
+export const UB_REMOVE_ADMIN_ONLY = "Kiritilgan natijani faqat rahbar (administrator) o'chira oladi. Bo'shatilgan qatorni qayta to'ldiring.";
+
 const normKey = (s: string) => s.trim().toLowerCase().replace(/[‘’ʻʼ`']/g, "'").replace(/\s+/g, " ");
 
 /** Nomlarni solishtirish (apostrof turlari va bo'shliqlar farq qilmasin). */
