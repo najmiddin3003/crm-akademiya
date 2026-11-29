@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Db } from "mongodb";
 import { ensureIndexes } from "@/lib/mongodb";
+import { requireAdmin } from "@/lib/adminOnly";
 import { getBranchScope, withBranch, type BranchScope } from "@/lib/branchScope";
 import { currentAuthorName } from "@/lib/currentEmployee";
 import { uzStamp } from "@/lib/uzTime";
@@ -20,7 +21,7 @@ import { GROUPLESS_GROUP_ID, groupAvgPct, groupExamMonth, sanitizeGroupExam, typ
 //            Guruhsiz ro'yxat (groupId 0) guruhsizligicha qoladi — yuk `groupless: true` bilan
 //            keladi, aks holda «guruhini o'zgartirib bo'lmaydi».
 //   PATCH  — `{ archived: boolean }`: arxivga / arxivdan (faqat ko'rinish, GroupExam.archived).
-//   DELETE — butunlay o'chiradi.
+//   DELETE — butunlay o'chiradi. FAQAT ADMIN (rahbar) — 29.11.2026, aks holda 403.
 //
 // PUT va DELETE dan keyin (POST dagidek, xatosi amalni yiqitmaydi): guruh–oy tangalari
 // qayta moslanadi (lib/gamification/exams.ts — natijasi qolmagan o'quvchining tangasi
@@ -139,6 +140,11 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   const { id } = await params;
   const scope = await getBranchScope();
   if (!scope) return notLoggedIn();
+  // Kiritilgan natijani faqat RAHBAR (users.role === "admin") o'chiradi (29.11.2026, egasi).
+  // Tahrir va arxiv — /imtihon ruxsati borga avvalgidek; tugma ham admin-emasda yashirin.
+  if (!(await requireAdmin())) {
+    return NextResponse.json({ ok: false, error: "Sarhisobni faqat rahbar (administrator) o'chira oladi" }, { status: 403 });
+  }
   const db = await ensureIndexes();
   const exam = await findOwn(db, scope, id);
   if (!exam) return notFound();

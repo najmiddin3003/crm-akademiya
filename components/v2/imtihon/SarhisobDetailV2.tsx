@@ -50,7 +50,8 @@ export default function SarhisobDetailV2({
   onExport: (exam: GroupExam) => void;
   onEdit: () => void;
   onArchive: (archived: boolean) => void;
-  onDelete: () => void;
+  /** Faqat rahbar (admin) uchun beriladi — berilmasa «O'chirish» tugmasi yo'q. */
+  onDelete?: () => void;
 }) {
   const { t } = useT();
   const [lang] = useLang();
@@ -109,10 +110,12 @@ export default function SarhisobDetailV2({
             {exam.archived ? <ArchiveRestore className="size-4" strokeWidth={1.75} aria-hidden /> : <Archive className="size-4" strokeWidth={1.75} aria-hidden />}
             {exam.archived ? t("Arxivdan chiqarish") : t("Arxivlash")}
           </button>
-          <button type="button" onClick={onDelete} disabled={busy} className={toolDanger}>
-            <Trash2 className="size-4" strokeWidth={1.75} aria-hidden />
-            {t("O'chirish")}
-          </button>
+          {onDelete && (
+            <button type="button" onClick={onDelete} disabled={busy} className={toolDanger}>
+              <Trash2 className="size-4" strokeWidth={1.75} aria-hidden />
+              {t("O'chirish")}
+            </button>
+          )}
         </div>
 
         {exam.archived && (

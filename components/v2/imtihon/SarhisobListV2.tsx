@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import V2Select from "@/components/v2/ui/V2Select";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
+import { useShell } from "@/components/v2/shell/ShellContext";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { ROW_TINT } from "@/components/v2/ui/table";
 import { dayMonthLabel } from "@/components/v2/ui/V2DateRange";
@@ -35,7 +36,8 @@ import { ImtihonHeader, SarhisobViewSwitch, ScoreBar, examBand, examTh as th, ty
 // TAHRIRLASH / ARXIVLASH / O'CHIRISH (01.11.2026, SAVOLLAR 235) — qatordagi «⋯» va
 // tafsilot panelida. Arxivdagilar ro'yxat, ko'rsatkich, taqqoslash va ochiq sahifadan
 // yashiriladi (tanga va botdagi natija o'zgarmaydi) — «Arxiv» tugmasi ularni barcha
-// oylar bo'yicha ko'rsatadi, u yerdan qaytariladi. O'chirish — tasdiq bilan.
+// oylar bo'yicha ko'rsatadi, u yerdan qaytariladi. O'chirish — tasdiq bilan, FAQAT RAHBAR
+// (admin, 29.11.2026 egasi) — boshqalarga «O'chirish» ko'rinmaydi, server ham 403 beradi.
 // MARKAZ REYTINGI (01.11.2026, SAVOLLAR 238) — filtr qatori boshidagi segment «Guruhlar bo'yicha |
 // Markaz reytingi»: oyning barcha guruhlaridagi o'quvchilar bitta reytingda (CenterRankingV2,
 // qoidalar lib/examRanking.ts), filtrlar — Oy va Fan (ro'yxat bilan umumiy) + Bosqich, Ustoz,
@@ -73,6 +75,7 @@ export default function SarhisobListV2({
   const monthLabel = useMonthLabel();
   const copyGroupLink = useCopyGroupLink();
   const { busyId, setArchived, remove } = useExamActions(setExams);
+  const { isAdmin } = useShell();
   const [fMonth, setFMonth] = useState<string | null>(initialMonth);
   const [fCourse, setFCourse] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
@@ -164,8 +167,13 @@ export default function SarhisobListV2({
       r.archived
         ? { key: "unarchive", label: t("Arxivdan chiqarish"), icon: ArchiveRestore, onSelect: () => void setArchived(r, false), disabled: busy }
         : { key: "archive", label: t("Arxivlash"), icon: Archive, onSelect: () => void setArchived(r, true), disabled: busy },
-      { key: "d", divider: true },
-      { key: "delete", label: t("O'chirish"), icon: Trash2, danger: true, onSelect: () => setConfirmDel(r), disabled: busy },
+      // O'chirish — faqat rahbar (admin); server ham 403 beradi.
+      ...(isAdmin
+        ? ([
+            { key: "d", divider: true },
+            { key: "delete", label: t("O'chirish"), icon: Trash2, danger: true, onSelect: () => setConfirmDel(r), disabled: busy },
+          ] satisfies ActionMenuEntry[])
+        : []),
     ];
   }
 
@@ -426,7 +434,7 @@ export default function SarhisobListV2({
           onExport={(r) => exportCsv([r], groupExamMonth(r))}
           onEdit={() => onEdit(open, fm)}
           onArchive={(a) => void setArchived(open, a)}
-          onDelete={() => setConfirmDel(open)}
+          onDelete={isAdmin ? () => setConfirmDel(open) : undefined}
         />
       )}
 

@@ -18,6 +18,7 @@ import CenterRankingView from "./CenterRankingView";
 import CenterShareDialog from "./CenterShareDialog";
 import { rankingCsvRows } from "@/lib/examRanking";
 import { useT } from "@/components/shared/Language";
+import { useBranch } from "@/components/shared/BranchContext";
 
 // Imtihon → Sarhisob tabi (referens sarhisob.html → renderList).
 //
@@ -66,6 +67,8 @@ export default function SarhisobView() {
   /** «Ulashish» oynasi — markaz reytingining ochiq havolasi, belgilangan qismlar bilan. */
   const [shareOpen, setShareOpen] = useState(false);
   const { busyId, setArchived, remove } = useExamActions(setExams);
+  // O'chirish — faqat rahbar (admin, 29.11.2026); server ham 403 beradi.
+  const { isAdmin } = useBranch();
   // `null` — foydalanuvchi hali tanlamagan: eng oxirgi sarhisob oyi
   // (bo'lmasa joriy oy) ko'rsatiladi.
   const [fMonth, setFMonth] = useState<string | null>(null);
@@ -364,7 +367,7 @@ export default function SarhisobView() {
             setEditing(open);
           }}
           onArchive={(a) => void setArchived(open, a)}
-          onDelete={() => setConfirmDel(open)}
+          onDelete={isAdmin ? () => setConfirmDel(open) : undefined}
         />
       )}
 
