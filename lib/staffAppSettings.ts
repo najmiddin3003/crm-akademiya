@@ -6,7 +6,8 @@ import { STAFF_BOT_USERS } from "@/lib/staffBot/session";
 import { uzDateIso } from "@/lib/uzTime";
 
 // SOZLAMALAR → XODIM ILOVASI (38-qism, rasm «Sozlamalar · Xodim ilovasi»). Mavjud sozlamalarga ulangan:
-//   • «Keldim» usuli — Joylashuv (filial radiusida) yoki Joylashuv + Face ID (`settings` attendance → faceRequired);
+//   • «Keldim» usuli — Joylashuv (filial radiusida) yoki Joylashuv + Face ID (`settings` attendance → faceRequired)
+//     yoki «Botda o'chiq» (botCheckin=false, 02.12.2026 — xodimlar yuz terminalidan o'tadi);
 //     QR kiosk har doim zaxira usul;
 //   • filial radiusi — `branches.geoRadiusM` (nuqtaning o'zi — Boshqaruv → Filiallar);
 //   • «Ishdan ketishni ham belgilash» — checkoutEnabled.
@@ -31,7 +32,7 @@ export async function staffAppPage(db: Db, branchIds: number[]) {
   return {
     ok: true as const,
     today,
-    mode: settings.faceRequired ? ("geo_face" as const) : ("geo" as const),
+    mode: !settings.botCheckin ? ("off" as const) : settings.faceRequired ? ("geo_face" as const) : ("geo" as const),
     checkoutEnabled: settings.checkoutEnabled,
     employees: emps,
     linked,
@@ -48,7 +49,8 @@ export async function staffAppPage(db: Db, branchIds: number[]) {
 }
 
 export async function saveStaffApp(db: Db, b: { mode?: string; checkoutEnabled?: boolean; radius?: { id: number; m: number } }) {
-  if (b.mode === "geo" || b.mode === "geo_face") await saveAttendanceSettings(db, { faceRequired: b.mode === "geo_face" });
+  if (b.mode === "geo" || b.mode === "geo_face") await saveAttendanceSettings(db, { botCheckin: true, faceRequired: b.mode === "geo_face" });
+  if (b.mode === "off") await saveAttendanceSettings(db, { botCheckin: false });
   if (typeof b.checkoutEnabled === "boolean") await saveAttendanceSettings(db, { checkoutEnabled: b.checkoutEnabled });
   if (b.radius) {
     const m = Math.round(Number(b.radius.m));

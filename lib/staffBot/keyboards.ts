@@ -102,7 +102,12 @@ const profileButton = (): InlineButton => ({ text: "👤 Profilim", web_app: { u
 /**
  * «📷 Ishga keldim» — yuz + joylashuv (Mini App). «🏁 Ishdan ketdim» faqat admin
  * yoqqanda (lib/attendanceQr.ts → checkoutEnabled; 28.09.2026 da o'chiq).
+ * Botda belgilash o'chiq bo'lsa (botCheckin, 02.12.2026 — yuz terminali) qator yo'q.
  */
+function checkinRows(botCheckin: boolean, checkoutEnabled: boolean): InlineButton[][] {
+  return botCheckin ? [checkinRow(checkoutEnabled)] : [];
+}
+
 function checkinRow(checkoutEnabled: boolean): InlineButton[] {
   const row: InlineButton[] = [{ text: "📷 Ishga keldim", web_app: { url: staffCheckinUrl("in") } }];
   if (checkoutEnabled) row.push({ text: "🏁 Ishdan ketdim", web_app: { url: staffCheckinUrl("out") } });
@@ -124,19 +129,20 @@ const tasksButton = (count: number): InlineButton => btn(count > 0 ? `📌 Topsh
  * kirganidan qat'i nazar): «Ishga keldim», «Profilim», «Topshiriqlar»,
  * «Chiqish» — kassa va lid unga kerak emas.
  */
-export function mainMenu(opts: { profileOnly: boolean; webLogin: boolean; checkoutEnabled: boolean; teacher: boolean; tasks: number }): InlineKeyboard {
+export function mainMenu(opts: { profileOnly: boolean; webLogin: boolean; botCheckin: boolean; checkoutEnabled: boolean; teacher: boolean; tasks: number }): InlineKeyboard {
+  const checkin = checkinRows(opts.botCheckin, opts.checkoutEnabled);
   if (opts.teacher) {
-    return { inline_keyboard: [checkinRow(opts.checkoutEnabled), [profileButton()], [tasksButton(opts.tasks)], [btn("🚪 Chiqish", CB.logout)]] };
+    return { inline_keyboard: [...checkin, [profileButton()], [tasksButton(opts.tasks)], [btn("🚪 Chiqish", CB.logout)]] };
   }
   if (opts.profileOnly) {
-    const rows: InlineButton[][] = [checkinRow(opts.checkoutEnabled), [profileButton()], [tasksButton(opts.tasks)]];
+    const rows: InlineButton[][] = [...checkin, [profileButton()], [tasksButton(opts.tasks)]];
     if (opts.webLogin) rows.push([btn("🔑 Parol bilan kirish (kassa)", CB.passwordLogin)]);
     rows.push([btn("🚪 Chiqish", CB.logout)]);
     return { inline_keyboard: rows };
   }
   return {
     inline_keyboard: [
-      checkinRow(opts.checkoutEnabled),
+      ...checkin,
       [profileButton(), tasksButton(opts.tasks)],
       [btn("💵 Kirim", CB.kirim), btn("💸 Chiqim", CB.chiqim)],
       [btn("🔁 Ko'chirish", CB.transfer), btn("📋 Lid qo'shish", CB.lead)],
@@ -150,7 +156,7 @@ export function lessonPushKeyboard(groupId: number): InlineKeyboard {
   return { inline_keyboard: [[{ text: "📋 Davomatni boshlash", web_app: { url: staffLessonUrl(groupId) } }]] };
 }
 
-/** Eski QR havolasi va 08:00 eslatmasi — «Ishga keldim» tugmalari. */
+/** Eski QR havolasi va 08:00 eslatmasi — «Ishga keldim» tugmalari (faqat botCheckin yoqiq bo'lsa chaqiriladi). */
 export function checkinKeyboard(checkoutEnabled: boolean): InlineKeyboard {
   return { inline_keyboard: [checkinRow(checkoutEnabled), [btn("🏠 Bosh menyu", CB.menu)]] };
 }

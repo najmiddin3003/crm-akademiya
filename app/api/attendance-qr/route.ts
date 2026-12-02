@@ -16,8 +16,9 @@ import { staffBotUsername } from "@/lib/staffBot/config";
 // filialiga yoziladi, joylashuvi saqlanadi.
 // Sahifa ro'yxatni har 30 soniyada yangilaydi. Yo'l nomi tarixiy.
 //
-// PATCH — «Ishdan ketdim» va Face ID (yuz tekshiruvi, lib/staffFace.ts) ni
-// yoqish/o'chirish: `{ checkoutEnabled?, faceRequired? }`, kamida bittasi.
+// PATCH — «Ishdan ketdim», Face ID (yuz tekshiruvi, lib/staffFace.ts) va botda
+// belgilash (botCheckin, 02.12.2026 — yuz terminali bo'lsa o'chiriladi) ni
+// yoqish/o'chirish: `{ checkoutEnabled?, faceRequired?, botCheckin? }`, kamida bittasi.
 // FAQAT ADMIN: bu hamma xodimga ta'sir qiladigan sozlama, sahifa ruxsatining
 // o'zi yetmaydi (qabulxona ekranidagi hisob uni o'zgartira olmasin).
 
@@ -73,6 +74,7 @@ export async function GET(req: Request) {
       bot: staffBotUsername(),
       checkoutEnabled: settings.checkoutEnabled,
       faceRequired: settings.faceRequired,
+      botCheckin: settings.botCheckin,
       canConfigure: me?.role === "admin",
       arrivals: rows,
     },
@@ -86,20 +88,21 @@ export async function PATCH(req: Request) {
   if (me.role !== "admin") {
     return NextResponse.json({ ok: false, error: "Bu sozlamani faqat administrator o'zgartiradi" }, { status: 403 });
   }
-  let body: { checkoutEnabled?: unknown; faceRequired?: unknown };
+  let body: { checkoutEnabled?: unknown; faceRequired?: unknown; botCheckin?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ ok: false, error: "Noto'g'ri so'rov" }, { status: 400 });
   }
-  const patch: { checkoutEnabled?: boolean; faceRequired?: boolean } = {};
+  const patch: { checkoutEnabled?: boolean; faceRequired?: boolean; botCheckin?: boolean } = {};
   if (typeof body.checkoutEnabled === "boolean") patch.checkoutEnabled = body.checkoutEnabled;
   if (typeof body.faceRequired === "boolean") patch.faceRequired = body.faceRequired;
-  if (patch.checkoutEnabled === undefined && patch.faceRequired === undefined) {
+  if (typeof body.botCheckin === "boolean") patch.botCheckin = body.botCheckin;
+  if (patch.checkoutEnabled === undefined && patch.faceRequired === undefined && patch.botCheckin === undefined) {
     return NextResponse.json({ ok: false, error: "Noto'g'ri so'rov" }, { status: 400 });
   }
   const db = await ensureIndexes();
   await saveAttendanceSettings(db, patch);
   const s = await loadAttendanceSettings(db);
-  return NextResponse.json({ ok: true, checkoutEnabled: s.checkoutEnabled, faceRequired: s.faceRequired }, { headers: NO_STORE });
+  return NextResponse.json({ ok: true, checkoutEnabled: s.checkoutEnabled, faceRequired: s.faceRequired, botCheckin: s.botCheckin }, { headers: NO_STORE });
 }

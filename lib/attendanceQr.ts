@@ -50,28 +50,40 @@ export interface AttendanceSettings {
    * yo'q: kerak bo'lsa bazada `values.faceThreshold` (0.35–0.6), sukut 0.5.
    */
   faceThreshold: number;
+  /**
+   * BOTDA BELGILASH (02.12.2026): xodimlar botidagi «📷 Ishga keldim» / «🏁 Ishdan ketdim» tugmalari,
+   * 08:00 eslatmasi va Mini App'i. Sukut YOQIQ. Filialda yuz terminali bo'lsa (lib/hikTerminal.ts) admin
+   * o'chiradi — xodim faqat terminaldan o'tadi; terminal yozuvlariga bu sozlama ta'sir qilmaydi.
+   * Bazada `values.botCheckin: false` bo'lsagina o'chiq.
+   */
+  botCheckin: boolean;
 }
 
 export const FACE_THRESHOLD_DEFAULT = 0.5;
 
+/** Botda belgilash o'chiq bo'lganda xodimga (bot, Mini App, API) — bitta matn. */
+export const CHECKIN_OFF_MESSAGE = "Ishga kelish botda belgilanmaydi — filialdagi yuz terminalidan o'ting.";
+
 export async function loadAttendanceSettings(db: Db): Promise<AttendanceSettings> {
   const doc = await db.collection("settings").findOne({ key: ATTENDANCE_SETTINGS_KEY }, { projection: { _id: 0, values: 1 } });
-  const v = (doc?.values ?? {}) as { checkoutEnabled?: unknown; faceRequired?: unknown; faceThreshold?: unknown };
+  const v = (doc?.values ?? {}) as { checkoutEnabled?: unknown; faceRequired?: unknown; faceThreshold?: unknown; botCheckin?: unknown };
   const th = Number(v.faceThreshold);
   return {
     checkoutEnabled: v.checkoutEnabled === true,
     faceRequired: v.faceRequired === true,
     faceThreshold: Number.isFinite(th) && th >= 0.35 && th <= 0.6 ? th : FACE_THRESHOLD_DEFAULT,
+    botCheckin: v.botCheckin !== false,
   };
 }
 
 /** Faqat berilgan kalitlar yoziladi — biri o'zgarganda boshqasi o'chib ketmasin. */
 export async function saveAttendanceSettings(
   db: Db,
-  patch: Partial<Pick<AttendanceSettings, "checkoutEnabled" | "faceRequired">>,
+  patch: Partial<Pick<AttendanceSettings, "checkoutEnabled" | "faceRequired" | "botCheckin">>,
 ): Promise<void> {
   const set: Record<string, unknown> = { key: ATTENDANCE_SETTINGS_KEY };
   if (typeof patch.checkoutEnabled === "boolean") set["values.checkoutEnabled"] = patch.checkoutEnabled;
   if (typeof patch.faceRequired === "boolean") set["values.faceRequired"] = patch.faceRequired;
+  if (typeof patch.botCheckin === "boolean") set["values.botCheckin"] = patch.botCheckin;
   await db.collection("settings").updateOne({ key: ATTENDANCE_SETTINGS_KEY }, { $set: set }, { upsert: true });
 }

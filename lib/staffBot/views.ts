@@ -9,6 +9,7 @@ import type { ChiqimDraft, KirimDraft, LeadDraft, TransferDraft } from "@/lib/st
 import type { TransferPendingInfo } from "@/lib/staffBot/notify";
 import { STATUS_LABEL, durParts, ms, uzDateOf, uzTimeOf, type StaffTaskStatus } from "@/lib/staffTasks";
 import type { StaffTaskDoc } from "@/lib/staffTasksServer";
+import { CHECKIN_OFF_MESSAGE } from "@/lib/attendanceQr";
 
 // Xodimlar boti — EKRAN MATNLARI. Faqat matn yig'adi, bazaga tegmaydi.
 //
@@ -101,11 +102,12 @@ export function loggedOut(): string {
 // ── Bosh menyu ──────────────────────────────────────────────────────
 
 /** Raqam ulashib kirgan xodimning menyusi — faqat profil (28.09.2026). */
-export function profileMenuView(name: string, webLogin: boolean): string {
+export function profileMenuView(name: string, webLogin: boolean, botCheckin = true): string {
   const lines = [
     `👤 <b>${esc(name || "Xodim")}</b>`,
     "",
-    "«📷 Ishga keldim» — filialga kelganingizda bosing: joylashuvingiz (Face ID yoqilgan bo'lsa yuzingiz ham) tekshiriladi.",
+    // Botda belgilash o'chiq (02.12.2026, yuz terminali) — tugma yo'q, matn ham yo'q.
+    ...(botCheckin ? ["«📷 Ishga keldim» — filialga kelganingizda bosing: joylashuvingiz (Face ID yoqilgan bo'lsa yuzingiz ham) tekshiriladi."] : []),
     "«👤 Profilim» — oylik, avans, tranzaksiyalar, o'quvchilar to'lovlari va boshqa ma'lumotlaringiz (saytdagidek).",
   ];
   if (webLogin) lines.push("", "Kassa amallari uchun «🔑 Parol bilan kirish» ni bosing.");
@@ -113,6 +115,11 @@ export function profileMenuView(name: string, webLogin: boolean): string {
 }
 
 // ── Ishga keldim (28.09.2026; joylashuv — 29.09.2026; QR'siz — 31.10.2026) ──
+
+/** Botda belgilash o'chiq (attendance.qr → botCheckin) — eski QR havolasi yoki eski tugma ochilganda. */
+export function checkinOff(): string {
+  return `📷 ${CHECKIN_OFF_MESSAGE}`;
+}
 
 export function checkinNeedsLogin(): string {
   return "📷 «Ishga keldim» uchun avval botga kiring: pastdagi tugma bilan raqamingizni yuboring.";

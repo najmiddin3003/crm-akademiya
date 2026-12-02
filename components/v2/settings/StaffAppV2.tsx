@@ -17,7 +17,7 @@ import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 type Data = {
   ok: true;
   today: string;
-  mode: "geo" | "geo_face";
+  mode: "geo" | "geo_face" | "off";
   checkoutEnabled: boolean;
   employees: number;
   linked: number;
@@ -101,11 +101,12 @@ export default function StaffAppV2() {
               <p className="text-v2-small text-v2-text-2">{t("Xodim ilovada «Keldim»ni bosganda nima tekshiriladi")}</p>
             </div>
           </div>
-          <div role="radiogroup" aria-label={t("Usul")} className="inline-flex gap-1 rounded-v2-md border border-v2-border bg-v2-surface-2 p-1">
+          <div role="radiogroup" aria-label={t("Usul")} className="inline-flex flex-wrap gap-1 rounded-v2-md border border-v2-border bg-v2-surface-2 p-1">
             {(
               [
                 ["geo", t("Joylashuv")],
                 ["geo_face", t("Joylashuv + Face ID")],
+                ["off", t("Botda o'chiq")],
               ] as const
             ).map(([k, l]) => (
               <button key={k} type="button" role="radio" aria-checked={d.mode === k} disabled={busy} onClick={() => void save({ mode: k })} className={`h-8 rounded-v2-sm px-3 text-v2-small font-semibold ${d.mode === k ? "bg-v2-surface text-v2-text shadow-v2-sm" : "text-v2-text-2"}`}>
@@ -113,7 +114,7 @@ export default function StaffAppV2() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-v2-small text-v2-text-2">{d.mode === "geo_face" ? t("Xodim filial hududida bo'lishi va yuzi ro'yxatdagi namunaga mos kelishi kerak. Ikkalasi ham bir necha soniya oladi.") : t("Xodim filial hududida bo'lishi kerak. Yuz tekshirilmaydi.")}</p>
+          <p className="mt-2 text-v2-small text-v2-text-2">{d.mode === "off" ? t("Botda «Keldim» tugmasi yo'q — xodimlar filialdagi yuz terminalidan o'tadi.") : d.mode === "geo_face" ? t("Xodim filial hududida bo'lishi va yuzi ro'yxatdagi namunaga mos kelishi kerak. Ikkalasi ham bir necha soniya oladi.") : t("Xodim filial hududida bo'lishi kerak. Yuz tekshirilmaydi.")}</p>
           <ul className="mt-3 divide-y divide-v2-border rounded-v2-md border border-v2-border">
             {d.branches.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">

@@ -176,6 +176,9 @@ async function skip(db: Db, c: Claim, reason: ReminderReason, out: Tally): Promi
 
 async function sendCheckinReminders(db: Db, cfg: StaffBotConfig, clock: UzClock, out: Tally): Promise<void> {
   if (clock.nowMin < MORNING_FROM_MIN || clock.nowMin >= MORNING_TO_MIN) return;
+  // Botda belgilash o'chiq (02.12.2026, yuz terminali) — «tugmani bosing» eslatmasi ham yo'q.
+  const { checkoutEnabled, botCheckin } = await loadAttendanceSettings(db);
+  if (!botCheckin) return;
   const keyOf = (chatId: number) => `checkin:${clock.iso}:${chatId}`;
   const users = await db.collection<StaffBotUser>(STAFF_BOT_USERS).find({ stage: "in", blocked: { $ne: true } }).toArray();
   if (!users.length) return;
@@ -183,7 +186,6 @@ async function sendCheckinReminders(db: Db, cfg: StaffBotConfig, clock: UzClock,
   const todo = users.filter((u) => !handled.has(keyOf(u.chatId)));
   if (!todo.length) return;
 
-  const { checkoutEnabled } = await loadAttendanceSettings(db);
   for (const user of todo) {
     const c: Claim = { _id: keyOf(user.chatId), kind: "checkin", day: clock.iso, chatId: user.chatId };
     const access = await resolveAccess(db, user);

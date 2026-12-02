@@ -50,6 +50,8 @@ export interface StaffDayPayload {
   bot: string;
   checkoutEnabled: boolean;
   faceRequired: boolean;
+  /** Botdagi «Ishga keldim» (lib/attendanceQr.ts → botCheckin). */
+  botCheckin: boolean;
   canConfigure: boolean;
   missingGeo: { id: number; name: string }[];
   rows: StaffDayRow[];
@@ -145,6 +147,7 @@ export async function staffDay(db: Db, opts: { buildingId: number; date: string;
     bot: staffBotUsername(),
     checkoutEnabled: settings.checkoutEnabled,
     faceRequired: settings.faceRequired,
+    botCheckin: settings.botCheckin,
     canConfigure: opts.isAdmin,
     missingGeo: allowed.filter((x) => !isValidPoint(x.geo)).map((x) => ({ id: Number(x.id), name: String(x.name ?? "") })),
     rows,

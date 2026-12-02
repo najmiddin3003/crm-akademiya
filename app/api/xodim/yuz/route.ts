@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
 import { staffFromInitData } from "@/lib/staffBot/webapp";
-import { loadAttendanceSettings } from "@/lib/attendanceQr";
+import { CHECKIN_OFF_MESSAGE, loadAttendanceSettings } from "@/lib/attendanceQr";
 import { checkFace, faceState, parseDescriptors, parseFaceStats, parsePhoto } from "@/lib/staffFace";
 import { clientIp, clientUa, logAction } from "@/lib/actionLog";
 
@@ -31,6 +31,8 @@ export async function GET(req: Request) {
     const auth = await staffFromInitData(db, req.headers.get("x-telegram-init-data") || "");
     if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status);
     const [settings, state] = await Promise.all([loadAttendanceSettings(db), faceState(db, auth.employee.id)]);
+    // Botda belgilash o'chiq (02.12.2026, yuz terminali) — eski xabardagi tugma ochilsa ham Mini App shu yerda to'xtaydi.
+    if (!settings.botCheckin) return json({ ok: false, error: CHECKIN_OFF_MESSAGE, code: "checkin_off" }, 403);
     return json({ ok: true, required: settings.faceRequired && !state.exempt, enrolled: state.enrolled, exempt: state.exempt });
   } catch (e) {
     console.error("[xodim/yuz GET]", e);

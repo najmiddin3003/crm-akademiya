@@ -11184,5 +11184,16 @@
   "Izohdagi oy tanlangan oylarning hech biriga to'g'ri kelmaydi — oyni yoki izohni to'g'rilang": "The month in the note matches none of the selected months — fix the month or the note",
   "Kamida ikkita oy kerak": "At least two months are required",
   "Oylar juda ko'p": "Too many months",
-  "Bir oy ikki marta yozilgan": "A month is entered twice"
+  "Bir oy ikki marta yozilgan": "A month is entered twice",
+  "Ishga kelish botda belgilanmaydi — filialdagi yuz terminalidan o'ting.": "Arrival is not marked in the bot — pass the face terminal at your branch.",
+  "Botda belgilash o'chiq": "Marking in the bot is off",
+  "Xodimlar filialdagi yuz terminalidan o'tadi. Botdagi «📷 Ishga keldim» tugmasi va 08:00 eslatmasi yashirilgan.": "Staff pass the face terminal at the branch. The bot's «📷 I'm at work» button and the 08:00 reminder are hidden.",
+  "Botda «📷 Ishga keldim» tugmasi": "«📷 I'm at work» button in the bot",
+  "Botda «Ishga keldim» yoqildi": "«I'm at work» in the bot turned on",
+  "Botda «Ishga keldim» o'chirildi": "«I'm at work» in the bot turned off",
+  "O'chirilsa botda «📷 Ishga keldim» tugmasi va 08:00 eslatmasi ko'rinmaydi — xodimlar yuz terminalidan o'tadi.": "When off, the bot hides the «📷 I'm at work» button and the 08:00 reminder — staff pass the face terminal.",
+  "Botda «Ishga keldim»": "«I'm at work» in the bot",
+  "Botda o'chiq": "Off in the bot",
+  "Botda «Keldim» tugmasi yo'q — xodimlar filialdagi yuz terminalidan o'tadi.": "No «I'm here» button in the bot — staff pass the face terminal at the branch.",
+  "Xodim ishga kelganini filialdagi yuz terminalida belgilaydi": "Staff check in at work on the face terminal at the branch"
 }

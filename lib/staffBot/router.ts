@@ -135,23 +135,24 @@ export async function handleStaffUpdate(
 async function menuScreen(db: Db, access: StaffAccess): Promise<Screen> {
   // «🏁 Ishdan ketdim» tugmasi faqat admin yoqqanda («Ishga keldim» sahifasidagi sozlama).
   // «📌 Topshiriqlar» tugmasidagi son — harakat kutayotganlar (lib/staffBot/tasks.ts).
-  const [{ checkoutEnabled }, tasks] = await Promise.all([loadAttendanceSettings(db), taskMenuCount(db, access)]);
+  // Botda belgilash o'chiq (botCheckin, 02.12.2026 — yuz terminali) — «Ishga keldim» qatori yo'q.
+  const [{ checkoutEnabled, botCheckin }, tasks] = await Promise.all([loadAttendanceSettings(db), taskMenuCount(db, access)]);
   // O'qituvchi — kassa/lidsiz menyu (qanday kirganidan qat'i nazar).
   if (access.isTeacher) {
     return {
-      html: V.profileMenuView(access.identity.name, false),
-      keyboard: mainMenu({ profileOnly: true, webLogin: false, checkoutEnabled, teacher: true, tasks }),
+      html: V.profileMenuView(access.identity.name, false, botCheckin),
+      keyboard: mainMenu({ profileOnly: true, webLogin: false, botCheckin, checkoutEnabled, teacher: true, tasks }),
     };
   }
   if (access.profileOnly) {
     return {
-      html: V.profileMenuView(access.identity.name, access.webLogin),
-      keyboard: mainMenu({ profileOnly: true, webLogin: access.webLogin, checkoutEnabled, teacher: false, tasks }),
+      html: V.profileMenuView(access.identity.name, access.webLogin, botCheckin),
+      keyboard: mainMenu({ profileOnly: true, webLogin: access.webLogin, botCheckin, checkoutEnabled, teacher: false, tasks }),
     };
   }
   return {
     html: V.menuView(access.identity.name, access.cashbox, access.identity.isAdmin),
-    keyboard: mainMenu({ profileOnly: false, webLogin: true, checkoutEnabled, teacher: false, tasks }),
+    keyboard: mainMenu({ profileOnly: false, webLogin: true, botCheckin, checkoutEnabled, teacher: false, tasks }),
   };
 }
 
@@ -301,7 +302,11 @@ async function attendanceByLink(
     await sendToStaff(cfg, chatId, V.sessionInvalid(res.error));
     return;
   }
-  const { checkoutEnabled } = await loadAttendanceSettings(db);
+  const { checkoutEnabled, botCheckin } = await loadAttendanceSettings(db);
+  if (!botCheckin) {
+    await sendToStaff(cfg, chatId, V.checkinOff(), backToMenu());
+    return;
+  }
   await sendToStaff(cfg, chatId, V.checkinUseButton(scanned.kind), checkinKeyboard(checkoutEnabled));
 }
 

@@ -59,6 +59,8 @@ interface PageData {
   checkoutEnabled: boolean;
   /** Face ID — belgilashdan oldin yuz tekshiruvi (lib/staffFace.ts). */
   faceRequired: boolean;
+  /** Botdagi «📷 Ishga keldim» (02.12.2026; yuz terminali bo'lsa o'chiriladi). */
+  botCheckin: boolean;
   canConfigure: boolean;
   arrivals: Arrival[];
 }
@@ -123,7 +125,7 @@ export default function AttendanceQrPage() {
     };
   }, [t, version, effective]);
 
-  async function toggleSetting(key: "checkoutEnabled" | "faceRequired", next: boolean) {
+  async function toggleSetting(key: "checkoutEnabled" | "faceRequired" | "botCheckin", next: boolean) {
     setSaving(true);
     try {
       const res = await fetch("/api/attendance-qr", {
@@ -136,6 +138,7 @@ export default function AttendanceQrPage() {
         return;
       }
       if (key === "faceRequired") showSuccess(next ? t("Face ID yoqildi") : t("Face ID o'chirildi"));
+      else if (key === "botCheckin") showSuccess(next ? t("Botda «Ishga keldim» yoqildi") : t("Botda «Ishga keldim» o'chirildi"));
       else showSuccess(next ? t("«Ishdan ketdim» yoqildi") : t("«Ishdan ketdim» o'chirildi"));
       setVersion((v) => v + 1);
     } catch {
@@ -165,6 +168,21 @@ export default function AttendanceQrPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {data.canConfigure && (
+              <label
+                className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-[13px]"
+                title={t("O'chirilsa botda «📷 Ishga keldim» tugmasi va 08:00 eslatmasi ko'rinmaydi — xodimlar yuz terminalidan o'tadi.")}
+              >
+                <input
+                  type="checkbox"
+                  checked={data.botCheckin}
+                  disabled={saving}
+                  onChange={(e) => void toggleSetting("botCheckin", e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                <span>{t("Botda «Ishga keldim»")}</span>
+              </label>
+            )}
+            {data.canConfigure && data.botCheckin && (
               <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-[13px]">
                 <input
                   type="checkbox"
@@ -176,7 +194,7 @@ export default function AttendanceQrPage() {
                 <span>{t("«Ishdan ketdim» ham ishlasin")}</span>
               </label>
             )}
-            {data.canConfigure && (
+            {data.canConfigure && data.botCheckin && (
               <label
                 className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-[13px]"
                 title={t("Xodim belgilashdan oldin telefonida yuzini tasdiqlaydi. Birinchi marta yuzi ro'yxatga olinadi.")}
@@ -274,6 +292,9 @@ export default function AttendanceQrPage() {
 
           <div className="h-fit rounded-2xl border border-border bg-card p-5">
             <p className="text-[14px] font-semibold">{t("Qanday belgilanadi")}</p>
+            {!data.botCheckin ? (
+              <p className="mt-3 text-[13px] text-muted-foreground">{t("Xodimlar filialdagi yuz terminalidan o'tadi. Botdagi «📷 Ishga keldim» tugmasi va 08:00 eslatmasi yashirilgan.")}</p>
+            ) : (
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13px] text-muted-foreground">
               <li>{t("Xodim Telegram'da @{bot} botini ochib, «📷 Ishga keldim» tugmasini bosadi.", { bot: data.bot })}</li>
               {data.faceRequired && <li>{t("Yuzini telefon kamerasida tasdiqlaydi (birinchi marta yuzi ro'yxatga olinadi).")}</li>}
@@ -282,6 +303,7 @@ export default function AttendanceQrPage() {
               <li>{t("Kechikish dars jadvali yoki filialning ish vaqti bo'yicha o'lchanadi.")}</li>
               <li>{t("Yuz terminali o'rnatilgan filialda terminal oldidan o'tishning o'zi kifoya — davomat o'zi yoziladi.")}</li>
             </ol>
+            )}
             <p className="mt-3 text-[12px] text-muted-foreground">{t("QR kod endi kerak emas.")}</p>
           </div>
         </div>

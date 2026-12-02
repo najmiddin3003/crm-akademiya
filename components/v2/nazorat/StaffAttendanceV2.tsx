@@ -97,7 +97,7 @@ export default function StaffAttendanceV2() {
     <PageShell flow>
       <PageHead
         title={t("Xodimlar davomati")}
-        subtitle={`${t("Xodim ishga kelganini xodimlar botida belgilaydi — joylashuv va Face ID")}${d ? ` · ${d.building.name}` : ""}`}
+        subtitle={`${d && !d.botCheckin ? t("Xodim ishga kelganini filialdagi yuz terminalida belgilaydi") : t("Xodim ishga kelganini xodimlar botida belgilaydi — joylashuv va Face ID")}${d ? ` · ${d.building.name}` : ""}`}
         actions={
           <>
             {(d?.buildings.length ?? 0) > 1 && (
@@ -226,6 +226,17 @@ export default function StaffAttendanceV2() {
       {d && tab === "usul" && (
         <>
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          {/* Botda belgilash o'chiq (botCheckin, 02.12.2026) — xodim faqat yuz terminalidan o'tadi. */}
+          {!d.botCheckin ? (
+          <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-6 shadow-v2-sm">
+            <h2 className="text-[22px] font-semibold text-v2-text">{t("Botda belgilash o'chiq")}</h2>
+            <p className="mt-3 text-v2-body text-v2-text">{t("Xodimlar filialdagi yuz terminalidan o'tadi. Botdagi «📷 Ishga keldim» tugmasi va 08:00 eslatmasi yashirilgan.")}</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-v2-success-bg px-3 py-1 text-v2-small font-semibold text-v2-success">
+              <ScanFace className="size-3.5" strokeWidth={1.75} aria-hidden />
+              {t("Yuz terminali")}
+            </span>
+          </section>
+          ) : (
           <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-6 shadow-v2-sm">
             <h2 className="text-[22px] font-semibold text-v2-text">{t("Ishga keldingizmi? Botda belgilang")}</h2>
             <ol className="mt-4 list-decimal space-y-3 pl-5 text-v2-body text-v2-text">
@@ -252,10 +263,12 @@ export default function StaffAttendanceV2() {
               </a>
             )}
           </section>
+          )}
           <aside className="space-y-4">
             <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-5 shadow-v2-sm">
               <h2 className="text-v2-h3 font-semibold text-v2-text">{t("Sozlamalar")}</h2>
               {[
+                { key: "botCheckin", label: t("Botda «📷 Ishga keldim» tugmasi"), on: d.botCheckin },
                 { key: "faceRequired", label: t("Face ID — yuz tekshiruvi"), on: d.faceRequired },
                 { key: "checkoutEnabled", label: t("«Ishdan ketdim» ham belgilansin"), on: d.checkoutEnabled },
               ].map((s) => (
@@ -266,7 +279,7 @@ export default function StaffAttendanceV2() {
                     role="switch"
                     aria-checked={s.on}
                     aria-label={s.label}
-                    disabled={!d.canConfigure}
+                    disabled={!d.canConfigure || (s.key !== "botCheckin" && !d.botCheckin)}
                     onClick={() => void patch({ [s.key]: !s.on })}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${s.on ? "bg-v2-brand" : "bg-v2-border-strong"}`}
                   >

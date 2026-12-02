@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
 import { staffFromInitData } from "@/lib/staffBot/webapp";
-import { loadAttendanceSettings, type AttendanceKind } from "@/lib/attendanceQr";
+import { CHECKIN_OFF_MESSAGE, loadAttendanceSettings, type AttendanceKind } from "@/lib/attendanceQr";
 import { faceState, linkShot, readFacePass } from "@/lib/staffFace";
 import { fillLocationAddress, markAttendance, type ScanLocation } from "@/lib/attendanceCheck";
 import { notifyLate } from "@/lib/attendanceNotify";
@@ -93,9 +93,15 @@ export async function POST(req: Request) {
       after(() => logAttendanceAttempt(db, row));
     };
 
+    // Botda belgilash o'chiq (02.12.2026, yuz terminali) — xodim terminaldan o'tadi.
+    const settings = await loadAttendanceSettings(db);
+    if (!settings.botCheckin) {
+      attempt({ ok: false, fresh: null, code: "checkin_off", error: CHECKIN_OFF_MESSAGE, branchId: null, distanceM: null });
+      return json({ ok: false, error: CHECKIN_OFF_MESSAGE, code: "checkin_off" }, 403);
+    }
+
     // FACE ID: yoqilgan va xodim ozod bo'lmasa — yuz ruxsati shart.
     let faceShotId: string | null = null;
-    const settings = await loadAttendanceSettings(db);
     if (settings.faceRequired && !(await faceState(db, auth.employee.id)).exempt) {
       faceShotId = readFacePass(body.facePass, auth.employee.id);
       if (!faceShotId) {
