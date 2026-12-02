@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, CircleCheck, Eye, Info, Loader2, Lock, Minus, Pencil, Plus, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CircleCheck, Eye, Info, Loader2, Lock, Minus, Pencil, Plus, X } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
@@ -16,11 +16,14 @@ import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import type { AttendanceStatus } from "@/lib/attendance";
+import { TopicNo } from "@/components/v2/academic/academicBits";
+import ProgramTopicPicker, { type PickerProgram } from "@/components/v2/academic/ProgramTopicPicker";
 import { Card, StepBox, teacherLink, teacherPost, teacherQs, type StepState } from "./teacherBits";
 
 // YANGI VERSIYA — O'QITUVCHI · DARS OYNASI (45-qism, rasmlar «dars oynasi: davomat, mavzu, vazifa, tanga», «dars oxirida»,
 // telefonda 1–4 qadam). Bir sahifada: «Davomat va tanga» (har o'quvchi — Keldi / Kechikdi / Kelmadi / Sababli, faollik
-// −/+, bugungi jami, «±» sabab bo'yicha), «Mavzu» (erkin matn + izoh; oldingi mavzular), «Uy vazifasi» (rahbar sozlamasi
+// −/+, bugungi jami, «±» sabab bo'yicha), «Mavzu» (guruh kursi+bosqichiga dastur bo'lsa — dasturdan tanlanadi,
+// 17-qism, components/v2/academic/ProgramTopicPicker.tsx; aks holda erkin matn; + izoh; «Oldingi dars»), «Uy vazifasi» (rahbar sozlamasi
 // yoqilgan bo'lsa — avval o'tgan vazifani baholash), «Darsni yakunlash».
 // Davomat — POST /api/groups/:id/attendance (guruh sahifasi bilan bir xil), tanga — gamifikatsiya API'lari,
 // mavzu / vazifa / yakun — /api/teacher (lib/teacherDesk.ts). Tekshirilgan ish tangasi — davomatdan keyin o'zi yoziladi.
@@ -33,8 +36,11 @@ interface Desk {
   group: { id: number; title: string; course: string; level: string; room: string; start: string; end: string };
   lessonNo: number;
   pupils: { pupilId: number; name: string; check: { done: boolean; score: number | null; coin: number | null; note: string } | null }[];
-  topic: { topic: string; note: string; at: string } | null;
+  topic: { topic: string; note: string; at: string; programTopicId: number | null; no: number | null } | null;
   recentTopics: { date: string; topic: string }[];
+  /** Guruh kursi+bosqichi dasturi (O'quv bo'limi → Kurs dasturi); yo'q bo'lsa mavzu erkin yoziladi. */
+  program: (PickerProgram & { id: number; passed: number }) | null;
+  prevLesson: { date: string; topic: string; no: number | null; homework: string[] } | null;
   closed: string | null;
   homework: { id: number; name: string; note: string; deadline: string; maxScore: number; at: string } | null;
   prevTask: { id: number; name: string; maxScore: number; checked: number; unchecked: string[] } | null;
@@ -359,8 +365,9 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
         </Card>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <div className={step === 2 ? "" : "max-lg:hidden"}>
+          <div className={`flex flex-col gap-4 ${step === 2 ? "" : "max-lg:hidden"}`}>
             <TopicCard desk={desk} teacher={teacher} onSaved={load} />
+            {desk.prevLesson ? <PrevLessonCard desk={desk} /> : null}
           </div>
           <div className={step === 3 ? "" : "max-lg:hidden"}>
             <HomeworkCard desk={desk} teacher={teacher} locked={hwLocked} checkHref={L(`/teacher-check?taskId=${desk.prevTask?.id ?? ""}`)} onSaved={load} />
@@ -411,14 +418,28 @@ function TopicCard({ desk, teacher, onSaved }: { desk: Desk; teacher?: string; o
   const [topic, setTopic] = useState(desk.topic?.topic ?? "");
   const [note, setNote] = useState(desk.topic?.note ?? "");
   const [saving, setSaving] = useState(false);
-  const dirty = topic !== (desk.topic?.topic ?? "") || note !== (desk.topic?.note ?? "");
+  // Kurs dasturi (17-qism): dastur bo'lsa mavzu ro'yxatdan tanlanadi (yangi darsda — dastur bo'yicha keyingisi
+  // oldindan tanlangan); erkin matn — «Dasturdan tashqari mavzu» (yoki avval shunday saqlangan bo'lsa).
+  const prog = desk.program;
+  const savedPick = desk.topic?.programTopicId ?? null;
+  const [free, setFree] = useState(!prog || (!!desk.topic && savedPick === null));
+  const [pick, setPick] = useState<number | null>(savedPick ?? (desk.topic ? null : (prog?.nextId ?? null)));
+  const [picking, setPicking] = useState(false);
+  const fromProgram = !!prog && !free;
+  const picked = fromProgram ? (prog.topics.find((x) => x.id === pick) ?? null) : null;
+  const dirty = fromProgram
+    ? pick !== savedPick || note !== (desk.topic?.note ?? "")
+    : topic !== (desk.topic?.topic ?? "") || savedPick !== null || note !== (desk.topic?.note ?? "");
+  const canSave = fromProgram ? picked !== null : !!topic.trim();
   const save = async () => {
     setSaving(true);
-    const r = await teacherPost({ action: "topic", groupId: desk.group.id, topic, note }, teacher);
+    const body = fromProgram ? { action: "topic", groupId: desk.group.id, programTopicId: pick, note } : { action: "topic", groupId: desk.group.id, topic, note };
+    const r = await teacherPost(body, teacher);
     setSaving(false);
     if (!r.ok) showError(r.error);
     else await onSaved();
   };
+  const progLine = prog ? t("{course} · {level} · {passed} / {total} o'tilgan", { course: prog.course, level: prog.level || t("Umumiy (bosqichsiz)"), passed: prog.passed, total: prog.total }) : "";
   return (
     <Card>
       <div className="mb-1 flex items-center justify-between gap-2">
@@ -434,11 +455,52 @@ function TopicCard({ desk, teacher, onSaved }: { desk: Desk; teacher?: string; o
         ) : null}
       </div>
       <p className="mb-3 text-v2-small text-v2-text-3">{t("{n}-dars · o'tilgan mavzu jurnalga yoziladi", { n: desk.lessonNo })}</p>
-      <label className="block">
-        <span className="mb-1 block text-v2-small font-semibold text-v2-text">{t("Mavzu")}</span>
-        <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={200} placeholder={t("Masalan: Unit 6.1 — Present Perfect")} className={fieldCls()} />
-      </label>
-      {desk.recentTopics.length ? (
+      {fromProgram ? (
+        <div>
+          <span className="mb-1 block text-v2-small font-semibold text-v2-text">{t("O'tilgan mavzu")}</span>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setPicking(true)}
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-v2-md border border-v2-border-field bg-v2-surface px-3 py-2 text-left transition-[border-color,box-shadow] hover:border-v2-text-3 focus-visible:border-v2-brand focus-visible:shadow-v2-focus focus-visible:outline-none"
+          >
+            {picked ? <TopicNo course={desk.group.course} no={picked.no} /> : null}
+            <span className={`min-w-0 flex-1 truncate text-v2-body ${picked ? "font-medium text-v2-text" : "text-v2-text-3"}`}>{picked ? picked.title : t("Dasturdan mavzu tanlang")}</span>
+            <ChevronDown className="size-4 shrink-0 text-v2-text-3" strokeWidth={1.75} aria-hidden />
+          </button>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-v2-caption">
+            {pick !== null && pick === prog.nextId ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-v2-success">
+                <Check className="size-3.5" strokeWidth={2} aria-hidden />
+                {t("Dastur bo'yicha keyingisi")}
+              </span>
+            ) : null}
+            <span className="text-v2-text-3">{progLine}</span>
+          </div>
+          <button type="button" onClick={() => setFree(true)} className="mt-2 text-v2-caption font-semibold text-v2-brand-text hover:underline">
+            {t("Dasturdan tashqari mavzu")}
+          </button>
+        </div>
+      ) : (
+        <label className="block">
+          <span className="mb-1 block text-v2-small font-semibold text-v2-text">{t("Mavzu")}</span>
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={200} placeholder={t("Masalan: Unit 6.1 — Present Perfect")} className={fieldCls()} />
+        </label>
+      )}
+      {prog && free ? (
+        <button
+          type="button"
+          onClick={() => {
+            setFree(false);
+            if (pick === null) setPick(prog.nextId);
+          }}
+          className="mt-2 text-v2-caption font-semibold text-v2-brand-text hover:underline"
+        >
+          {t("Dasturdan tanlash")} · <span className="font-normal text-v2-text-3">{progLine}</span>
+        </button>
+      ) : null}
+      {picking && prog ? <ProgramTopicPicker program={prog} course={desk.group.course} selectedId={pick} onPick={setPick} onClose={() => setPicking(false)} /> : null}
+      {!prog && desk.recentTopics.length ? (
         <div className="mt-2 text-v2-caption text-v2-text-3">
           {t("Oldingi darslar:")}{" "}
           {desk.recentTopics.slice(0, 3).map((x, i) => (
@@ -456,10 +518,35 @@ function TopicCard({ desk, teacher, onSaved }: { desk: Desk; teacher?: string; o
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder={t("Masalan: nima qiyin bo'ldi, nimani takrorlash kerak")} className={fieldCls(undefined, "h-auto py-2")} />
       </label>
       {dirty || !desk.topic ? (
-        <button type="button" disabled={saving || !topic.trim()} onClick={() => void save()} className={`${primaryBtn} mt-3 w-full justify-center disabled:opacity-50`}>
+        <button type="button" disabled={saving || !canSave} onClick={() => void save()} className={`${primaryBtn} mt-3 w-full justify-center disabled:opacity-50`}>
           {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" strokeWidth={2} aria-hidden />}
           {t("Mavzuni saqlash")}
         </button>
+      ) : null}
+    </Card>
+  );
+}
+
+/** «Oldingi dars» (17-qism): oxirgi yozilgan mavzu (dastur raqami bilan) va o'sha kuni berilgan uy vazifasi. */
+function PrevLessonCard({ desk }: { desk: Desk }) {
+  const { t } = useT();
+  const fmt = useProfileFmt();
+  const p = desk.prevLesson;
+  if (!p) return null;
+  return (
+    <Card>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <h2 className="text-v2-section text-v2-text">{t("Oldingi dars")}</h2>
+        <span className="text-v2-small text-v2-text-3">{`${fmt.dayMonth(p.date)}, ${fmt.weekday(p.date)}`}</span>
+      </div>
+      <div className="flex items-start gap-2">
+        {p.no !== null ? <TopicNo course={desk.group.course} no={p.no} /> : null}
+        <span className="min-w-0 text-v2-body text-v2-text">{p.topic}</span>
+      </div>
+      {p.homework.length ? (
+        <p className="mt-2 text-v2-small text-v2-text-2">
+          {t("Uy vazifasi:")} {p.homework.join("; ")}
+        </p>
       ) : null}
     </Card>
   );

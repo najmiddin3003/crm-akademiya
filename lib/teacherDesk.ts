@@ -1,6 +1,7 @@
 import type { Db } from "mongodb";
 import type { CurrentUser } from "@/lib/auth";
 import { cameStatus, groupWeekdays, type AttendanceStatus } from "@/lib/attendance";
+import { currentNo, programForGroup, progressOf, toEntry } from "@/lib/courseProgram";
 import { GAM } from "@/lib/gamification/db";
 import { loadSettings as loadGamSettings } from "@/lib/gamification/settings";
 import { groupLabel, type Group } from "@/lib/groups";
@@ -15,7 +16,9 @@ import { uzDateIso, uzTimeHm } from "@/lib/uzTime";
 // `?teacher=ISM` bilan ko'radi (faqat ko'rish uchun emas — admin hamma guruhda yozishi mumkin, qolgan joylardagi kabi).
 //
 // YANGI KOLLEKSIYALAR:
-//   lesson_topics  {groupId, date, topic, note, by, at}            — dars mavzusi (kurs dasturi tizimda yo'q: erkin matn)
+//   lesson_topics  {groupId, date, topic, note, by, at, programId?, programTopicId?, programNo?} — dars mavzusi: guruh
+//                  kursi+bosqichiga dastur bo'lsa (lib/courseProgram.ts, /edu-program) — dasturdan tanlanadi
+//                  (topic = mavzu nomi, programNo — saqlangandagi №), bo'lmasa — erkin matn (program* maydonlarsiz)
 //   lesson_closes  {groupId, date, at, by}                          — «Darsni yakunlash»
 //   task_checks    {taskId, groupId, pupilId, done, score, note, at, by, coin} — uy vazifasini tekshirish (✓/✗, ball)
 // Uy vazifasi — mavjud `group_tasks` (Guruh → Topshiriqlar bilan bir xil yozuv). Tanga — gamifikatsiya API'lari
@@ -295,19 +298,27 @@ export async function lessonDesk(db: Db, who: TeacherWho, groupId: number) {
   const today = uzDateIso();
   const g = (await teacherGroups(db, who.name)).find((x) => x.id === groupId);
   if (!g) return null;
-  const [mem, topic, closed, settings, lessonNo, recentTopics] = await Promise.all([
+  const [mem, topic, closed, settings, lessonNo, pastTopics, program] = await Promise.all([
     members(db, [groupId]),
     db.collection(LESSON_TOPICS).findOne({ groupId, date: today }, { projection: { _id: 0 } }),
     db.collection(LESSON_CLOSES).findOne({ groupId, date: today }, { projection: { _id: 0 } }),
     loadDeskSettings(db),
     lessonNoOf(db, groupId, today),
-    db.collection(LESSON_TOPICS).find({ groupId, date: { $lt: today } }, { projection: { _id: 0, date: 1, topic: 1 } }).sort({ date: -1 }).limit(5).toArray(),
+    // Oldingi darslar mavzulari — oxirgi 5 tasi («Oxirgi mavzular»), hammasi — dastur bo'yicha o'tilganlar uchun.
+    db.collection(LESSON_TOPICS).find({ groupId, date: { $lt: today } }, { projection: { _id: 0 } }).sort({ date: -1 }).limit(500).toArray(),
+    programForGroup(db, g),
   ]);
   const { tasks, checks } = await tasksWithChecks(db, [groupId], addDays(today, -60));
   const todayTask = tasks.find((t) => createdIso(String(t.createdAt ?? "")) === today) ?? null;
   const prevTask = tasks.find((t) => createdIso(String(t.createdAt ?? "")) !== today) ?? null;
   const prevChecks = prevTask ? checks.filter((c) => Number(c.taskId) === Number(prevTask.id)) : [];
   const unchecked = prevTask ? mem.filter((m) => !prevChecks.some((c) => Number(c.pupilId) === m.pupilId)) : [];
+  // Kurs dasturi (17-qism): o'tilganlar — bugungacha yozilganlar (bugungi tanlov «keyingisi»ni o'zgartirmaydi).
+  const past = pastTopics.map(toEntry);
+  const progress = program ? progressOf(program, past) : null;
+  const todayEntry = topic ? toEntry(topic) : null;
+  const prev = past[0] ?? null;
+  const prevHw = prev ? tasks.filter((t) => createdIso(String(t.createdAt ?? "")) === prev.date) : [];
   return {
     today,
     now: uzTimeHm(),
@@ -317,8 +328,36 @@ export async function lessonDesk(db: Db, who: TeacherWho, groupId: number) {
       const c = prevChecks.find((x) => Number(x.pupilId) === m.pupilId);
       return { pupilId: m.pupilId, name: m.name, check: c ? { done: c.done === true, score: c.score ?? null, coin: c.coin ?? null, note: String(c.note ?? "") } : null };
     }),
-    topic: topic ? { topic: String(topic.topic ?? ""), note: String(topic.note ?? ""), at: String(topic.at ?? "") } : null,
-    recentTopics: recentTopics.map((x) => ({ date: String(x.date), topic: String(x.topic ?? "") })),
+    topic: topic
+      ? {
+          topic: String(topic.topic ?? ""),
+          note: String(topic.note ?? ""),
+          at: String(topic.at ?? ""),
+          programTopicId: program && todayEntry && todayEntry.programId === program.id && program.topics.some((x) => x.id === todayEntry.programTopicId) ? todayEntry.programTopicId : null,
+          no: todayEntry ? currentNo(program, todayEntry) : null,
+        }
+      : null,
+    recentTopics: past.slice(0, 5).map((x) => ({ date: x.date, topic: x.topic })),
+    program:
+      program && progress
+        ? {
+            id: program.id,
+            course: program.course,
+            level: program.level,
+            total: program.topics.length,
+            passed: progress.passed.size,
+            nextId: progress.next?.topic.id ?? null,
+            topics: program.topics.map((x, i) => ({ id: x.id, no: i + 1, title: x.title, lessons: x.lessons, passedAt: progress.passed.get(x.id) ?? null })),
+          }
+        : null,
+    prevLesson: prev
+      ? {
+          date: prev.date,
+          topic: prev.topic,
+          no: currentNo(program, prev),
+          homework: prevHw.map((t) => [String(t.name ?? ""), String(t.note ?? "")].filter(Boolean).join(" — ")).filter(Boolean),
+        }
+      : null,
     closed: closed ? String(closed.at ?? "") : null,
     homework: todayTask ? { id: Number(todayTask.id), name: String(todayTask.name ?? ""), note: String(todayTask.note ?? ""), deadline: String(todayTask.deadline ?? ""), maxScore: Number(todayTask.maxScore) || 0, at: String(todayTask.createdAt ?? "") } : null,
     prevTask: prevTask ? { id: Number(prevTask.id), name: String(prevTask.name ?? ""), maxScore: Number(prevTask.maxScore) || 0, checked: prevChecks.length, unchecked: unchecked.map((u) => u.name) } : null,
@@ -339,13 +378,25 @@ type Fail = { ok: false; error: string };
 
 export async function saveTopic(db: Db, who: TeacherWho, b: Record<string, unknown>): Promise<{ ok: true } | Fail> {
   const groupId = Number(b.groupId);
-  if (!(await teacherGroups(db, who.name)).some((g) => g.id === groupId)) return { ok: false, error: "Guruh topilmadi" };
-  const topic = String(b.topic ?? "").trim().slice(0, 200);
+  const g = (await teacherGroups(db, who.name)).find((x) => x.id === groupId);
+  if (!g) return { ok: false, error: "Guruh topilmadi" };
+  let topic = String(b.topic ?? "").trim().slice(0, 200);
+  // Dasturdan tanlangan mavzu (17-qism): nom dasturdan olinadi, raqami — saqlangan paytdagi tartib.
+  let fromProgram: { programId: number; programTopicId: number; programNo: number } | null = null;
+  const ptid = b.programTopicId === null || b.programTopicId === undefined || b.programTopicId === "" ? null : Number(b.programTopicId);
+  if (ptid !== null) {
+    const program = await programForGroup(db, g);
+    const i = program && Number.isInteger(ptid) ? program.topics.findIndex((x) => x.id === ptid) : -1;
+    if (!program || i < 0) return { ok: false, error: "Mavzu dasturda topilmadi — sahifani yangilang" };
+    topic = program.topics[i].title.slice(0, 200);
+    fromProgram = { programId: program.id, programTopicId: ptid, programNo: i + 1 };
+  }
   if (!topic) return { ok: false, error: "Mavzuni yozing" };
   const today = uzDateIso();
+  const set = { groupId, date: today, topic, note: String(b.note ?? "").trim().slice(0, 500), by: who.name, at: uzTimeHm() };
   await db.collection(LESSON_TOPICS).updateOne(
     { groupId, date: today },
-    { $set: { groupId, date: today, topic, note: String(b.note ?? "").trim().slice(0, 500), by: who.name, at: uzTimeHm() } },
+    fromProgram ? { $set: { ...set, ...fromProgram } } : { $set: set, $unset: { programId: "", programTopicId: "", programNo: "" } },
     { upsert: true },
   );
   return { ok: true };

@@ -8,7 +8,7 @@ import { checksBoard, finishLesson, giveHomework, groupsBoard, lessonDesk, markC
 
 // O'QITUVCHI ISH STOLI (45-qism, lib/teacherDesk.ts). Kim — o'qituvchi (o'z guruhlari) yoki rahbar (`teacher=` ISM).
 //   GET  ?view=home | lesson&groupId= | checks | groups | pupil&groupId=&pupilId=  [&teacher=ISM — faqat admin]
-//   POST {action: "topic" (groupId, topic, note) | "homework" (groupId, name, note, deadline, maxScore)
+//   POST {action: "topic" (groupId, topic | programTopicId — kurs dasturidan, note) | "homework" (groupId, name, note, deadline, maxScore)
 //         | "finish" (groupId) | "check" (taskId, pupilId, done, score, note | clear)}
 // Tekshiruvda ✓/✗ — o'quvchining BUGUN shu guruhda davomati bo'lsa uy vazifasi tangasi darhol yoziladi
 // (gamifikatsiya qoidasi: tanga dars kuni); bo'lmasa — keyingi darsda dars oynasidan yoziladi.
