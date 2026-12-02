@@ -284,6 +284,12 @@ export interface TransactionEntry {
    * alohida o'qiydi; kalitni faqat chek (bo'laklar birga) ishlatadi. Oddiy yozuvda YO'Q.
    */
   splitId?: string;
+  /**
+   * REKLAMA MANBASI (18-qism, 02.12.2026) — «Reklama» toifali chiqimda kassir tanlagan lid manbasi
+   * (Sozlamalar → Manbalar dagi nom). Sotuv va marketing → Reklama natijasi xarajatni shu bo'yicha
+   * yig'adi (lib/reportAdsServer.ts). Yozadigan yagona joy — lib/cashboxAdjust.ts. Tanlanmagan — YO'Q.
+   */
+  adSource?: string;
 }
 
 /**

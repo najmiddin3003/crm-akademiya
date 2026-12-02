@@ -125,6 +125,11 @@ export default function CashboxAdjustDrawer({
     exhaustedMessage,
     earnedLabel,
     studentBalanceExceeds,
+    isAdCategory,
+    adSource,
+    setAdSource,
+    adSources,
+    adSourcesLoading,
     addRow,
     removeRow,
     updateRow,
@@ -167,6 +172,14 @@ export default function CashboxAdjustDrawer({
                   setCategoryId(next?.id ?? null);
                 }} options={categories.map((c) => ({ value: String(c.id), label: c.name }))} placeholder={selectPlaceholder(categoriesLoading, categories.length, "Chiqim turi qo'shilmagan")} clearable disabled={categoriesLoading} />
           </div>
+
+          {/* Reklama manbasi (18-qism) — toifa «Reklama» bo'lsa; Sotuv va marketing → Reklama natijasiga tushadi. */}
+          {isAdCategory && (
+            <div>
+              <label className="block text-[13px] font-medium mb-1.5">{t("Manba")}</label>
+              <Select value={adSource} onChange={(v) => setAdSource(v)} options={adSources.map((s) => ({ value: s.name, label: t(s.name), hint: s.paid ? t("Pullik") : undefined }))} placeholder={selectPlaceholder(adSourcesLoading, adSources.length, "Manba qo'shilmagan")} clearable disabled={adSourcesLoading} />
+            </div>
+          )}
 
           {/* Kim tanlanishi tranzaksiya turiga bog'liq (lib/txTarget.ts):
               xodimga oylik/avans → xodimlar, o'quvchiga pul qaytarildi →

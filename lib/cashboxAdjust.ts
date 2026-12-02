@@ -15,6 +15,7 @@ import { notifyPayment } from "@/lib/studentBot/notify";
 import type { EntryOrigin } from "@/lib/transactionEntries";
 import { monthsInNote, noteMonthConflict } from "@/lib/noteMonth";
 import { attachDiscountEntry, claimDiscountForPayment, releaseDiscountClaim, type ClaimedDiscount } from "@/lib/gamification/discounts";
+import { checkAdSource } from "@/lib/reportAdsServer";
 
 // KASSAGA KIRIM / KASSADAN CHIQIM — yadro.
 //
@@ -94,6 +95,12 @@ export interface AdjustInput {
    * (bir nechta oyli to'lov, `applyCashboxKirimSplit`) — bo'lak sayin qayta tekshirilmaydi.
    */
   noteChecked?: boolean;
+  /**
+   * REKLAMA MANBASI (18-qism, 02.12.2026) — «Reklama» toifali chiqimda ixtiyoriy: Sozlamalar →
+   * Manbalar ro'yxatidagi nom. Yozuvga `adSource` bo'lib tushadi; Sotuv va marketing → Reklama
+   * natijasi shu bo'yicha yig'adi (lib/reportAdsServer.ts → checkAdSource).
+   */
+  adSource?: string;
 }
 
 export interface AdjustDeps {
@@ -346,6 +353,11 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
       || "";
   }
 
+  // Reklama manbasi (AdjustInput.adSource) — pul harakatidan OLDIN: boshqa toifada yoki ro'yxatda
+  // yo'q nom bo'lsa chiqim umuman o'tmaydi. Bo'sh — manbasiz (avvalgi xulq).
+  const ad = await checkAdSource(db, mode, category, input.adSource);
+  if (!ad.ok) return fail(ad.error);
+
   // QOROVUL SHARTNING O'ZI FILTRDA — `transfer-to` va `salary-runs` bilan
   // bir xil uslub.
   //
@@ -504,6 +516,8 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
     ...(discount ? { discountId: discount.id, discountSom: discount.amountSom, discountPercent: discount.percent } : {}),
     // Aralash to'lovning bo'lagi — bitta to'lovning boshqa to'lov turidagi qismlari bilan umumiy kalit.
     ...(input.splitId ? { splitId: input.splitId } : {}),
+    // Reklama chiqimining manbasi — faqat tanlangan bo'lsa yoziladi.
+    ...(ad.name ? { adSource: ad.name } : {}),
   });
   } catch (e) {
     // Yozuv saqlanmadi — egallangan chegirma yana faol bo'lsin.

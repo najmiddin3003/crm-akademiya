@@ -26,7 +26,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     mode?: string; method?: string; amount?: number;
     category?: string; teacherName?: string; studentName?: string; date?: string; note?: string;
     periodMonth?: string; studentId?: number;
-    splits?: unknown;
+    splits?: unknown; adSource?: unknown;
   };
   try {
     body = await req.json();
@@ -50,6 +50,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     note: body.note,
     periodMonth: body.periodMonth,
     studentId: body.studentId,
+    // Reklama chiqimining manbasi (18-qism) — faqat satr; tekshiruv yadroda (lib/reportAdsServer.ts → checkAdSource).
+    adSource: typeof body.adSource === "string" ? body.adSource : undefined,
   };
 
   const db = await ensureIndexes();

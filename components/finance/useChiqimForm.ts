@@ -25,6 +25,7 @@ import {
   type EmployeePayroll,
 } from "@/lib/salary";
 import { PLASTIK_METHOD_KEY } from "@/lib/paymentMethods";
+import { isAdCategoryName, type AdsSourceOption } from "@/lib/reportAds";
 import { useT } from "@/components/shared/Language";
 
 // KASSADAN CHIQIM — ma'lumot va mantiq, ESKI oyna (./CashboxAdjustDrawer.tsx) va
@@ -179,6 +180,27 @@ export function useChiqimForm({
       .finally(() => { if (!cancelled) setCategoriesLoading(false); });
     return () => { cancelled = true; };
   }, []);
+
+  // REKLAMA MANBASI (18-qism, 02.12.2026): toifa «Reklama» bo'lsa — ixtiyoriy «Manba» (Sozlamalar →
+  // Manbalar ro'yxati, /api/reports/ads/sources); chiqim Sotuv va marketing → Reklama natijasiga shu
+  // manba bo'yicha tushadi. Ro'yxat faqat shu toifada, bir marta yuklanadi; boshqa toifada manba
+  // yuborilmaydi (tanlangani qolsa ham).
+  const isAdCategory = isAdCategoryName(category);
+  const [adSource, setAdSource] = useState("");
+  const [adSources, setAdSources] = useState<AdsSourceOption[] | null>(null);
+  const adSourcesLoading = isAdCategory && adSources === null;
+  useEffect(() => {
+    if (!isAdCategory || adSources !== null) return;
+    let cancelled = false;
+    fetch("/api/reports/ads/sources")
+      .then((r) => r.json())
+      .catch(() => null)
+      .then((d) => {
+        if (cancelled) return;
+        setAdSources(d?.ok ? (d.options as AdsSourceOption[]) : []);
+      });
+    return () => { cancelled = true; };
+  }, [isAdCategory, adSources]);
 
   // Xodimlar ro'yxati faqat kerak bo'lganda (xodimga oylik/avans) yuklanadi.
   const target = txTarget(selectedType);
@@ -523,6 +545,8 @@ export function useChiqimForm({
           // yozuvga yozadi. Boshqa turlarda yuborilmaydi — ular hech kimning
           // oyligiga tegmaydi.
           ...(isSalaryPayoutCategory ? { periodMonth: nowMonthKey } : {}),
+          // Reklama manbasi — faqat «Reklama» toifasida va tanlangan bo'lsa.
+          ...(isAdCategory && adSource ? { adSource } : {}),
           date: date ? toIso(date) : undefined,
           note,
         }),
@@ -629,6 +653,11 @@ export function useChiqimForm({
     periodKey,
     earnedLabel,
     studentBalanceExceeds,
+    isAdCategory,
+    adSource,
+    setAdSource,
+    adSources: adSources ?? [],
+    adSourcesLoading,
     addRow,
     removeRow,
     updateRow,

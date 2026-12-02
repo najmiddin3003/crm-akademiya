@@ -769,7 +769,7 @@ function ChiqimTab({ cashbox, register, report, onDone, presetAvansFor }: TabPro
       return;
     }
     last.current = [
-      [c.category, c.personName].filter(Boolean).join(" · "),
+      [c.category, c.personName, c.isAdCategory ? c.adSource : ""].filter(Boolean).join(" · "),
       `${fmtNum(c.total)} ${t("so'm")} · ${t(c.paymentMethods.find((x) => x.key === c.method)?.name ?? c.method)} · ${cashbox.name}`,
     ].filter(Boolean);
     // Qolgan qorovullar (mablag', oylik chegarasi, balans, oy) — useChiqimForm.save ichida, xabari bilan.
@@ -819,6 +819,21 @@ function ChiqimTab({ cashbox, register, report, onDone, presetAvansFor }: TabPro
           />
         </Field>
       </div>
+
+      {/* Reklama manbasi (18-qism): toifa «Reklama» bo'lsa — chiqim Sotuv va marketing → Reklama natijasiga shu manba bo'yicha tushadi. */}
+      {c.isAdCategory && (
+        <Field label={t("Manba")} optional hint={t("Reklama natijasi sahifasida xarajat shu manba bo'yicha hisoblanadi")}>
+          <V2Picker
+            value={c.adSource}
+            onChange={c.setAdSource}
+            options={c.adSources.map((s) => ({ value: s.name, label: t(s.name), sublabel: s.paid ? t("Pullik") : undefined }))}
+            label={t("Manba")}
+            placeholder={c.adSourcesLoading || c.adSources.length > 0 ? t("Tanlang") : t("Manba qo'shilmagan")}
+            loading={c.adSourcesLoading}
+            clearable
+          />
+        </Field>
+      )}
 
       {/* Kim — tur «Mijoz» iga qarab (lib/txTarget.ts): xodimga oylik/avans → xodim, o'quvchiga qaytarish → o'quvchi. */}
       {c.target === "employee" && (
