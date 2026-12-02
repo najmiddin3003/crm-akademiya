@@ -5,22 +5,27 @@ import { useRouter } from "next/navigation";
 import { Lock, LogOut } from "lucide-react";
 import { formatPhoneDisplay } from "@/components/auth/PhoneField";
 import { useT } from "@/components/shared/Language";
+import PinLockV2, { markUnlocked } from "@/components/v2/auth/PinLockV2";
 
 // Profil menyusi → "Qulflash" bosilganda chiqadigan ekran.
 // Sessiya tugatilmagan — foydalanuvchi tizimda qolgan, faqat ekran yopilgan.
 // Ochish uchun o'z paroli so'raladi; "Chiqish" esa sessiyani butunlay tugatadi.
+// Shu qurilma sessiyasida ILOVA QULFI (PIN) bo'lsa (`pin`) — avval PIN paneli (yangi versiyaniki, PinLockV2),
+// «Parol bilan ochish» shu formaga o'tkazadi.
 
 export interface LockScreenProps {
   fullName: string;
   phone: string;
+  pin?: boolean;
 }
 
-export default function LockScreen({ fullName, phone }: LockScreenProps) {
+export default function LockScreen({ fullName, phone, pin = false }: LockScreenProps) {
   const { t } = useT();
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<"pin" | "password">(pin ? "pin" : "password");
 
   const initials = fullName.trim().charAt(0).toUpperCase() || "A";
 
@@ -35,7 +40,13 @@ export default function LockScreen({ fullName, phone }: LockScreenProps) {
         body: JSON.stringify({ password }),
       });
       const data = await res.json();
+      if (data.loggedOut) {
+        router.replace("/");
+        router.refresh();
+        return;
+      }
       if (!data.ok) throw new Error(data.error || "Parol noto'g'ri");
+      markUnlocked();
       router.replace("/home");
       router.refresh();
     } catch (e) {
@@ -51,6 +62,8 @@ export default function LockScreen({ fullName, phone }: LockScreenProps) {
     router.replace("/");
     router.refresh();
   };
+
+  if (mode === "pin") return <PinLockV2 info={{ fullName, avatar: "" }} onPassword={() => setMode("password")} />;
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -89,6 +102,15 @@ export default function LockScreen({ fullName, phone }: LockScreenProps) {
         >
           {busy ? t("Tekshirilmoqda…") : t("Qulfni ochish")}
         </button>
+
+        {pin && (
+          <button
+            onClick={() => { setMode("pin"); setPassword(""); setError(""); }}
+            className="mt-2 h-9 w-full rounded-lg text-[13px] font-medium text-primary hover:bg-secondary"
+          >
+            {t("PIN bilan ochish")}
+          </button>
+        )}
 
         <button
           onClick={() => void logout()}

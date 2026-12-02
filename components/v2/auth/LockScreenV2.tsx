@@ -3,18 +3,21 @@
 import "@fontsource-variable/onest/wght.css";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, Globe, Loader2, Lock, LogOut, Unlock } from "lucide-react";
+import { AlertTriangle, Check, Globe, Grid3x3, Loader2, Lock, LogOut, Unlock } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { setLang, useT } from "@/components/shared/Language";
 import PasswordInput from "@/components/v2/form/PasswordInput";
 import { Field } from "@/components/v2/form/fields";
 import { primaryBtn } from "@/components/v2/ui/buttons";
 import { AuthLogo } from "./AuthBrandPanel";
+import PinLockV2, { markUnlocked } from "./PinLockV2";
 
 // YANGI VERSIYA — EKRAN QULFI (37-qism, rasmlar «Ekran qulfi», «Qulf — telefon»). Katta soat va sana, avatar
 // (qulf belgisi bilan), ism, lavozim · filial, «Qulflangan · 18:12 dan beri», parol, «Ochish», «Parolni unutdim?»
 // (chiqib, kirish sahifasidagi tiklash), «Boshqa hisob bilan kirish». 5 marta xato — hisobdan chiqariladi
 // (app/api/auth/unlock). Ochilgach oldingi sahifaga qaytadi.
+// ILOVA QULFI: shu qurilma sessiyasida PIN bo'lsa (`pin`) avval PIN paneli (PinLockV2); «Parol bilan ochish» —
+// shu forma, undan «PIN bilan ochish» — qaytib PIN'ga.
 
 export interface LockInfo {
   fullName: string;
@@ -26,13 +29,14 @@ export interface LockInfo {
 
 const uzHm = (d: Date) => new Date(d.getTime() + 5 * 3600_000).toISOString().slice(11, 16);
 
-export default function LockScreenV2({ info }: { info: LockInfo }) {
+export default function LockScreenV2({ info, pin = false }: { info: LockInfo; pin?: boolean }) {
   const { t, lang, months } = useT();
   const router = useRouter();
   const [now, setNow] = useState<Date | null>(null);
   const [pass, setPass] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<"pin" | "password">(pin ? "pin" : "password");
   useEffect(() => {
     const tick = () => setNow(new Date());
     const first = window.setTimeout(tick, 0);
@@ -54,9 +58,7 @@ export default function LockScreenV2({ info }: { info: LockInfo }) {
       .catch(() => null);
     setBusy(false);
     if (r?.ok) {
-      try {
-        localStorage.setItem("tizimli:last-activity", String(Date.now()));
-      } catch {}
+      markUnlocked();
       if (window.history.length > 1) router.back();
       else router.replace("/home");
       router.refresh();
@@ -75,6 +77,8 @@ export default function LockScreenV2({ info }: { info: LockInfo }) {
     router.replace(to);
     router.refresh();
   }
+
+  if (mode === "pin") return <PinLockV2 info={{ fullName: info.fullName, avatar: info.avatar }} onPassword={() => setMode("password")} />;
 
   return (
     <div data-ui="v2" className="relative min-h-screen bg-v2-bg font-v2 text-v2-text">
@@ -119,6 +123,11 @@ export default function LockScreenV2({ info }: { info: LockInfo }) {
             <button type="submit" disabled={!pass || busy} className={`${primaryBtn} h-11 w-full justify-center disabled:opacity-60`}>
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Unlock className="size-4" aria-hidden />} {t("Ochish")}
             </button>
+            {pin && (
+              <button type="button" onClick={() => (setMode("pin"), setPass(""), setErr(""))} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-v2-md text-v2-body font-semibold text-v2-brand-text hover:bg-v2-surface-2">
+                <Grid3x3 className="size-4" aria-hidden /> {t("PIN bilan ochish")}
+              </button>
+            )}
           </form>
           <div className="mt-4 flex items-center justify-between gap-3 text-v2-small">
             <button type="button" onClick={() => void logout("/")} className="font-semibold text-v2-brand">

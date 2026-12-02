@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getBranchScope } from "@/lib/branchScope";
 import { ensureIndexes } from "@/lib/mongodb";
 import { myAccount, myPrefs, savePrefs, saveProfile, unlinkTelegram } from "@/lib/myAccount";
+import { sessionPinState } from "@/lib/sessionPin";
 
 // Mening hisobim (37-qism, lib/myAccount.ts) — har xodim faqat o'zini ko'radi va o'zgartiradi.
 //   GET — profil, sozlamalar, qurilmalar, so'nggi kirishlar; POST {action: "profile" | "prefs" | "unlink-telegram"}.
@@ -10,8 +11,12 @@ export async function GET(req: Request) {
   const me = await getCurrentUser();
   if (!me) return NextResponse.json({ ok: false, error: "Avtorizatsiya kerak" }, { status: 401 });
   const db = await ensureIndexes();
-  // `?lite=1` — faqat sozlamalar (yangi versiya qobig'idagi avtomatik qulf taymeri, 37-qism).
-  if (new URL(req.url).searchParams.get("lite") === "1") return NextResponse.json({ ok: true, prefs: await myPrefs(db, me) });
+  // `?lite=1` — faqat sozlamalar (yangi versiya qobig'idagi avtomatik qulf taymeri, 37-qism) va `pin` — shu
+  // qurilma sessiyasida ilova qulfi (PIN) bormi (fonga ketib qaytganda qulflash, components/v2/shell/AutoLock.tsx).
+  if (new URL(req.url).searchParams.get("lite") === "1") {
+    const [prefs, pin] = await Promise.all([myPrefs(db, me), sessionPinState(db, me.sid)]);
+    return NextResponse.json({ ok: true, prefs, pin: pin.enabled });
+  }
   const r = await myAccount(db, me, await getBranchScope());
   return r ? NextResponse.json(r) : NextResponse.json({ ok: false, error: "Foydalanuvchi topilmadi" }, { status: 404 });
 }

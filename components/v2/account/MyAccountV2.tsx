@@ -17,12 +17,16 @@ import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { NoticeBar, PageShell, TH } from "@/components/v2/students/lists/listKit";
 import { useReportData } from "@/components/v2/reports/reportHooks";
 import { AUTO_LOCK_OPTIONS, type AccountPrefs, type MyAccount } from "@/lib/myAccountTypes";
+import { PIN_EVENT } from "@/components/v2/shell/AutoLock";
+import PinSetupDialog, { type PinStateDto } from "./PinSetupDialog";
 
 // YANGI VERSIYA — «MENING HISOBIM» (37-qism, rasmlar «Profil», «Xavfsizlik», «Qurilmalar»). Profil (shaxsiy
 // ma'lumotlar, rasm, kirish va aloqa, «Boshqalar sizni shunday ko'radi», Ko'rinish), Xavfsizlik (parol yoshi, parolni
 // almashtirish kuch o'lchagichi bilan, ekran qulfi, faol qurilmalar, so'nggi kirishlar), Qurilmalar (ochiq seanslar,
 // chiqarish). /settings-profile, /settings-security, /settings-devices — bitta sahifa, tab manzildan.
 // Server: /api/my-account (lib/myAccount.ts), /api/auth/change-password, /api/sessions, /api/auth/lock.
+// Xavfsizlik → «Ilova qulfi (PIN)» (rasm «Ilova qulfi (PIN) · Telefon»): shu qurilma sessiyasi uchun 4 xonali PIN —
+// o'rnatish/o'zgartirish (PinSetupDialog, hisob paroli bilan), o'chirish; /api/auth/pin (lib/sessionPin.ts).
 
 export type AccountTab = "profile" | "security" | "devices";
 const TABS: { key: AccountTab; href: string; label: string; Icon: typeof User }[] = [
@@ -519,6 +523,7 @@ function SecurityTab({ d, onSaved }: { d: MyAccount; onSaved: () => void }) {
               <V2Select label={t("Avtomatik qulflash")} value={autoLock} onChange={(v) => void saveLock(v)} searchable={false} options={AUTO_LOCK_OPTIONS.map((m) => ({ value: String(m), label: m ? t("{n} daqiqa harakatsizlikdan keyin", { n: m }) : t("O'chiq") }))} />
             </Field>
           </Card>
+          <PinCard />
           <Card
             title={t("Faol qurilmalar")}
             sub={t("{n} ta", { n: d.sessions.length })}
@@ -587,6 +592,103 @@ function SecurityTab({ d, onSaved }: { d: MyAccount; onSaved: () => void }) {
         <span />
       </Card>
     </>
+  );
+}
+
+/**
+ * «Ilova qulfi (PIN)» — faqat JORIY qurilma sessiyasi uchun (boshqa qurilmalarda ko'rinmaydi va ishlamaydi).
+ * Yoqilganda qulf ekrani PIN so'raydi va ilova fonga ketib 1 daqiqadan keyin qaytilsa o'zi qulflanadi
+ * (components/v2/shell/AutoLock.tsx — o'zgarish `PIN_EVENT` bilan darhol yetkaziladi).
+ */
+function PinCard() {
+  const { t } = useT();
+  const fmt = useProfileFmt();
+  const { showSuccess, showError } = useToast();
+  const { data, error, reload } = useReportData<{ ok: boolean } & PinStateDto>("/api/auth/pin");
+  const [dlg, setDlg] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const on = !!data?.enabled;
+  const announce = (v: boolean) => window.dispatchEvent(new CustomEvent(PIN_EVENT, { detail: v }));
+  const st = data?.setAt ? uzStamp(data.setAt) : null;
+
+  async function remove() {
+    const r = await fetch("/api/auth/pin", { method: "DELETE" })
+      .then((x) => x.json())
+      .catch(() => null);
+    if (!r?.ok) return showError(t(r?.error || "Saqlab bo'lmadi"));
+    announce(false);
+    showSuccess(t("PIN o'chirildi"));
+    reload();
+  }
+
+  return (
+    <Card
+      title={
+        <span className="flex items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-v2-md bg-v2-brand-bg text-v2-brand">
+            <Smartphone className="size-4" aria-hidden />
+          </span>
+          {t("Ilova qulfi (PIN)")}
+        </span>
+      }
+      sub={t("Shu qurilmada parol o'rniga 4 xonali kod")}
+      action={data && <span className={`shrink-0 rounded-full px-2 py-0.5 text-v2-caption font-semibold ${on ? "bg-v2-success-bg text-v2-success" : "bg-v2-surface-2 text-v2-text-2"}`}>{on ? t("Yoqilgan") : t("O'chiq")}</span>}
+    >
+      {error && <p className="text-v2-small text-v2-danger">{t("Ma'lumot olinmadi")}</p>}
+      {!data && !error && (
+        <div className="flex items-center gap-2 text-v2-small text-v2-text-3">
+          <Loader2 className="size-4 animate-spin" aria-hidden /> {t("Yuklanmoqda…")}
+        </div>
+      )}
+      {data && (
+        <div className="space-y-3">
+          <p className="text-v2-small text-v2-text-2">
+            {on ? t("Qulf ekrani PIN so'raydi. Ilova fonga ketib 1 daqiqadan keyin qaytsangiz ham qulflanadi.") : t("Telefonda qulay: qulf ekrani parol o'rniga PIN so'raydi, ilova fonga ketib 1 daqiqadan keyin qaytsangiz — o'zi qulflanadi.")}
+          </p>
+          {on && st && <p className="text-v2-small text-v2-text">{t("O'rnatilgan: {d}", { d: `${fmt.dayMonth(st.day)} | ${st.hm}` })}</p>}
+          <div className="flex flex-wrap gap-2">
+            {on ? (
+              <>
+                <button type="button" onClick={() => setDlg(true)} className={secondaryBtn}>
+                  <KeyRound className="size-4" aria-hidden /> {t("PIN'ni o'zgartirish")}
+                </button>
+                <button type="button" onClick={() => setAsk(true)} className={`${secondaryBtn} border-transparent shadow-none text-v2-danger`}>
+                  {t("O'chirish")}
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setDlg(true)} className={primaryBtn}>
+                <Lock className="size-4" aria-hidden /> {t("PIN o'rnatish")}
+              </button>
+            )}
+          </div>
+          <p className="text-v2-caption text-v2-text-3">{t("PIN faqat shu qurilmada saqlanadi · 5 marta xato — hisobdan chiqariladi")}</p>
+        </div>
+      )}
+      {dlg && (
+        <PinSetupDialog
+          change={on}
+          onClose={() => setDlg(false)}
+          onDone={(s) => {
+            announce(s.enabled);
+            showSuccess(on ? t("PIN almashtirildi") : t("PIN o'rnatildi"));
+            reload();
+          }}
+        />
+      )}
+      {ask && (
+        <V2Confirm
+          title={t("PIN'ni o'chirish")}
+          body={t("Shu qurilmada qulf yana faqat parol bilan ochiladi, ilova fonga ketganda qulflanmaydi.")}
+          confirmLabel={t("O'chirish")}
+          onConfirm={() => {
+            setAsk(false);
+            void remove();
+          }}
+          onCancel={() => setAsk(false)}
+        />
+      )}
+    </Card>
   );
 }
 
