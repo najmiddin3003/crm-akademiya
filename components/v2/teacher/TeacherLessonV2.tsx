@@ -243,7 +243,10 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
         {/* Davomat va tanga — kengda doim, telefonda 1 va 4-qadamda. */}
-        <Card className={`min-w-0 !p-0 sm:!p-0 ${step === 1 || step === 4 ? "" : "max-lg:hidden"}`}>
+        {/* Qator ko'rinishi EKRAN eniga emas, KARTA eniga qarab (@container): kompyuterda o'ng ustun (23rem) va yon
+            menyu bilan karta ~37rem ga tushadi — 5 ustunli jadvalda ism ustuni 0 px bo'lib qolardi (1024–1500 px).
+            Tor (<28rem, telefon) — ustma-ust; o'rtacha — ism + davomat bir qatorda, faollik pastda; ≥48rem — jadval. */}
+        <Card className={`@container min-w-0 !p-0 sm:!p-0 ${step === 1 || step === 4 ? "" : "max-lg:hidden"}`}>
           <div className="flex flex-wrap items-start justify-between gap-2 p-4 sm:p-5">
             <div className="min-w-0">
               <h2 className="flex items-center gap-2 text-v2-section text-v2-text">
@@ -267,7 +270,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
               </button>
             </div>
           ) : null}
-          <div className="hidden grid-cols-[minmax(0,1.3fr)_17rem_8.5rem_3.5rem_2.5rem] items-center gap-3 border-t border-v2-border bg-v2-surface-2 px-5 py-2 text-v2-caption text-v2-text-3 lg:grid">
+          <div className="hidden grid-cols-[minmax(0,1.3fr)_17rem_8.5rem_3.5rem_2.5rem] items-center gap-3 border-t border-v2-border bg-v2-surface-2 px-5 py-2 text-v2-caption text-v2-text-3 @3xl:grid">
             <span>{desk.prevTask ? t("O'quvchi · uy vazifasi ({name})", { name: desk.prevTask.name }) : t("O'quvchi")}</span>
             <span>{t("Davomat")}</span>
             <span>{t("Faollik · {a} / {b}", { a: activityUsed, b: activityLimit })}</span>
@@ -289,7 +292,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
               const hwTone = ch ? (ch.done ? "text-v2-success" : "text-v2-danger") : "text-v2-warning";
               const actCanMinus = r.txs.some((x) => x.type === "activity" && x.canUndo);
               return (
-                <li key={r.pupilId} className="grid grid-cols-1 items-center gap-2 border-t border-v2-border px-4 py-3 sm:px-5 lg:grid-cols-[minmax(0,1.3fr)_17rem_8.5rem_3.5rem_2.5rem] lg:gap-3">
+                <li key={r.pupilId} className="grid grid-cols-1 items-center gap-2 border-t border-v2-border px-4 py-3 sm:px-5 @md:grid-cols-[minmax(0,1fr)_auto] @md:gap-x-3 @3xl:grid-cols-[minmax(0,1.3fr)_17rem_8.5rem_3.5rem_2.5rem] @3xl:gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-v2-info-bg text-v2-caption font-semibold text-v2-info">{initialsOf(r.name)}</span>
                     <div className="min-w-0">
@@ -316,7 +319,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 lg:contents">
+                  <div className="flex items-center gap-3 @md:col-span-2 @md:pl-11 @3xl:contents">
                   {absent || !r.att ? (
                     <span className="text-v2-small text-v2-text-3">{absent ? t("darsda yo'q") : "—"}</span>
                   ) : (
