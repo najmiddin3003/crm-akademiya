@@ -51,6 +51,8 @@ export const ALWAYS_ALLOWED_PATHS = new Set([
   "/settings-devices",
   // «Bonusim» (39-qism) — xodim faqat O'Z sotuv bonusini ko'radi (app/api/my-bonus).
   "/my-bonus",
+  // «Bildirishnoma sozlamalari» (23-qism) — xodim faqat O'ZIGA keladigan hodisalarni yoqadi/o'chiradi (app/api/my-notifications).
+  "/my-notifications",
   // O'qituvchi ish stoli (45-qism) — sahifa o'zi tekshiradi: faqat o'qituvchi (o'z guruhlari) yoki rahbar.
   "/teacher-lesson",
   "/teacher-check",

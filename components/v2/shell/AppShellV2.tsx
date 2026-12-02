@@ -20,6 +20,7 @@ import ReceiptHost from "@/components/v2/finance/ReceiptHost";
 import AutoLock from "./AutoLock";
 import { DevNoticeBanner } from "./DevNotice";
 import { CreateProvider } from "./CreateContext";
+import MobileTabBarV2 from "./MobileTabBarV2";
 import { ShellProvider } from "./ShellContext";
 import SidebarResizer, { sidebarStyle } from "./SidebarResizer";
 import SidebarV2 from "./SidebarV2";
@@ -41,6 +42,10 @@ import TopbarV2, { type ShellUserV2 } from "./TopbarV2";
 // Balandlik zanjiri eski qobiq bilan bir xil (globals.css → «QOTIB
 // TURADIGAN JADVAL»): main — `.flex.flex-1.overflow-hidden` ichida
 // `flex-1 overflow-y-auto`, aks holda `.page-frame` jadval sarlavhasi qotmaydi.
+//
+// TELEFONDA PASTKI MENYU (25-qism, ./MobileTabBarV2.tsx) — o'ng ustunning eng pastida, `main` dan keyin (oqimda,
+// fixed emas): kontent uning ostida qolmaydi. Shu sabab qobiq balandligi `100dvh` — telefon brauzerida `100vh`
+// manzil qatori ostiga kirib ketadi va pastki menyu ko'rinmay qolardi (dvh bilmaydigan brauzerda — h-screen).
 
 export default function AppShellV2({
   children,
@@ -100,7 +105,7 @@ export default function AppShellV2({
                 panel ham, sahifalar ham, qobiqdagi formalar ham ko'radi. */}
             <ShellProvider value={{ permissions, isAdmin }}>
               <CreateProvider>
-                <div className="flex h-screen overflow-hidden">
+                <div className="flex h-screen overflow-hidden" style={{ height: "100dvh" }}>
                   {!collapsed && (
                     <aside
                       ref={asideRef}
@@ -127,6 +132,14 @@ export default function AppShellV2({
                     <div className="flex flex-1 overflow-hidden">
                       <main className="flex-1 overflow-y-auto">{children}</main>
                     </div>
+                    <MobileTabBarV2
+                      permissions={permissions}
+                      isAdmin={isAdmin}
+                      features={features}
+                      cacheKey={user?.phone}
+                      menuOpen={drawerOpen}
+                      onOpenMenu={() => setDrawerOpen(true)}
+                    />
                   </div>
                 </div>
 

@@ -10,6 +10,7 @@ import { SOURCE_SCAN, SOURCE_SHOW, WINDOW_DAYS } from "@/constants/notifications
 import { uzMoney, type NotifItem, type NotifKind, type NotifSource } from "@/lib/notifications";
 import { uzDateIso } from "@/lib/uzTime";
 import { loadTaskNotifications } from "@/lib/staffTasksServer";
+import { leadNewMuted } from "@/lib/myNotifications";
 
 // Navbardagi qo'ng'iroq paneli — HAQIQIY hodisalar.
 //
@@ -120,9 +121,14 @@ export async function GET() {
     // Ism `me.hrEmployeeId` dan olinadi, `currentAuthorName()` dan EMAS:
     // u `getCurrentUser()` ni qaytadan yurgizardi, holbuki `me` yuqorida
     // allaqachon o'qilgan.
+    //
+    // XODIMNING O'Z TANLOVI (23-qism, /my-notifications — lib/myNotifications.ts) ham shu yerda, parallel o'qiladi:
+    // «Yangi ariza» o'chirilgan bo'lsa lid manbasi so'ralmaydi va "off" qoladi — ruxsati yo'q holat bilan bir xil
+    // (bo'sh panel «lid yo'q» deb da'vo qilmaydi). Rahbar hodisani «Muhim» qilgan bo'lsa tanlov kuchsiz. Boshqa
+    // manbalarga tanlov ta'sir qilmaydi: topshiriq — «Doim keladi», to'lov — rahbar jadvalida hodisa emas.
     canOrder
-      ? Promise.all([getBranchScope(), employeeNameById(db, me.hrEmployeeId)])
-          .then(([s, author]) => loadOrders(db, sinceMs, s, author))
+      ? Promise.all([leadNewMuted(db, me.id), getBranchScope(), employeeNameById(db, me.hrEmployeeId)])
+          .then(([muted, s, author]) => (muted ? null : loadOrders(db, sinceMs, s, author)))
       : Promise.resolve(null),
     loadTaskNotifications(db, me, sinceMs, SOURCE_SCAN),
   ]);

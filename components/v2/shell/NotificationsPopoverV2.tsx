@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
-import { AlarmClock, ArrowRight, Bell, CirclePlay, ClipboardCheck, Megaphone, UserPlus, Wallet } from "lucide-react";
+import { AlarmClock, ArrowRight, Bell, CirclePlay, ClipboardCheck, Megaphone, Settings, UserPlus, Wallet } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT, type TFn } from "@/components/shared/Language";
 import { useNotifications } from "@/components/shared/NotificationsProvider";
 import { useTaskInbox } from "@/components/shared/TaskInboxProvider";
+import { useNotifyOff } from "@/components/v2/account/MyNotificationsPrefs";
 import { SOURCE_LABELS } from "@/constants/notifications";
 import {
   getSeenAnnouncementId,
@@ -36,6 +37,11 @@ import { onOpenAnnouncements } from "./v2Events";
 // alohida banner. Farqi — o'qildi kursori FAQAT bildirishnomalar ko'ringanda
 // suriladi: Yordam'dan to'g'ridan-to'g'ri «E'lonlar» ochilsa qo'ng'iroq
 // nishoni ko'rilmagan yozuvlarni jimgina yutib yubormaydi.
+//
+// XODIMNING O'Z TANLOVI (23-qism, /my-notifications — pastdagi «Sozlamalar»
+// havolasi): «Yangi ariza» o'chirilsa uni server o'zi kesadi (app/api/
+// notifications); «Tizimli yangiliklari» o'chirilsa — «E'lonlar» varag'idagi
+// «yangi» nuqtasi chiqmaydi, ro'yxatning o'zi baribir ko'rinadi.
 
 const ICON_BTN =
   "relative size-9 shrink-0 items-center justify-center rounded-v2-md text-v2-text-2 transition-colors hover:bg-v2-surface-2 hover:text-v2-text";
@@ -294,7 +300,10 @@ export default function NotificationsPopoverV2({ permissions }: NotificationsPop
     markAllSeen,
   } = useNotifications();
   const inbox = useTaskInbox();
-  const annUnseen = useAnnouncementsUnseen();
+  // «Tizimli yangiliklari» o'chirilgan bo'lsa (o'z sozlamasi) — «yangi» belgisi yo'q, e'lonlar ro'yxatda qoladi.
+  const annMuted = useNotifyOff().has("announcements");
+  const annUnseenAll = useAnnouncementsUnseen();
+  const annUnseen = annMuted ? 0 : annUnseenAll;
   const { open, ref, toggle, close } = usePopover();
   const [tab, setTab] = useState<Tab>("all");
   /** «E'lonlar» ochilgan lahzadagi «ko'rilgan» chegarasi — yangilar nuqtasi oyna yopilguncha turadi. */
@@ -715,10 +724,21 @@ export default function NotificationsPopoverV2({ permissions }: NotificationsPop
             {tab === "announcements" ? renderAnnouncements() : renderNotifications()}
           </div>
 
-          <div className="border-t border-v2-border px-4 py-2.5 text-v2-caption text-v2-text-3">
-            {tab === "announcements"
-              ? `${t("E'lonlarni Tizimli jamoasi yuboradi")} · ${t("Oxirgi 30 kun")}`
-              : t("Oxirgi 7 kun")}
+          <div className="flex items-center gap-3 border-t border-v2-border px-4 py-2.5 text-v2-caption text-v2-text-3">
+            <span className="min-w-0 flex-1 truncate">
+              {tab === "announcements"
+                ? `${t("E'lonlarni Tizimli jamoasi yuboradi")} · ${t("Oxirgi 30 kun")}`
+                : t("Oxirgi 7 kun")}
+            </span>
+            {/* 23-qism: o'ziga keladigan hodisalarni tanlash (/my-notifications). */}
+            <Link
+              href="/my-notifications"
+              onClick={close}
+              className="inline-flex shrink-0 items-center gap-1 font-medium text-v2-brand-text hover:underline"
+            >
+              <Settings className="size-3.5" strokeWidth={1.75} aria-hidden />
+              {t("Sozlamalar")}
+            </Link>
           </div>
         </div>
       )}
