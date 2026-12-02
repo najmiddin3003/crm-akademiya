@@ -3624,6 +3624,248 @@ Sarlavha tugmalari, filtrlar va tabletkalar o'raladi; jadval o'z kartasi ichida 
 surish yo'q. Oynalar pastdan chiqadi. Ish vaqti oynasida qatorlar ikki qavat (ism tepada, vaqt maydonlari pastda),
 filtr va «hammasiga qo'yish» qatori tepada qotib turadi.
 
+### 56-qism — Kanvasdagi qolgan ekranlar: O'quv bo'limi, Dars kuzatuvi, Reklama natijasi, telefon menyusi, bildirishnoma sozlamalari, PIN qulfi (02.12.2026)
+
+*O'quv bo'limi — O'qituvchilar yuklamasi, Kurs dasturi, Dars jurnali, darsda mavzuni dasturdan tanlash (kanvas 17-qism):*
+
+**693. «Jurnalga yozish» faqat bugungi dars uchun** — ochiq
+Tugma o'qituvchining dars oynasiga (/teacher-lesson) olib boradi, u esa faqat BUGUNGI darsni yozadi (lib/teacherDesk.ts lessonDesk).
+O'tgan kun mavzusini (masalan, unutilgan «12-oktabr yozilmagan») hech qayerdan to'ldirib bo'lmaydi.
+Taklif: jurnal qatorida «Mavzu yozilmagan» bosilsa — shu sana uchun kichik oyna (dasturdan tanlash + izoh). Kerakmi?
+
+**694. Jurnalga kim yozadi** — taxmin
+Havola: rahbar (admin) — `?teacher=ISM` bilan istalgan guruhga; o'qituvchi (hr_employees turi «teacher») — faqat ismi guruh
+`teacher` maydoniga teng guruhda. Boshqa xodimlarda tugma o'chiq (izoh bilan). Metodist/moderatorga ham ruxsat kerakmi?
+
+**695. «Rejaga mos / N mavzu orqada» formulasi** — taxmin
+Reja = dastur bo'yicha birinchi yozuv sanasidan beri o'tgan darslar soni (davomat YOKI mavzu yozilgan kunlar); birinchi k mavzuning
+davomiyligi (N dars) shu songa sig'adigan eng katta k — rejadagi mavzu. Orqada = reja − o'tilgan. Dastur boshlanmagan guruh —
+«dastur boshlanmagan» (rejaga solinmaydi). Guruh ochilgan sanadan hisoblash kerakmi?
+
+**696. Holat ustuvorligi: «sana yozilmagan»** — taxmin
+O'ngdagi ro'yxatda: oxirgi davomatli dars kunida mavzu yozilmagan bo'lsa — qizil «<sana> yozilmagan» (orqada/rejaga mosdan ustun).
+Faqat 62 kun ichidagi davomat qaraladi. Dasturi yo'q guruhda ham shu ogohlantirish chiqadi.
+
+**697. Davomat «kim va qachon»** — taxmin
+`attendance` da belgilagan odam yo'q — `attendance_history` dagi o'sha kunning eng oxirgi yozuvi (muallif + soat) olindi. Ba'zi o'quvchini
+boshqa odam keyin tuzatgan bo'lsa, shu odam ko'rinadi.
+
+**698. Uy vazifasi qaysi darsga tegishli** — taxmin
+`group_tasks` da dars sanasi yo'q — vazifa YARATILGAN kun (createdAt) shu kungi darsning vazifasi deb olindi («Manba» turi chiqarilgan).
+Darsdan keyin uyda berilgan vazifa keyingi kunga tushib, alohida «darssiz» qator bo'lib qolishi mumkin.
+
+**699. Bosqich nomi o'zgarsa dastur uziladi** — ochiq
+Dastur kurs id + bosqich NOMI bilan bog'langan (offline_courses.levels da bosqich id yo'q). Kurs sahifasida bosqich nomi o'zgartirilsa,
+guruhlar dasturni «ko'rmay» qoladi (dastur o'chmaydi, katalogda eski nom bilan qoladi). Bosqichga barqaror id kerakmi?
+
+**700. Bosqichsiz guruhlar** — taxmin
+`level` bo'sh guruhlar uchun kursda «Umumiy (bosqichsiz)» qatori chiqadi va unga alohida dastur ochish mumkin.
+
+**701. KPI «o'quvchilar … o'rtacha bir o'qituvchiga»** — taxmin
+O'quvchilar — filtrdagi guruhlarning takrorsiz faol a'zolari; o'rtacha = o'quvchilar / ismi bor o'qituvchilar (yaxlitlangan).
+Bir o'quvchi ikki o'qituvchida bo'lsa ikkalasida ham sanaladi, umumiy sonda — bir marta.
+
+**702. Haftalik chiziq kunlari** — taxmin
+Chiziq jadvali AYNAN bir xil kunlarni bitta ko'rinishga birlashtiradi (masalan Du/Chor/Ju); har ko'rinishda faqat o'sha kunlarda darsi bor
+o'qituvchilar chiziladi. «Hamma o'qituvchi bo'sh» oralig'i 08:00–22:00 ichida, kamida 60 daqiqa.
+
+**703. Rasmdagi «Namuna» belgisi** — taxmin
+Dizayndagi «Namuna» (brauzer ulanmagan) belgisi qo'yilmadi — sahifalar haqiqiy ma'lumot bilan ishlaydi.
+
+**704. Ruxsat: ko'rish va tahrir bitta** — taxmin
+Uchala sahifa — `/edu-workload`, `/edu-program`, `/edu-journal` ruxsati yoki admin. Kurs dasturini ko'ra olgan xodim tahrirlay ham oladi
+(alohida «faqat ko'rish» darajasi yo'q). O'qituvchi dars oynasida dasturni bu ruxsatsiz ham ko'radi (faqat o'z guruhining dasturi).
+
+**705. lesson_topics indeksi** — taxmin
+`course_programs` ({id} unique, {courseId, levelKey} unique) va `lesson_topics` ({groupId, date}) indekslari lib/courseProgram.ts
+ensureProgramIndexes da yaratiladi (lib/mongodb.ts ga tegilmadi). Kerak bo'lsa ensureIndexes ga ko'chiriladi.
+
+*Nazorat → Dars kuzatuvi (kanvas 16-qism):*
+
+**706. Dars kuzatuvi: «Kuzatuvlar» jadvali oy oxirigacha, faqat tanlangan oy emas** — taxmin
+Rasmda «Oktabr 2026» tanlangan, jadvalda esa 21-sentabr kuzatuvi ham bor. Shu sabab jadval tanlangan oy OXIRIGACHA
+bo'lgan barcha kuzatuvlarni ko'rsatadi (yangilari tepada, sahifalab), «Oktabr rejasi» kartasi esa faqat shu oyni sanaydi.
+Agar jadval ham faqat tanlangan oy bo'lishi kerak bo'lsa — `ObservationV2.tsx` da `rows` ni `date >= oy boshi` bilan kesish kifoya.
+
+**707. Dars kuzatuvi: oy rejasidagi o'qituvchilar ro'yxati** — taxmin
+Y = joriy filial (hovuz) qamrovidagi `status: "active"` guruhlarning o'qituvchilari, guruh `startDate` oy oxiridan keyin
+yoki `endDate` oy boshidan oldin bo'lsa — sanalmaydi; ustiga shu oyda kuzatilgan (guruhi keyin arxivga tushgan) o'qituvchilar.
+O'tgan oylarga qaralganda hozir arxivdagi guruhlar hisobga kirmaydi (arxiv kolleksiyasi o'qilmaydi). Rejada kuzatilmaganlar
+tepada; 12 tadan ko'p bo'lsa «Yana N ta o'qituvchi» bilan ochiladi; o'qituvchi bosilsa jadval unga filtrlanadi.
+
+**708. Dars kuzatuvi: «Kuchli tomonlari» majburiy** — taxmin
+Rasmda «Yaxshilash kerak (ixtiyoriy)» deyilgan, «Kuchli tomonlari» yonida esa yo'q — shuning uchun u majburiy: 5 mezon +
+kuchli tomonlari to'ldirilmaguncha «Saqlash» o'chiq, pastda «Kuchli tomonlarini yozing» chiqadi. Bitta kuzatuvchi bitta
+guruhni bir kunda bir marta kuzatadi (ikkinchisi — «o'shani tahrirlang», noyob indeks).
+
+**709. Dars kuzatuvi: tahrirdan keyin o'qituvchida yana «Yangi»** — taxmin
+Ball yoki izoh o'zgartirilsa `seenAt` tozalanadi — o'qituvchi yangilangan bahoni qayta ochadi va rahbarda yana «Ko'rilmagan»
+bo'ladi. Tahrir/o'chirish — rahbar (admin) yoki kuzatuvchining o'zi (server ham tekshiradi). O'chirish tugmasi tahrir
+oynasining pastida (rasmda faqat ✎ va × bor).
+
+**710. Dars kuzatuvi: o'qituvchining bosh sahifasidagi karta** — taxmin
+O'ng ustunda «Oyligim» ostida «Dars kuzatuvi» kartasi: oxirgi 3 ta (qolgani «Yana N ta»), o'rtacha ball, dars, sana, kuzatuvchi,
+«Yangi» belgisi; bosilsa mezonlar va izohlar oynasi ochiladi va «Ko'rildi» yoziladi. Kuzatuv umuman bo'lmasa karta
+CHIQMAYDI (bo'sh karta bosh sahifani to'ldirmasin). Rahbar `/home?teacher=ISM` bilan ochsa — faqat ko'rish, «Ko'rildi»
+yozilmaydi. Kuzatuvchi ismi o'qituvchiga ko'rinadi (o'quvchi bahosidagidek yashirilmaydi) — kerak bo'lsa yashiramiz.
+
+**711. Dars kuzatuvi: API ruxsatlari generatori** — ochiq
+`scripts/gen-api-permissions.mjs` qayta yurgizilganda `/api/lesson-observations/mine` ni `SHARED_EXTRA` ga qo'shish kerak
+(bosh sahifa kartasi — hamma o'qituvchi, bo'lim ruxsatisiz). Aks holda generator uni biror bo'lim ruxsatiga bog'lab,
+o'qituvchida 403 qilishi mumkin. `/api/lesson-observations` — `/nazorat-observation` ga bog'lansa to'g'ri (handler ham tekshiradi).
+
+**712. Dars kuzatuvi: telefondagi forma va rasmdagi «Dars ketyapti» kartasi** — taxmin
+Telefonda forma to'liq ekran (× chapda, pastda qotgan «N ta mezon qoldi» + «Saqlash»). Rasmdagi dars kartasi — tanlangan
+guruhdan: o'qituvchi, fan · xona, «Bugun · 14:00–16:00 · N o'quvchi» (N — guruhdagi faol a'zoliklar), holat «Dars ketyapti» /
+«16:00 da boshlanadi» / «Dars tugagan». Darsni tanlash — qidiruvli ro'yxat: hozir ketayotganlar, keyin shu kuni darsi
+borlar, oxirida «bu kuni darsi yo'q» (jadvaldan tashqari dars ham kuzatilishi mumkin). Kelajak sana — saqlanmaydi.
+
+*Sotuv va marketing → Reklama natijasi (kanvas 18-qism):*
+
+**713. Eski reklama chiqimlari manbasiz** — ochiq
+Bazada «Reklama va marketing (SMM, target, flayer)» toifasida chiqimlar bor (sentabr 2 620 000, noyabr 840 000),
+lekin ularda manba yo'q. Ular yashirilmaydi: «Manba ko'rsatilmagan» qatorida, Jami'ga kiradi, lekin manbalarning
+«bir lid / bir o'quvchi» narxiga kirmaydi. Manbani keyin biriktiradigan oyna yo'q (faqat yangi chiqimda tanlanadi).
+Egasi: eskilariga manba kerakmi (kerak bo'lsa, bir martalik skript yoki «Tranzaksiyalar»da tahrir)?
+
+**714. «Pullik» belgisi hech bir manbada yo'q** — ochiq
+«bepul» / «chiqim yo'q» Sozlamalar → Manbalar dagi «Pullik» belgisidan olinadi. Hozir bitta manba ham pullik
+emas, shuning uchun Flyer, Banner, Telegram ham «bepul» ko'rinadi. Egasi Instagram, Telegram, Flyer, Banner kabi
+manbalarni «Pullik» deb belgilasin. Unda chiqimi yo'q pullik manbada «chiqim yo'q» chiqadi. Xulosadagi
+«… orqali kelganlar bepul» gapi manbasiz chiqim bo'lsa umuman chiqmaydi.
+
+**715. Manba tanlovi faqat Sozlamalar → Manbalar ro'yxatidan** — taxmin
+Chiqim oynasidagi «Manba» ro'yxati: faol manbalar, pulliklari oldinda. Tizim kanallari («Sayt so'rovnomasi»,
+«Telegram bot») ro'yxatda yo'q, chunki ular bepul kanal. Server faqat ro'yxatdagi nomni qabul qiladi
+(nofaol manba ham o'tadi, katta-kichik harf farq qilmaydi), boshqa toifada esa rad etadi.
+
+**716. Manba ixtiyoriy** — taxmin
+«Reklama» toifasida «Manba» majburiy emas: tanlanmasa chiqim avvalgidek o'tadi va «Manba ko'rsatilmagan»
+qatoriga tushadi. Majburiy qilish kerakmi? Xodimlar boti (kassa oqimi) manba so'ramaydi, u yerdan tushgan
+reklama chiqimlari manbasiz bo'ladi.
+
+**717. «Reklama» toifasini qanday taniymiz** — taxmin
+Toifa nomida «reklama» so'zi bo'lsa (katta-kichik harf farqsiz), u reklama toifasi hisoblanadi. Hozirgi nom:
+«Reklama va marketing (SMM, target, flayer)». Nom o'zgarib, «reklama» so'zi tushib qolsa, sahifa bu chiqimlarni
+ko'rmaydi (lekin manbasi bor chiqimlar baribir ko'rinadi).
+
+**718. Xarajat qaysi filialga tushadi** — taxmin
+Xarajat kassaning filiali bo'yicha olinadi (lidlar ham shu filial qamrovidan, ro'yxat va raqamlar bitta
+qamrovda). «Rahbar kassasi» 1-filialniki, shuning uchun uning reklama chiqimi «Filial: 1» tanlanganda ko'rinadi,
+boshqa filialda ko'rinmaydi. Umumiy reklama (hamma filial uchun) filiallar o'rtasida bo'linmaydi. Shu to'g'rimi?
+
+**719. Ruxsat: kim ko'radi** — taxmin
+Sahifa va API faqat `/sales-ads` bo'limi ochilganlarga yoki adminga ochiq. Bunday xodim o'z filiallaridagi
+HAMMA kassalarning reklama chiqimini (summa, izoh) ko'radi, garchi Kassalar bo'limi unga yopiq bo'lsa ham.
+«Kassalarda ochish» havolasi faqat Kassalar ruxsati borlarga chiqadi.
+
+**720. «Kassalarda ochish» — filtrsiz** — taxmin
+Kassalar sahifasi URL orqali filtr (toifa, sana) qabul qilmaydi, shuning uchun havola oddiy `/finance-cash`
+ga olib boradi. Filtrli ochish kerak bo'lsa, Kassalar sahifasiga parametr qo'shish kerak (boshqa vazifa).
+
+**721. «Birinchi dars» qanday sanaladi** — taxmin
+Lidda birinchi dars sanasi bor yoki holati «Sinov darsiga yozildi» bo'lsa, yoki tarixida shu holat bo'lgan
+bo'lsa (bekor qilingan o'zgarish sanalmaydi), u sanaladi. Bazada ko'p lidlarda sana yaratilishdayoq yozilgan
+(noyabr: 166 liddan 143 tasi), shuning uchun raqam baland chiqadi. «Darsga keldi» (davomat) kerakmi?
+
+**722. Solishtirish kompyuterda ham** — taxmin
+Dizaynda «O'tgan oy bilan» faqat telefon rasmida. U kompyuterda ham filtrlar qatorida turadi. Yoqilganda har
+kartochkada o'tgan oyning shu kunlaridagi qiymat va o'zgarish foizi chiqadi (lid/o'quvchi o'sishi yashil,
+bir o'quvchi narxining oshishi qizil).
+
+**723. Topilgan xato (boshqa sahifa): Sotuv voronkasi `createdAt` o'qiydi** — ochiq
+`lib/reportLeads.ts` (Hisobotlar → Sotuv voronkasi) lid sanasini `orders.createdAt` dan oladi. Bazada
+738 lidning HAMMASIDA `created` bor, `createdAt` esa bittasida ham yo'q. Bu hisobot bo'sh chiqishi mumkin.
+Men tegmadim (fayl chegaramdan tashqarida), alohida tekshirish kerak.
+
+*Telefonda pastki menyu (kanvas 25-qism) va o'z bildirishnoma sozlamalari (kanvas 23-qism):*
+
+**724. «Oyligim» tugmasi alohida sahifaga emas, Bosh sahifadagi kartaga olib boradi** — taxmin
+Xodimning o'z oyligi uchun alohida sahifa yo'q: o'qituvchida /home dagi «Oyligim · {oy}» kartasi
+(TeacherHomeV2), IT/xizmat xodimida «Qolgan oylik · {oy}» kartasi (WorkerHomeV2). Tugma /home ni
+ochib, shu kartagacha suradi (sarlavha matni bo'yicha topadi). Ishonchliroq bo'lishi uchun o'sha
+kartalarga `id="oyligim"` qo'yish kerak (fayllar menga tegishli emas) — yoki alohida «Oyligim» sahifasi.
+
+**725. «Filiallar» (rahbar) — /owner ichidagi «Filiallar taqqoslash» bo'limi** — taxmin
+Filiallarni solishtirish uchun alohida sahifa yo'q, bo'lim /owner da. Tugma /owner ni ochib, shu
+kartaga suradi; /management-filiallar va /nazorat-branches da ham faol ko'rinadi. OwnerOverviewV2
+dagi kartaga `id="filiallar"` qo'yilsa qidiruv matnga bog'liq bo'lmaydi.
+
+**726. Kassa topshirish sahifasining pastki tugmasi menyu ustiga tushadi** — ochiq
+CashierHandoverV2 telefonda `fixed bottom-0` tugma paneli bilan ishlaydi — u pastki menyuni
+yopib qo'yadi. Shu sahifada menyuni yashirishmi yoki panelni menyu ustiga ko'tarishmi — moliya
+fayli, menga tegishli emas.
+
+**727. Uchinchi bo'lim «Qo'ng'iroqqa hali kelmaydi · tez orada»** — taxmin
+Rasmda faqat «Doim keladi» va «O'zingiz tanlaysiz» bor. Lekin ko'p hodisa (davomat belgilanmadi,
+lid qo'ng'iroq qilinmadi, to'lov kechikdi…) hali qo'ng'iroqqa umuman kelmaydi — ularga soxta
+tugma qo'ymadim, alohida bo'limda «Tez orada» belgisi va «Hozir: …» izohi bilan ko'rsatdim.
+
+**728. Kassa egalarida qo'ng'iroq o'chiq — ularning sahifasi deyarli bo'sh** — taxmin
+Markaz qarori bilan kassa egasi (admin emas) qo'ng'iroqni umuman olmaydi. Sahifada ogohlantirish
+chiqadi, hodisalar «tez orada» bo'limiga tushadi, faqat «Tizimli yangiliklari» tanlanadi.
+
+**729. «Tizimli yangiliklari» qoidalarda «Hammaga, qulf», lekin bu yerda o'chirsa bo'ladi** — taxmin
+Rasm bo'yicha o'zi tanlaydi. O'chirilsa faqat qo'ng'iroqdagi «E'lonlar» yangilik nuqtasi
+yo'qoladi, E'lonlar bo'limida baribir ko'rinadi. Yordam menyusidagi «N ta yangi» (HelpMenuV2)
+bunga bo'ysunmaydi — fayl menga tegishli emas.
+
+**730. Lavozim ustuni qanday aniqlanadi** — taxmin
+Rahbar → «rahbar». Vazifa (centerRoleId) bo'lsa — shu ustun. Bo'lmasa filialdagi nomli rollar
+(rahbar/menejer/qabul) birlashmasi, keyin xodim turi (o'qituvchi/moderator). Bir necha ustun bo'lsa
+har birida bor hodisa ko'rinadi. «Yangi lid» jadvalda ustunda bo'lmasa ham ko'rinadi, chunki
+qo'ng'iroq uni Lidlar ruxsati bo'yicha yuboradi (jadvalga qaramaydi).
+
+**731. To'lov bildirishnomasini o'chirib bo'lmaydi** — ochiq
+Qo'ng'iroqdagi «to'lov» manbasi bildirishnoma qoidalari jadvalida yo'q, shuning uchun bu sahifada
+ham yo'q. Kerak bo'lsa qoidalarga yangi hodisa qo'shish kerak.
+
+**732. Rolni aniqlab bo'lmagan xodimning menyusi** — taxmin
+Hech bir rolga tushmasa: Bosh sahifa, Topshiriqlar, Menyu. Ruxsati yo'q yoki filialda yashirilgan
+bo'lim tugmasi chiqmaydi.
+
+**733. Menyu belgisi va matn yozganda yashirinish** — taxmin
+«Menyu» belgisi — to'rt katakcha (rahbar rasmida uch chiziq edi, yuqori paneldagi burger bilan
+adashmasin deb). Matn maydoniga yozayotganda klaviatura ustida menyu chiqmasligi uchun yashirinadi.
+
+*Ilova qulfi — PIN (kanvas 37-qism):*
+
+**734. PIN o'rnatish/o'zgartirish — hisob paroli bilan, o'chirish — parolsiz** — taxmin
+POST /api/auth/pin `{pin, password}`: har o'rnatish va almashtirishda hisob paroli so'raladi (joriy PIN emas).
+Sabab: qulfi ochiq qolgan telefonni bir daqiqa qo'liga olgan odam o'z PIN'ini qo'yib, keyin qulfni parolsiz
+ochib yurmasin. Joriy PIN bilan almashtirish qulayroq, lekin PIN'ni bilgan (yelkadan qarab olgan) odam ham
+uni almashtira olardi. O'chirish (DELETE) parolsiz: PIN'siz qulf faqat parol bilan ochiladi — himoya kuchayadi.
+Xato parol qulf ekranidagi xatolar bilan bir sanoqda (5-xatoda sessiya yopiladi). Egasi: «joriy PIN ham bo'lsin»mi?
+
+**735. Fonga ketganda qulflanish — 1 daqiqa (autoLockMin emas)** — taxmin
+PIN yoqilgan qurilmada ilova fonga ketib (visibilitychange → hidden) 60 soniyadan ko'p o'tib qaytilsa — qulflanadi
+(AutoLock.tsx, BG_LOCK_MS). autoLockMin — kompyuterdagi harakatsizlik (5–60 daq, sukut o'chiq), telefonda ilovadan
+chiqish esa qurilmani qo'ldan qo'yish degani; bank ilovalari ham qisqa. Telegram/qo'ng'iroqqa chiqib darhol qaytishda
+so'ralmaydi. Boshqa CRM vkladkasida ish davom etsa — qulflamaydi. Kompyuterda ham PIN yoqilgan bo'lsa shu ishlaydi
+(oynani yig'ib 1 daqiqadan keyin ochsa). Egasi: muddat 1 daqiqa ma'qulmi, kompyuterda o'chirib qo'yish kerakmi?
+
+**736. Xato urinishlar sanog'i endi qurilma sessiyasida (PIN va parol birga)** — taxmin
+Ilgari qulf ekranidagi xato parol `users.lockFails` da sanalardi va /api/auth/lock uni 0 ga tushirardi — /lock
+qulflangan qurilmadan ham chaqirilsa bo'ladi (LOCKED_ALLOWED_API), ya'ni «4 xato → qulflash → yana 4» bilan
+cheksiz taxmin mumkin edi. Endi `user_sessions.authFails` (lock route unga tegmaydi): PIN xatosi, parol xatosi va
+PIN o'rnatishdagi xato parol BIR sanoq; 5-xatoda shu sessiya yopiladi. Urinish solishtirishdan OLDIN atomik band
+qilinadi (parallel 30 so'rovdan faqat qolgani o'tdi — sinaldi). `sid`siz eski cookie'larda eski yo'l qoldi.
+
+**737. Oddiy PIN'lar qabul qilinmaydi** — taxmin
+0000…9999 (bir xil raqam) va 0123/1234…/9876 (ketma-ket) — «Juda oddiy PIN — boshqasini tanlang» (mijozda ham,
+serverda ham, lib/pinRules.ts). 5 urinishda birinchi sinab ko'riladiganlari shular. 1212, 2580 kabilar o'tadi.
+
+**738. Dizayndagi «Taklif» belgisi ko'rsatilmadi** — taxmin
+Rasmda «PIN-kodni kiriting» yonida binafsha «Taklif» yorlig'i bor — bu dizayner belgisi (taklif qilingan funksiya)
+deb tushunildi, haqiqiy ekranda chizilmadi. «Mening hisobim · Xavfsizlik» va «Parol va xavfsizlik (direktor) ·
+Telefon» .dc.html fayllari yuklab olinmagan (faqat Qulf-tel bor) — PIN bandi mavjud Xavfsizlik kartochkalari
+uslubida «Ekran qulfi» ostiga qo'yildi. Qorong'i rejim — v2 tokenlari (alohida maket fayli ham yo'q edi).
+
+**739. Qulfdan keyin brauzer «orqaga» (bfcache) teshigi yopildi** — taxmin
+Qulf sahifasiga o'tgach «orqaga» bosilsa brauzer oldingi sahifani xotiradan (bfcache) ko'rsatib yuborishi mumkin edi —
+proxy ishlamaydi. AutoLock endi `pageshow (persisted)` da API'ni so'raydi: 401 «Ekran qulflangan» bo'lsa /lock ga
+qaytaradi, ochilgan bo'lsa sahifa (yozilgan ma'lumot bilan) qoladi va taymer qayta yuradi (ilgari u o'lik qolardi).
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

@@ -128,6 +128,10 @@ export const SIDEBAR_ITEMS = [
         { label: "Kategoriya", href: "/edu-category", icon: "i-grid" },
         { label: "Mavsumiy baholash", href: "/seasonal-assessment", icon: "i-calendar" },
         { label: "Shartnoma", href: "/contract", icon: "i-file-plus" },
+        // 17-qism (02.12.2026): O'quv bo'limi — yuklama, kurs dasturi, dars jurnali.
+        { label: "O'qituvchilar yuklamasi", href: "/edu-workload", icon: "i-users-group" },
+        { label: "Kurs dasturi", href: "/edu-program", icon: "i-list-todo" },
+        { label: "Dars jurnali", href: "/edu-journal", icon: "i-book" },
       ],
     },
   },
@@ -261,6 +265,7 @@ export const SIDEBAR_ITEMS = [
             { label: "Davomat nazorati", href: "/nazorat-davomat", medium: true },
             { label: "Davomat analitikasi", href: "/nazorat-davomat-analytics" },
             { label: "Xodimlar davomati", href: "/nazorat-qr" },
+            { label: "Dars kuzatuvi", href: "/nazorat-observation" },
             { label: "Fikr-mulohaza", href: "/nazorat-feedback" },
           ],
         },
@@ -307,6 +312,7 @@ export const SIDEBAR_ITEMS = [
       items: [
         { label: "Marketing", href: "/sales-marketing", icon: "i-trending-up", medium: true },
         { label: "O'quvchilar oqimi", href: "/sales-sources", icon: "i-bar-chart" },
+        { label: "Reklama natijasi", href: "/sales-ads", icon: "i-trending-up" },
         { label: "Savdo plani", href: "/sales-plan", icon: "i-bar-chart" },
         { label: "Kampaniya havolalari", href: "/sales-campaigns", icon: "i-megaphone" },
         { label: "Yangiliklar", href: "/sales-news", icon: "i-file-plus" },
