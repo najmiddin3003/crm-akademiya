@@ -47,7 +47,7 @@ export interface SalesPlanReport {
 async function actuals(db: Db, branchIds: number[], month: string) {
   const leads = await db
     .collection("orders")
-    .find(branchInCondition(branchIds), { projection: { _id: 0, id: 1, createdAt: 1, moderator: 1, pupilId: 1, branchId: 1, firstLessonStatus: 1, holat: 1, groupId: 1 } })
+    .find(branchInCondition(branchIds), { projection: { _id: 0, id: 1, created: 1, moderator: 1, pupilId: 1, branchId: 1, firstLessonStatus: 1, holat: 1, groupId: 1 } })
     .toArray();
   const pupilIds = leads.map((l) => Number(l.pupilId)).filter((x) => x > 0);
   const firsts = pupilIds.length
@@ -71,7 +71,7 @@ async function actuals(db: Db, branchIds: number[], month: string) {
       doneDates.set(a, [...(doneDates.get(a) ?? []), first]);
       bb.done += 1;
     }
-    if (createdIso(l.createdAt).slice(0, 7) === month) {
+    if (createdIso(l.created).slice(0, 7) === month) {
       leadCount.set(a, (leadCount.get(a) ?? 0) + 1);
       bb.leads += 1;
       if (first) leadPaid.set(a, (leadPaid.get(a) ?? 0) + 1);

@@ -221,7 +221,7 @@ export async function searchPeople(db: Db, allowed: number[], q: string) {
   const or = [{ name: { $regex: esc, $options: "i" } }, ...(digits.length >= 4 ? [{ phone: { $regex: digits } }] : [])];
   const leads = await db
     .collection("orders")
-    .find({ $and: [{ $or: or }, branchInCondition(allowed)] }, { projection: { _id: 0, id: 1, name: 1, phone: 1, source: 1, createdAt: 1, pupilId: 1 } })
+    .find({ $and: [{ $or: or }, branchInCondition(allowed)] }, { projection: { _id: 0, id: 1, name: 1, phone: 1, source: 1, created: 1, pupilId: 1 } })
     .sort({ id: -1 })
     .limit(8)
     .toArray();
@@ -234,7 +234,7 @@ export async function searchPeople(db: Db, allowed: number[], q: string) {
     .limit(8)
     .toArray();
   return {
-    leads: leads.map((l) => ({ id: Number(l.id), name: s(l.name), phone: s(l.phone), source: s(l.source), createdAt: s(l.createdAt), pupilId: l.pupilId ?? null })),
+    leads: leads.map((l) => ({ id: Number(l.id), name: s(l.name), phone: s(l.phone), source: s(l.source), createdAt: s(l.created), pupilId: l.pupilId ?? null })),
     pupils: pupils.map((p) => ({ id: Number(p.id), name: pupilFullName(p as never), phone: s(p.phone), status: s(p.status) })),
   };
 }

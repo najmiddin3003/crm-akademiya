@@ -89,13 +89,13 @@ export async function campaignReport(db: Db, branchIds: number[], from: string, 
       .toArray(),
     db
       .collection("orders")
-      .find(branchInCondition(branchIds), { projection: { _id: 0, id: 1, createdAt: 1, campaign: 1, heardFrom: 1, source: 1, pupilId: 1, referral: 1 } })
+      .find(branchInCondition(branchIds), { projection: { _id: 0, id: 1, created: 1, campaign: 1, heardFrom: 1, source: 1, pupilId: 1, referral: 1 } })
       .toArray(),
     db.collection("branches").find({}, { projection: { _id: 0, id: 1, name: 1 } }).toArray(),
     listSourceOptions(db),
   ]);
   const inRange = leads.filter((l) => {
-    const d = createdIso(l.createdAt);
+    const d = createdIso(l.created);
     return d >= from && d <= to;
   });
   const openBy = new Map(opens.map((o) => [String(o._id), Number(o.n) || 0]));

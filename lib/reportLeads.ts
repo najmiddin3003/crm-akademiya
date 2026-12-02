@@ -56,11 +56,11 @@ async function loadLeads(db: Db, branchIds: number[], from: string, to: string):
   const docs = await db
     .collection("orders")
     .find(branchInCondition(branchIds), {
-      projection: { _id: 0, id: 1, name: 1, createdAt: 1, source: 1, course: 1, yonalish: 1, branchId: 1, moderator: 1, holat: 1, status: 1, leadStatus: 1, firstLesson: 1, firstLessonStatus: 1, groupId: 1, stage: 1, radSabab: 1, holatTarix: 1, pupilId: 1 },
+      projection: { _id: 0, id: 1, name: 1, created: 1, source: 1, course: 1, yonalish: 1, branchId: 1, moderator: 1, holat: 1, status: 1, leadStatus: 1, firstLesson: 1, firstLessonStatus: 1, groupId: 1, stage: 1, radSabab: 1, holatTarix: 1, pupilId: 1 },
     })
     .toArray();
   const inRange = docs.filter((o) => {
-    const d = createdIso(o.createdAt);
+    const d = createdIso(o.created);
     return d && d >= from && d <= to;
   });
   const pupilIds = inRange.map((o) => Number(o.pupilId)).filter((x) => Number.isFinite(x) && x > 0);
@@ -69,8 +69,8 @@ async function loadLeads(db: Db, branchIds: number[], from: string, to: string):
     : [];
   const paidPupils = new Set(paid.map(Number));
   const leads: LeadRow[] = inRange.map((o) => {
-    const date = createdIso(o.createdAt);
-    const hm = /\| (\d{2}:\d{2})/.exec(String(o.createdAt ?? ""))?.[1] ?? "";
+    const date = createdIso(o.created);
+    const hm = /\| (\d{2}:\d{2})/.exec(String(o.created ?? ""))?.[1] ?? "";
     const reached = reachedStep(o as unknown as LeadLike);
     const pid = Number.isFinite(Number(o.pupilId)) && Number(o.pupilId) > 0 ? Number(o.pupilId) : null;
     const came = CAME.includes(String(o.firstLessonStatus ?? "")) || reached >= 3;
