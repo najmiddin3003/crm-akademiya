@@ -7,12 +7,14 @@ import { useReportData } from "@/components/v2/reports/reportHooks";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
+import ObservationTeacherCard from "@/components/v2/nazorat/ObservationTeacherCard";
 import { Card, CardTitle, FanPill, StepBox, fmtSum, teacherLink, teacherQs, type StepState } from "./teacherBits";
 
 // YANGI VERSIYA — O'QITUVCHI · BOSH SAHIFA (45-qism, rasmlar «O'qituvchi · bosh sahifa» kompyuter / telefon,
 // «Keldim bosilmagan»). Tepada 4 ko'rsatkich (Keldim, bugungi dars, tekshirilmagan ish, qolgan oylik), «Bugungi darslar»
 // — har dars qadamlari: davomat → mavzu → uy vazifasi → tanga («Darsni ochish»), «Tekshirilmagan uy vazifalari»,
 // o'ngda Oyligim, Birinchi darsga keladiganlar, Topshiriqlarim; pastda «Rolingiz» (ko'rasiz / ko'rinmaydi).
+// 16-qism: o'ngda «Dars kuzatuvi» — rahbar bahosi, ochilganda «Ko'rildi» (components/v2/nazorat/ObservationTeacherCard.tsx).
 // Server — /api/teacher?view=home (lib/teacherDesk.ts).
 
 interface Lesson {
@@ -214,6 +216,8 @@ export default function TeacherHomeV2({ teacher }: { teacher?: string }) {
               </ul>
             </Card>
           ) : null}
+
+          <ObservationTeacherCard teacher={teacher} />
 
           <Card>
             <CardTitle title={t("Birinchi darsga keladiganlar")} sub={t("guruhlaringizga · shu hafta")} right={<span className="grid size-6 place-items-center rounded-full bg-v2-surface-2 text-v2-caption font-semibold text-v2-text-2">{d.firstLessons.length}</span>} />
