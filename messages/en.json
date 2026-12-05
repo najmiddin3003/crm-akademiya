@@ -11518,5 +11518,6 @@
   "Mavzular ro'yxati kelmadi": "The topic list was not received",
   "Davomiyligi 1 dan {lessons} darsgacha bo'lsin": "Duration must be from 1 to {lessons} lessons",
   "Noto'g'ri PIN · {left} ta urinish qoldi": "Wrong PIN · {left} attempts left",
-  "Parol noto'g'ri · {left} ta urinish qoldi": "Wrong password · {left} attempts left"
+  "Parol noto'g'ri · {left} ta urinish qoldi": "Wrong password · {left} attempts left",
+  "Boshqa binoda: {place}": "Marked at another building: {place}"
 }

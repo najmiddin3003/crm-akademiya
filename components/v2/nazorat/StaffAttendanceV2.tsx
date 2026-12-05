@@ -11,6 +11,7 @@ import { secondaryBtn } from "@/components/v2/ui/buttons";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { Avatar, NoticeBar, PageHead, PageShell, TH } from "@/components/v2/students/lists/listKit";
 import type { StaffDayPayload, StaffDayRow } from "@/lib/staffAttendanceToday";
+import { branchBuildingLabel } from "@/lib/branchPools";
 
 // YANGI VERSIYA — NAZORAT → «XODIMLAR DAVOMATI» (34-qism). Foydalanuvchi qarori (17.11.2026): QR'siz —
 // xodim xodimlar botidagi «📷 Ishga keldim» bilan belgilaydi (joylashuv + Face ID, lib/attendanceCheck.ts).
@@ -206,6 +207,11 @@ export default function StaffAttendanceV2() {
                             </span>
                           ) : (
                             <span className="text-v2-text-3">—</span>
+                          )}
+                          {r.elsewhere && (
+                            <div className="mt-1 text-v2-small text-v2-text-2">
+                              {t("Boshqa binoda: {place}", { place: branchBuildingLabel(r.elsewhere, (n) => t("{n}-bino", { n })) })}
+                            </div>
                           )}
                         </td>
                         <td className="px-3 py-3 text-right font-semibold tabular-nums text-v2-text">{r.enter ?? "—"}</td>
