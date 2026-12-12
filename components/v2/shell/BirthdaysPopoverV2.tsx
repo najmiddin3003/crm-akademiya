@@ -11,7 +11,7 @@ import { employeeRoleLabel, useRoleNames } from "@/components/employees/useRoleN
 import { ROLE_LABELS } from "@/constants/employees";
 import { useStaff } from "@/hooks/useStaff";
 import { useStudents } from "@/hooks/useStudents";
-import { buildBirthdays, type BirthdayPerson } from "@/lib/birthdays";
+import { buildBirthdays, celebrationDay, type BirthdayPerson } from "@/lib/birthdays";
 import { MONTHS, WEEKDAYS_FULL, type Lang } from "@/lib/i18n";
 import { hasSectionPermission, isPathAllowed } from "@/lib/permissions";
 import { pupilFullName } from "@/lib/pupilsData";
@@ -46,7 +46,7 @@ const PANEL =
  * dagi yozuv bilan bir xil (proxy shu ro'yxatdan BIRINI talab qiladi). U yerda
  * o'zgarsa shu yerda ham: aks holda tugma ko'rinib, yuborishda 403 bo'ladi.
  */
-const SMS_PAGES = ["/archive-students", "/first-lessons", "/orders-list", "/sales-messages", "/students-list"];
+export const SMS_PAGES = ["/archive-students", "/first-lessons", "/orders-list", "/sales-messages", "/students-list"];
 
 const ROLE_LABEL_MAP = ROLE_LABELS as Record<string, string>;
 
@@ -67,12 +67,10 @@ function nextDays(nowMs: number, count: number): DayInfo[] {
   });
 }
 
-const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-
-/** 29-fevral kabisa bo'lmagan yilda 28-fevralda nishonlanadi (aks holda yil bo'yi ko'rinmasdi). */
+/** 29-fevral kabisa bo'lmagan yilda 28-fevralda nishonlanadi (lib/birthdays.ts → celebrationDay). */
 function fallsOn(p: BirthdayPerson, d: DayInfo): boolean {
-  if (p.month === d.month && p.day === d.day) return true;
-  return p.month === 2 && p.day === 29 && d.month === 2 && d.day === 28 && !isLeap(d.year);
+  const c = celebrationDay(p, d.year);
+  return c.month === d.month && c.day === d.day;
 }
 
 /** «12-oktabr, dushanba» (inglizchada «Monday, October 12»). */
@@ -91,7 +89,7 @@ function shortDate(lang: Lang, d: DayInfo): string {
 }
 
 /** «Asadbek Karimov» → «AK» (TopbarV2 dagi bilan bir xil). */
-function initialsOf(name: string): string {
+export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = parts.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join("");
   return letters || "?";
@@ -102,7 +100,7 @@ function fmtInt(n: number): string {
   return Math.round(n).toLocaleString("ru-RU").replace(/[  ,]/g, " ");
 }
 
-function profileHref(p: BirthdayPerson): string {
+export function profileHref(p: BirthdayPerson): string {
   return p.kind === "employee" ? `/management-xodimlar/${p.id}` : `/student-edit/${p.id}`;
 }
 

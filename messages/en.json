@@ -11595,5 +11595,19 @@
   "{date} darsi": "Lesson on {date}",
   "o'zgardi": "changed to",
   "Noma'lum xodim": "Unknown staff member",
-  "O'quv materiali — uy vazifasi hisoblanmaydi": "Learning material — not counted as homework"
+  "O'quv materiali — uy vazifasi hisoblanmaydi": "Learning material — not counted as homework",
+  "{n} yoshga to'ladi": "turns {n}",
+  "{a} ta o'quvchi va {b} ta xodimda tug'ilgan sana kiritilmagan — ular kalendarda ko'rinmaydi": "{a} students and {b} staff members have no date of birth — they don't appear on the calendar",
+  "{n} ta o'quvchida tug'ilgan sana kiritilmagan — ular kalendarda ko'rinmaydi": "{n} students have no date of birth — they don't appear on the calendar",
+  "{n} ta xodimda tug'ilgan sana kiritilmagan — ular kalendarda ko'rinmaydi": "{n} staff members have no date of birth — they don't appear on the calendar",
+  "+{n} ta yana": "+{n} more",
+  "{date}: {n} ta tug'ilgan kun": "{date}: {n} birthdays",
+  "Bu oyda tug'ilgan kun yo'q": "No birthdays this month",
+  "Tug'ilgan kun yo'q": "No birthdays",
+  "Yana {n} ta — oyni ochish": "{n} more — open month",
+  "Oyni ochish": "Open month",
+  "Hali hech kimga tug'ilgan sana kiritilmagan": "No dates of birth have been entered yet",
+  "Sana o'quvchi yoki xodim profilidagi «Tahrirlash» oynasida kiritiladi.": "Add it in the «Edit» window of a student or staff profile.",
+  "{n} ta tug'ilgan kun": "{n} birthdays",
+  "Kimlar": "Who"
 }

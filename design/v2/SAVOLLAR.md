@@ -4066,6 +4066,34 @@ ma'lumotlarini ko'ra olardi va mashg'ulotini o'chira olardi. Endi qo'shishdagi t
 guruhi «Guruh topilmadi». Xuddi shu kamchilik hali qolgan joylar: o'quvchi izohlari (ko'rish va o'chirish) va
 davomat (ko'rish; o'chirish — gamifikatsiya o'chiq bo'lsa).
 
+### 61-qism — Tug'ilgan kunlar sahifasi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — yuqori paneldagi tort oynasi (247) uslubida. Oldin oynadagi «Barcha tug'ilgan kunlar» eski sahifani
+ochardi. Ma'lumot ESKISIDAGIDEK (o'quvchilar — joriy filial, xodimlar — arxivdagilarsiz). Fayl:
+components/v2/birthdays/BirthdaysV2.tsx; eski sahifa o'zgarmadi.
+
+**766. Sahifa tuzilishi** — taxmin
+Filtr: Hammasi / O'quvchilar / Xodimlar (soni bilan). Oylik — dushanbadan boshlanadigan kalendar: katakda 3 tagacha ism
+(o'quvchi va xodim — har xil rangda), qolgani «+N ta yana», bugungi kun belgilangan; oy — boshqa sahifalardagi oy
+tanlagich. Telefonda kalendar sig'maydi — o'rniga shu oyning kunma-kun ro'yxati. Yillik — 12 oy kartasi (6 tagacha ism,
+joriy oy ajratilgan), karta bosilsa o'sha oy ochiladi; yil — «‹ 2026 ›». Eski sahifadagi yil ro'yxati (±3 yil) o'rniga
+chegara yo'q.
+
+**767. Kun paneli** — taxmin
+Ismli kun bosilsa o'ngdan panel: ism (profilga — ochish ruxsati bo'lsa), o'quvchida «kurs toifasi · N yoshga to'ladi»
+(ko'rilayotgan yil bo'yicha), xodimda lavozimi, telefon (bosilsa qo'ng'iroq). Eski oynadagidek «Telefon: …» matni emas.
+«Tabriklash» — tort oynasidagidek faqat BUGUNGI o'quvchida va SMS ruxsati borlarda.
+*Savol:* xodimning yoshi ko'rsatilsinmi (hozir yo'q — shaxsiy ma'lumot deb)?
+
+**768. 29-fevralda tug'ilganlar** — qilindi
+Kabisa bo'lmagan yilda 28-fevralda ko'rinadi (eski sahifada bunday odam uch yil kalendarda umuman chiqmasdi). Qoida
+bitta joyda (lib/birthdays.ts) — tort oynasi ham shundan foydalanadi.
+
+**769. Sanasi kiritilmaganlar** — taxmin
+Sariq ogohlantirish: «N ta o'quvchi va M ta xodimda tug'ilgan sana kiritilmagan — ular kalendarda ko'rinmaydi»
+(filtrga qarab). Ro'yxati yo'q (247dagidek). Hech kimda sana bo'lmasa — «Sana o'quvchi yoki xodim profilidagi
+«Tahrirlash» oynasida kiritiladi».
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

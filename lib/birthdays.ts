@@ -80,6 +80,21 @@ export function buildBirthdays(pupils: BirthdaySource[], employees: BirthdaySour
   return out;
 }
 
+/** Kabisa yili (29-fevral bor). */
+export function isLeapYear(y: number): boolean {
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+/**
+ * Berilgan yilda QAYSI KUNI nishonlanadi. 29-fevralda tug'ilganlar kabisa
+ * bo'lmagan yilda 28-fevralda — aks holda uch yil kalendarda umuman
+ * ko'rinmasdi (yuqori paneldagi tort oynasi va yangi sahifa shundan).
+ */
+export function celebrationDay(p: Pick<BirthdayPerson, "month" | "day">, year: number): { month: number; day: number } {
+  if (p.month === 2 && p.day === 29 && !isLeapYear(year)) return { month: 2, day: 28 };
+  return { month: p.month, day: p.day };
+}
+
 export function filterByKind(rows: BirthdayPerson[], kind: PersonKind | "all"): BirthdayPerson[] {
   return kind === "all" ? rows : rows.filter((r) => r.kind === kind);
 }
