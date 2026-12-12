@@ -86,7 +86,7 @@ export default function FrontHomeV2({ as }: { as?: string }) {
           <p className="mt-0.5 text-v2-small text-v2-text-2">{[`${cap(fmt.weekday(d.today))}, ${fmt.dayMonth(d.today)}`, t("{time} holatiga", { time: d.now }), d.branch].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/orders-list/add" className={secondaryBtn}>
+          <Link href="/orders-list?add=1" className={secondaryBtn}>
             <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
             {t("Yangi lid")}
           </Link>

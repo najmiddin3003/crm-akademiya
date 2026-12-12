@@ -79,7 +79,17 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export default function GroupScheduleV2() {
+/**
+ * `head` va `above` — bosh sahifa (/home, components/v2/groups/HomeScheduleV2.tsx) uchun: o'z sarlavhasi,
+ * qo'shimcha tugmalar va jadval ustidagi ko'rsatkichlar. /groups-schedule ularni bermaydi.
+ */
+export default function GroupScheduleV2({
+  head,
+  above,
+}: {
+  head?: { title: string; subtitle: string; actions?: ReactNode };
+  above?: ReactNode;
+} = {}) {
   const { t, weekdaysShort } = useT();
   const { showSuccess } = useToast();
   const { rooms, names: roomNames } = useRooms();
@@ -433,10 +443,11 @@ export default function GroupScheduleV2() {
   return (
     <PageShell>
       <PageHead
-        title={t("Dars jadvali")}
-        subtitle={t("Guruhlar darslari kun bo'yicha — xona yoki o'qituvchi kesimida")}
+        title={head?.title ?? t("Dars jadvali")}
+        subtitle={head?.subtitle ?? t("Guruhlar darslari kun bo'yicha — xona yoki o'qituvchi kesimida")}
         actions={
           <>
+            {head?.actions}
             {exportBtn}
             <button type="button" onClick={() => setFullscreen(true)} title={t("To'liq ekran")} aria-label={t("To'liq ekran")} className={secondaryIcon}>
               <Maximize2 className="size-4" strokeWidth={1.75} aria-hidden />
@@ -444,6 +455,8 @@ export default function GroupScheduleV2() {
           </>
         }
       />
+
+      {above}
 
       {fullscreen
         ? createPortal(

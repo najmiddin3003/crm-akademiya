@@ -104,7 +104,7 @@ export default function CallQueueV2({ as }: { as?: string }) {
             <BarChart3 className="size-4" strokeWidth={1.75} aria-hidden />
             {t("Natijalarim")}
           </Link>
-          <Link href="/orders-list/add" className={secondaryBtn}>
+          <Link href="/orders-list?add=1" className={secondaryBtn}>
             <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
             {t("Yangi lid")}
           </Link>

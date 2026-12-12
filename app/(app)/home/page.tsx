@@ -43,6 +43,7 @@ import ManagerHomeV2 from "@/components/v2/staffdesk/ManagerHomeV2";
 import WorkerHomeV2 from "@/components/v2/staffdesk/WorkerHomeV2";
 import FrontHomeV2 from "@/components/v2/front/FrontHomeV2";
 import CallQueueV2 from "@/components/v2/front/CallQueueV2";
+import HomeScheduleV2 from "@/components/v2/groups/HomeScheduleV2";
 import { currentUiVersion } from "@/lib/uiVersionServer";
 
 /** `hr_employees.turi` -> o'sha lavozimning bosh sahifasi. */
@@ -110,14 +111,30 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     if (target) redirect(target);
   }
 
+  // 57-qism (SAVOLLAR 666): yangi versiyada ko'rsatkichlar va jadval ham yangi dizaynda
+  // (components/v2/groups/HomeScheduleV2.tsx) — ma'lumot, ruxsat va qoidalar eskisi bilan bitta.
+  const v2 = !!user && (await currentUiVersion()) === "v2";
+
   if (user && isPathAllowed("/groups-schedule", user.permissions)) {
-    return <GroupSchedulePage showStats />;
+    return v2 ? <HomeScheduleV2 /> : <GroupSchedulePage showStats />;
   }
 
   // Na lavozim manzili, na "Dars jadvali" ruxsati bor xodim uchun.
   // Yo'naltirish EMAS: `firstAllowedPath()` ham "/home" ni qaytaradi,
   // ya'ni bu yerdan boshqa joyga yuborish cheksiz halqa hosil qilardi.
   const name = (user?.fullName || "").trim();
+  if (v2) {
+    return (
+      <div data-ui="v2" className="flex min-h-full flex-col bg-v2-surface p-4 font-v2 text-v2-text sm:p-5">
+        <div className="rounded-v2-lg border border-v2-border bg-v2-surface-2 px-6 py-14 text-center">
+          <h1 className="text-v2-page text-v2-text">
+            {t("Xush kelibsiz")}{name ? `, ${name}` : ""}
+          </h1>
+          <p className="mt-2 text-v2-small text-v2-text-2">{t("Chap tomondagi menyudan kerakli bo'limni tanlang.")}</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="container mx-auto max-w-[1600px] p-4 md:p-5">
       <div className="rounded-xl border border-border bg-card px-6 py-14 text-center">

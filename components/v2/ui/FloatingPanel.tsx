@@ -61,7 +61,10 @@ export default function FloatingPanel({
   ariaLabel,
 }: FloatingPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState<CSSProperties>({ position: "fixed", visibility: "hidden" });
+  // Joyi hali hisoblanmagan birinchi chizish — `opacity: 0`, `visibility: hidden` EMAS:
+  // yashirin element fokus ololmaydi va ichidagi `autoFocus` (V2Picker/V2Select qidiruvi)
+  // birinchi ochilishda ishlamay qolardi (12.12.2026). Joy `useLayoutEffect` da — bo'yalishdan oldin.
+  const [style, setStyle] = useState<CSSProperties>({ position: "fixed", opacity: 0 });
 
   useLayoutEffect(() => {
     if (!open) return;

@@ -11519,5 +11519,22 @@
   "Davomiyligi 1 dan {lessons} darsgacha bo'lsin": "Duration must be from 1 to {lessons} lessons",
   "Noto'g'ri PIN · {left} ta urinish qoldi": "Wrong PIN · {left} attempts left",
   "Parol noto'g'ri · {left} ta urinish qoldi": "Wrong password · {left} attempts left",
-  "Boshqa binoda: {place}": "Marked at another building: {place}"
+  "Boshqa binoda: {place}": "Marked at another building: {place}",
+  "Asosiy ko'rsatkichlar va kun bo'yicha dars jadvali": "Key metrics and the day's lesson schedule",
+  "Ko'rsatkichlarni ko'rsatish/yashirish": "Show/hide metrics",
+  "Ko'rsatkichlarni yuklab bo'lmadi": "Couldn't load the metrics",
+  "Lidlar ro'yxatiga qaytish": "Back to the leads list",
+  "U o'chirilgan yoki boshqa filialga tegishli bo'lishi mumkin.": "It may have been deleted or belong to another branch.",
+  "Boshqa filialga yo'naltirish": "Refer to another branch",
+  "Yo'naltirilgan filial": "Referred to branch",
+  "Lidlari": "Leads",
+  "Lid bosilsa — bosqichlar, izoh va tarix": "Click a lead for its stages, notes and history",
+  "Lidni tahrirlash": "Edit lead",
+  "Lidni saqlash": "Save lead",
+  "{name} uchun yangi lid": "New lead for {name}",
+  "Kurs va dars kunlari — majburiy": "Course and lesson days are required",
+  "Ism yoki telefon bo'yicha qidiring": "Search by name or phone",
+  "Topilmadi — yangi o'quvchi qo'shing": "Not found — add a new student",
+  "Yig'ilayotgan guruh": "Group being formed",
+  "Kelish vaqti": "Arrival time"
 }

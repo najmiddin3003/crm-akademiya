@@ -3500,9 +3500,10 @@ Blokni bosish eskisidagidek guruh sahifasini ochadi. Eskisida blok ichidagi o'qi
 yangisida u ustiga olib borilganda chiqadigan kartada (o'qituvchi, xona, vaqt, kunlar, daraja, o'quvchilar, davri).
 Kartadagi yorliqlar endi tarjima qilinadi.
 
-**666. Bosh sahifa /home hali eski jadval** — ochiq
+**666. Bosh sahifa /home hali eski jadval** — hal qilindi (57-qism, 12.12.2026)
 Boshqa bosh sahifasi yo'q va jadvalga huquqi bor foydalanuvchiga /home yangi versiyada ham eski `GroupSchedulePage
 showStats` ni ko'rsatadi. Bu ishda home/page.tsx ga tegilmadi; yangi jadvalni u yerga qo'yish keyingi qismga.
+*57-qism:* endi yangi versiyada 12 ta ko'rsatkich (HomeKpisV2) + yangi jadval (GroupScheduleV2) — 740-savol.
 
 **667. Blok testlar va UzBMB ustma-ust (583)** — QAROR KERAK
 Yangi menyuda bu ikki sahifa yashirin: o'rnini Imtihon → UzBMB va Sozlamalar → Imtihon fanlari egallagan (SAVOLLAR
@@ -3865,6 +3866,57 @@ uslubida «Ekran qulfi» ostiga qo'yildi. Qorong'i rejim — v2 tokenlari (alohi
 Qulf sahifasiga o'tgach «orqaga» bosilsa brauzer oldingi sahifani xotiradan (bfcache) ko'rsatib yuborishi mumkin edi —
 proxy ishlamaydi. AutoLock endi `pageshow (persisted)` da API'ni so'raydi: 401 «Ekran qulflangan» bo'lsa /lock ga
 qaytaradi, ochilgan bo'lsa sahifa (yozilgan ma'lumot bilan) qoladi va taymer qayta yuradi (ilgari u o'lik qolardi).
+
+### 57-qism — Eski sahifalar yangi dizaynda: bosh sahifa (/home), lidning to'liq kartasi, «Yangi lid» paneli (12.12.2026)
+
+Rasm yo'q — mavjud v2 qoliplari asosida (Dars jadvali 54-qism, Lidlar ro'yxati va lid paneli, «Yangi o'quvchi»
+paneli). Eski ko'rinish hamma joyda `?classic=1` bilan ochiladi.
+
+**740. /home — 12 ta ko'rsatkich + yangi dars jadvali** — taxmin
+O'z bosh sahifasi yo'q xodimga (rahbar; rol tanlanmagan, lekin «Dars jadvali» ruxsati bor) yangi versiyada endi
+yangi jadval (GroupScheduleV2) va uning tepasida eskisidagi 12 ta ko'rsatkich (/api/home-stats, ruxsat bo'yicha
+saralash o'sha) — 6 / 3 / 2 ustun (kompyuter / planshet / telefon). Eski «Statistika» tugmasi o'rnida
+«Ko'rsatkichlar» — kartalarni yashiradi; sukut ko'rinadi, tanlov sahifa yangilanganda eslab qolinmaydi (eskisidagidek).
+Jadvalga ham ruxsati yo'q xodim — «Xush kelibsiz» bo'sh holati. Tanlov eslab qolinsinmi?
+
+**741. Lidning to'liq kartasi (/orders-list/[id])** — taxmin
+Sarlavha kartasi (ism, holat, «Lid #N · filial», Qo'ng'iroq / SMS / ⋯ / «+ Yangi lid») va «Lidlari N» jadvali —
+shu o'quvchining BARCHA lidlari (telefon bo'yicha, telefon yo'q bo'lsa ism bo'yicha — eski kartadagidek; ismi ham
+telefoni ham yo'q lid bog'lanmaydi). Eskisidan farqi: guruhga qo'shilgan lidlar ham ro'yxatda; har qatorda keyingi
+bosqich tugmasi; qator bosilsa — Lidlar ro'yxatidagi lid paneli (bosqichlar, izoh, tarix). Holat o'tishlari va
+oynalar ro'yxat bilan BITTA kod (components/v2/leads/useLeadDesk.tsx).
+
+**742. «Transfer» → «Boshqa filialga yo'naltirish»** — ochiq
+Eskisidagidek faqat `toBranch` matn maydoni yoziladi (kartada «Yo'naltirilgan filial»); lidning o'zi o'z filialida
+qoladi — API `branchId` ni so'rov tanasidan o'zgartirmaydi (xavfsizlik chegarasi). Lid haqiqatan boshqa filialga
+o'tishi (u yerning ro'yxatida chiqishi) kerakmi? Kerak bo'lsa — alohida server amali (kim ruxsatli, tarixga yozish).
+
+**743. Ism va kurs havolalari** — taxmin
+Eski kartada ism `/student-edit/<LID id>` ga olib borardi (o'quvchi id emas — boshqa o'quvchi ochilishi mumkin edi);
+yangisida ism faqat o'quvchi ro'yxatda TOPILSA va «O'quvchilar» ruxsati bo'lsa uning profiliga havola (⋯ → «O'quvchi
+profili» ham). Jadvaldagi kurs nomi kurs tahririga olib borardi — olib tashlandi: qator bosilishi lid panelini ochadi.
+
+**744. «Yangi lid» / «Lidni tahrirlash» — yangi panel** — taxmin
+Eski «Yangi buyurtma» yon oynasi o'rniga o'ngdan chiqadigan panel (telefonda pastdan; components/v2/leads/LeadFormV2.tsx).
+Maydonlar, majburiylik va saqlanadigan qiymat AYNAN eskisi: O'quvchi*, Referal bergan o'quvchi, Kurs* (faqat faol
+kurslar), Dars kunlari* («Du,Ch,Ju»), boshlanish vaqti, O'qituvchi, Yig'ilayotgan guruh, birinchi darsga kelish sanasi
+va vaqti (vaqt yozilsa sana majburiy), Izoh. Farqi: kunlar — chiplar + «Toq kunlar» / «Juft kunlar»; o'quvchi ism
+yoki telefon raqami bo'yicha qidiriladi; «Yangi o'quvchi qo'shish» — yangi versiyadagi «Yangi o'quvchi» paneli;
+saqlanmagan o'zgarish bilan yopilsa — so'raladi. Lid kartasidagi «+ Yangi lid» dan ochilsa o'quvchi qulflangan
+(almashtirilmaydi). SMS, izohlar va chek oynalari hozircha eski.
+
+**745. /orders-list/add (eski to'liq sahifa forma)** — QAROR KERAK
+Yangi versiyada bu manzil Lidlar ro'yxatiga «Yangi lid» paneli ochiq holda yo'naltiradi (`/orders-list?add=1`);
+Qabul admin bosh sahifasi va qo'ng'iroqlar navbatidagi «Yangi lid» tugmalari ham shu panelga. Eski sahifada panelda
+YO'Q narsalar bor: Kanban bosqichini tanlash, Mas'ul shaxs, o'quvchini shu yerda yaratish (Ism, Familiya, Telefon)
+va «Sozlamalar» varag'i (maxsus maydonlar). Ular kerakmi? Kerak bo'lsa qaysi biri panelga qo'shiladi; hozircha
+`?classic=1` bilan eski sahifa ochiladi.
+
+**746. Tanlov ro'yxatidagi qidiruv birinchi ochilishda fokus olmasdi** — tuzatildi (qayd)
+Ochiladigan panel (components/v2/ui/FloatingPanel.tsx) joyi hisoblanguncha `visibility: hidden` bilan chizilardi —
+yashirin maydon fokus ololmaydi, shuning uchun HAR BIR V2Picker / V2Select qidiruvi sahifa ochilgandan keyingi
+BIRINCHI ochilishda fokussiz qolardi (yozilgan harflar boshqa maydonga ketardi). Endi `opacity: 0` — joy baribir
+bo'yalishdan oldin hisoblanadi, ko'rinishda farq yo'q.
 
 ## Reja
 

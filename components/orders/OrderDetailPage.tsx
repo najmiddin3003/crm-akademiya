@@ -33,7 +33,7 @@ import { useT } from "@/components/shared/Language";
 // bog'lanadi (findPupilForOrder). Ilgari bu yerda sana buyurtma id'sidan
 // o'ylab topilardi (`10 + orderId % 40` yosh), ya'ni ekranda hech kimga
 // tegishli bo'lmagan tug'ilgan kun turardi.
-function birthInfoOf(birthDate: string | undefined): { date: string; age: number | null } | null {
+export function birthInfoOf(birthDate: string | undefined): { date: string; age: number | null } | null {
   if (!birthDate) return null;
   const birth = new Date(birthDate);
   if (Number.isNaN(birth.getTime())) return null;
