@@ -11,7 +11,6 @@ import {
   ListChecks,
   MessagesSquare,
   Pencil,
-  PhoneCall,
   RefreshCw,
   Trash2,
   UserCog,
@@ -35,13 +34,17 @@ import type { StudentRow } from "@/lib/studentsData";
 import { buildActivity } from "./profileActivity";
 import { pupilTone, useProfileFmt } from "./profileBits";
 import { buildLedger } from "./profileLedger";
-import { PROFILE_TABS, type PayPreset, type ProfileTab, type TabProps } from "./profileTypes";
+import { PROFILE_TABS, type PayPreset, type ProfileExtra, type ProfileTab, type TabProps } from "./profileTypes";
 import { useStudentProfile } from "./useStudentProfile";
 import ProfileAttendanceTab from "./ProfileAttendanceTab";
 import ProfileHistoryTab from "./ProfileHistoryTab";
 import ProfileOverviewTab from "./ProfileOverviewTab";
 import ProfilePaymentsTab from "./ProfilePaymentsTab";
 import StudentEditDialogV2 from "./StudentEditDialogV2";
+import ProfileContractsDialogV2 from "./ProfileContractsDialogV2";
+import ProfilePasswordDialogV2 from "./ProfilePasswordDialogV2";
+import ProfileRemindersDialogV2 from "./ProfileRemindersDialogV2";
+import ProfileSmsDialogV2 from "./ProfileSmsDialogV2";
 import StudentSideCardV2 from "./StudentSideCardV2";
 
 // YANGI VERSIYA — O'QUVCHI SAHIFASI (rasmlar «O'quvchi sahifasi · Umumiy / To'lovlar /
@@ -58,25 +61,22 @@ import StudentSideCardV2 from "./StudentSideCardV2";
 // guruh va summani oldindan qo'yadi), «Tahrirlash» — yangi (./StudentEditDialogV2.tsx);
 // SMS, holat va guruh tanlash — hozircha eski oynalar (O'quvchilar ro'yxatidagidek).
 // Guruhga qo'shish / ko'chirish / chiqarish — guruh sahifasidagi bilan bir xil so'rovlar
-// (POST/DELETE /api/groups/:id/students). Eski profilning qolgan tablari (parol, SMS
-// tarixi, vazifalar, shartnomalar …) — «⋯» dan eski ko'rinishda (`?classic=1&tab=…`).
+// (POST/DELETE /api/groups/:id/students).
+//
+// «⋯» dagi eski profil tablari (58-qism, 12.12.2026) — endi yangi oynalar: Parol o'rnatish
+// (./ProfilePasswordDialogV2), SMS tarixi (./ProfileSmsDialogV2), Vazifalar (./ProfileRemindersDialogV2),
+// Shartnomalar (./ProfileContractsDialogV2 — faqat Moliya → Shartnomalar ruxsati bilan). «Qo'ng'iroqlar
+// tarixi» olib tashlandi: eski tab hech qanday ma'lumot o'qimas, doim «topilmadi» derdi (SAVOLLAR 751).
+// Qolgan eski tablar (moderator, qarzdorlik limiti, coin, LTV …) — «Eski ko'rinishda ochish».
 
-/** Eski profil tablari — «⋯» havolalari (components/students/StudentEditPage.tsx → TABS). */
-const CLASSIC_LINKS: { tab: string; label: string; icon: typeof History }[] = [
-  { tab: "parol", label: "Parol o'rnatish", icon: KeyRound },
-  { tab: "sms", label: "SMS tarixi", icon: MessagesSquare },
-  { tab: "qongiroqlar", label: "Qo'ng'iroqlar tarixi", icon: PhoneCall },
-  { tab: "vazifa", label: "Vazifalar", icon: ListChecks },
-  { tab: "shartnomalar", label: "Shartnomalar", icon: FileText },
-];
-
-export default function StudentProfileV2({ id, initialTab }: { id: number; initialTab?: string }) {
+export default function StudentProfileV2({ id, initialTab, initialExtra }: { id: number; initialTab?: string; initialExtra?: ProfileExtra }) {
   const { t } = useT();
   const router = useRouter();
   const fmt = useProfileFmt();
   const { showSuccess, showError } = useToast();
   const canPay = useCanOpen("/finance-cash");
   const canGroups = useCanOpen("/groups");
+  const canContracts = useCanOpen("/finance-fin-contract");
   const { state, reload } = useStudentProfile(id);
 
   const [tab, setTab] = useState<ProfileTab>(() => (PROFILE_TABS.includes(initialTab as ProfileTab) ? (initialTab as ProfileTab) : "umumiy"));
@@ -88,11 +88,20 @@ export default function StudentProfileV2({ id, initialTab }: { id: number; initi
   const [removeFrom, setRemoveFrom] = useState<ProfileGroup | null>(null);
   const [edit, setEdit] = useState<{ focus?: "birth" | "parents" } | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [extra, setExtra] = useState<ProfileExtra | null>(initialExtra ?? null);
   const [busy, setBusy] = useState(false);
 
   const data = state.kind === "ok" ? state.data : null;
   const ledger = useMemo(() => (data ? buildLedger(data.groups, data.entries, data.asOf) : null), [data]);
   const activity = useMemo(() => (data ? buildActivity(data) : []), [data]);
+
+  // Eski havoladan (`?tab=sms` …) ochilgan oyna yopilganda manzildan `tab` olib tashlanadi — yangilansa qayta ochilmasin.
+  const closeExtra = useCallback(() => {
+    setExtra(null);
+    const url = new URL(window.location.href);
+    if (!PROFILE_TABS.includes(url.searchParams.get("tab") as ProfileTab)) url.searchParams.delete("tab");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  }, []);
 
   const goTab = useCallback((next: ProfileTab) => {
     setTab(next);
@@ -173,7 +182,10 @@ export default function StudentProfileV2({ id, initialTab }: { id: number; initi
     { key: "group", label: t("Guruhga qo'shish"), icon: UserPlus, onSelect: () => setAddOpen(true) },
     { key: "edit", label: t("Tahrirlash"), icon: Pencil, onSelect: () => setEdit({}) },
     { key: "d1", divider: true },
-    ...CLASSIC_LINKS.map((c) => ({ key: c.tab, label: t(c.label), icon: c.icon, href: `${base}&classic=1&tab=${c.tab}` }) as ActionMenuEntry),
+    { key: "parol", label: t("Parol o'rnatish"), icon: KeyRound, onSelect: () => setExtra("password") },
+    { key: "sms", label: t("SMS tarixi"), icon: MessagesSquare, onSelect: () => setExtra("sms") },
+    { key: "vazifa", label: t("Vazifalar"), icon: ListChecks, onSelect: () => setExtra("tasks") },
+    ...(canContracts ? [{ key: "shartnomalar", label: t("Shartnomalar"), icon: FileText, onSelect: () => setExtra("contracts") } as ActionMenuEntry] : []),
     { key: "classic", label: t("Eski ko'rinishda ochish"), icon: History, href: `${base}&classic=1` },
     { key: "d2", divider: true },
     // To'lovi bor karta o'chirilmaydi (server ham rad etadi — lib/pupilDeleteGuard.ts): band o'chiq, sababi bilan.
@@ -382,6 +394,10 @@ export default function StudentProfileV2({ id, initialTab }: { id: number; initi
         />
       )}
       {edit && <StudentEditDialogV2 pupil={p} focus={edit.focus} onClose={() => setEdit(null)} onSaved={reload} />}
+      {extra === "password" && <ProfilePasswordDialogV2 pupilId={p.id} name={name} phone={p.phone} onClose={closeExtra} />}
+      {extra === "sms" && <ProfileSmsDialogV2 name={name} onClose={closeExtra} onSend={() => setSmsOpen(true)} />}
+      {extra === "tasks" && <ProfileRemindersDialogV2 name={name} moderator={p.moderator} onClose={closeExtra} />}
+      {extra === "contracts" && canContracts && <ProfileContractsDialogV2 pupilId={p.id} name={name} onClose={closeExtra} />}
       {deleteOpen && (
         <V2Confirm
           title={t("O'quvchini o'chirish")}

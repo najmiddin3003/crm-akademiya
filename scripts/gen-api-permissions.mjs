@@ -200,6 +200,11 @@ const MANUAL = {
   // PATCH/DELETE ni har kirgan odamga ochib qo'yardi. Eski topshiriqlar
   // o'quvchi profilida («Vazifa» tabi) yashaydi — kesim o'shanga.
   "/api/tasks/[id]": ["/students-list"],
+  // O'quvchi shartnomalari reyestri (Moliya → Shartnomalar, 32-qism). 58-qismdan o'quvchi sahifasi
+  // ham uni o'qiydi («⋯ → Shartnomalar», faqat shu sahifani ko'ra oladigan xodimga chiqadi) — import
+  // izidan generator bu route'ni «/students-list» ga ham ochib yuborardi: narx, imzolovchi telefoni
+  // butun reyestr bo'yicha. Kesim avvalgidek — faqat Moliya → Shartnomalar ruxsati.
+  "/api/student-contracts": ["/finance-fin-contract"],
   // Sozlamalar → Bildirishnomalar (23-qism) — FAQAT ADMIN, haqiqiy to'siq handler ichida
   // (requireAdmin). Sahifa ruxsatlar daraxtida yo'q: cheklangan rol bu yerda 403 oladi,
   // admin va cheklovsiz rol handler'ga yetadi.

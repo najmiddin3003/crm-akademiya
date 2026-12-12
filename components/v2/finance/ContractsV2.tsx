@@ -23,7 +23,8 @@ import { RELATION_LABELS, VIEW_LABELS, type ContractPrefill, type ContractRow, t
 
 type Seg = "all" | "signed" | "pending" | "expiring" | "cancelled";
 const nf = (n: number) => Math.round(n).toLocaleString("ru-RU");
-const PILL: Record<ContractView, string> = {
+/** Holat tabletkasi ranglari — o'quvchi sahifasidagi «Shartnomalar» paneli ham shuni ishlatadi (58-qism). */
+export const CONTRACT_PILL: Record<ContractView, string> = {
   pending: "bg-v2-warning-bg text-v2-warning",
   signed: "bg-v2-success-bg text-v2-success",
   expiring: "bg-v2-info-bg text-v2-info",
@@ -189,7 +190,7 @@ export default function ContractsV2() {
                         {fmt.ddmmyyyy(c.from)} – {fmt.ddmmyyyy(c.to)}
                       </td>
                       <td className="px-3 py-3">
-                        <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-v2-small font-semibold ${PILL[c.view]}`}>
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-v2-small font-semibold ${CONTRACT_PILL[c.view]}`}>
                           {c.view === "expiring" ? t("{n} kunda tugaydi", { n: c.daysLeft ?? 0 }) : t(VIEW_LABELS[c.view])}
                         </span>
                         <div className="mt-0.5 text-v2-small text-v2-text-2">{statusSub(c)}</div>
@@ -245,7 +246,7 @@ export default function ContractsV2() {
         </>
       )}
 
-      {add && <CreateDialog onClose={() => setAdd(false)} onDone={reload} />}
+      {add && <CreateContractDialog onClose={() => setAdd(false)} onDone={reload} />}
       {extend && <ExtendDialog c={extend} onClose={() => setExtend(null)} onDone={reload} />}
       {cancel && <CancelDialog c={cancel} onClose={() => setCancel(null)} onDone={reload} />}
     </PageShell>
@@ -256,13 +257,23 @@ const PAD = (n: number) => String(n).padStart(2, "0");
 const isoOf = (d: Date) => `${d.getFullYear()}-${PAD(d.getMonth() + 1)}-${PAD(d.getDate())}`;
 const dateOf = (iso: string) => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
 
+function loadPrefill(id: number): Promise<ContractPrefill | null> {
+  return fetch(`/api/student-contracts?prefill=${id}`)
+    .then((x) => x.json())
+    .catch(() => null);
+}
+
 async function send(method: string, body: unknown) {
   return fetch("/api/student-contracts", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then((r) => r.json())
     .catch(() => null);
 }
 
-function CreateDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+/**
+ * «Shartnoma tuzish». `pupilId` berilsa — o'quvchi oldindan tanlangan (o'quvchi sahifasi → «⋯ → Shartnomalar»,
+ * 58-qism): o'sha `?prefill=` so'rovi, qolgani reyestrdagi bilan bir xil.
+ */
+export function CreateContractDialog({ pupilId, onClose, onDone }: { pupilId?: number; onClose: () => void; onDone: () => void }) {
   const { t } = useT();
   const { showSuccess, showError } = useToast();
   const [pre, setPre] = useState<ContractPrefill | null>(null);
@@ -276,9 +287,10 @@ function CreateDialog({ onClose, onDone }: { onClose: () => void; onDone: () => 
   const [saving, setSaving] = useState(false);
 
   async function pick(id: number) {
-    const r = (await fetch(`/api/student-contracts?prefill=${id}`)
-      .then((x) => x.json())
-      .catch(() => null)) as ContractPrefill | null;
+    apply(await loadPrefill(id));
+  }
+
+  function apply(r: ContractPrefill | null) {
     if (!r?.ok) return showError(t("O'quvchi topilmadi"));
     setPre(r);
     const g = r.groups[0];
@@ -290,6 +302,19 @@ function CreateDialog({ onClose, onDone }: { onClose: () => void; onDone: () => 
     setPhone(p?.phone ?? "");
     setTo(dateOf(r.defaultTo));
   }
+
+  useEffect(() => {
+    if (!pupilId) return;
+    let alive = true;
+    void loadPrefill(pupilId).then((r) => {
+      if (alive) apply(r);
+    });
+    return () => {
+      alive = false;
+    };
+    // Faqat ochilganda bir marta: `apply` har chizishda yangi, lekin tanlov bitta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pupilId]);
 
   function chooseRelation(v: string) {
     const rel = v as SignerRelation;

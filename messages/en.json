@@ -11536,5 +11536,19 @@
   "Ism yoki telefon bo'yicha qidiring": "Search by name or phone",
   "Topilmadi — yangi o'quvchi qo'shing": "Not found — add a new student",
   "Yig'ilayotgan guruh": "Group being formed",
-  "Kelish vaqti": "Arrival time"
+  "Kelish vaqti": "Arrival time",
+  "{name} · {n} ta shartnoma": "{name} · {n} contracts",
+  "{name} · {n} ta xabar": "{name} · {n} messages",
+  "Bajarilgan vazifa yo'q": "No completed tasks",
+  "Bu o'quvchi bilan hali shartnoma tuzilmagan.": "No contract has been made with this student yet.",
+  "Eslatma kerak bo'lsa — «Vazifa qo'shish».": "Need a reminder? Use «Add task».",
+  "Imzolash, uzaytirish va bekor qilish —": "Signing, extending and cancelling —",
+  "Jarayondagi vazifa yo'q": "No open tasks",
+  "Moliya → Shartnomalar": "Finance → Contracts",
+  "muddati o'tgan": "overdue",
+  "o'rnatilgan": "set",
+  "Shartnomalarni ko'rish uchun «Moliya → Shartnomalar» ruxsati kerak.": "Viewing contracts requires the «Finance → Contracts» permission.",
+  "Vazifa bajarildi": "Task completed",
+  "Vazifa turini tanlang": "Choose the task type",
+  "Yangi vazifa": "New task"
 }

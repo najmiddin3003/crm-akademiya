@@ -842,8 +842,8 @@ O'tgan dars kuni belgisiz bo'lsa — kalendarda uzuq chegarali «?» chip, Umumi
 belgilanganlardan («7 / 9 dars»). Belgi umuman yo'q oyda «Qoldirilgan darslar» — «Davomat belgilanmagan». Dars kunlari
 guruh jadvalidan (bayram kunlari ham — hisobot qoidasi).
 
-**156. Eski tablar va havolalar** — taxmin
-Parol, SMS tarixi, qo'ng'iroqlar, vazifalar, shartnomalar — «⋯» dan eski ko'rinishda (`?classic=1&tab=…`). Eski
+**156. Eski tablar va havolalar** — taxmin (58-qismda o'zgardi: 747–751)
+Parol, SMS tarixi, vazifalar, shartnomalar — endi profilning o'zida yangi oyna (58-qism); qo'ng'iroqlar olib tashlandi. Eski
 havolalar: `?tab=tranzaksiya` → To'lovlar, `harakatlar` → Tarix, `guruh` → Umumiy; qolgan eski tablar va buyurtma
 (demo) id'lari — eski sahifa. Eski tizim (edutizim) to'lovlari — To'lovlar tarixi ostida havola.
 
@@ -3917,6 +3917,48 @@ Ochiladigan panel (components/v2/ui/FloatingPanel.tsx) joyi hisoblanguncha `visi
 yashirin maydon fokus ololmaydi, shuning uchun HAR BIR V2Picker / V2Select qidiruvi sahifa ochilgandan keyingi
 BIRINCHI ochilishda fokussiz qolardi (yozilgan harflar boshqa maydonga ketardi). Endi `opacity: 0` — joy baribir
 bo'yalishdan oldin hisoblanadi, ko'rinishda farq yo'q.
+
+### 58-qism — O'quvchi profilidagi «⋯» bandlari yangi dizaynda: Parol, SMS tarixi, Vazifalar, Shartnomalar (12.12.2026)
+
+Rasm yo'q — mavjud v2 qoliplari asosida (V2Dialog: o'rtadagi oyna / o'ngdan panel, telefonda pastdan). Oldin bu
+bandlar profilni eski ko'rinishda (`?classic=1&tab=…`) ochardi; endi profilning o'zida oyna bo'lib ochiladi. Eski
+havolalar ham ishlaydi: `?tab=parol | sms | vazifa | shartnomalar` — yangi profil shu oyna ochiq holda (O'quvchilar
+ro'yxati va tezkor paneldagi «SMS tarixi», «Vazifalar» havolalari shu yo'l bilan); oyna yopilsa `tab` manzildan
+olib tashlanadi. Fayllar: components/v2/students/profile/Profile{Password,Sms,Reminders,Contracts}DialogV2.tsx.
+
+**747. Parol o'rnatish** — taxmin
+O'rtadagi oyna: «O'quvchi / Ota-ona» almashtirgich, Login va Parol (o'sha /api/pupils/:id/password). O'quvchi logini
+bo'sh bo'lsa telefon raqami taklif qilinadi (+998…). Login majburiy; parol kamida 6 belgi, bo'sh qoldirilsa faqat
+login yangilanadi. Parol o'rnatilgan bo'lsa «o'rnatilgan» belgisi chiqadi (parol shifrlangan, qayta ko'rsatilmaydi).
+Eslatma: bu login/parol hozir tizimda HECH QAYERDA kirish uchun ishlatilmaydi (o'quvchi/ota-ona kabineti yo'q) —
+shuning uchun oynada «kabinetga kirish uchun» degan gap yozilmadi. «Reja»dagi kabinet SMS kod bilan kirishni
+ko'zda tutadi — u qurilganda bu login/parol kerak bo'ladimi yoki band olib tashlanadimi?
+
+**748. SMS tarixi** — taxmin
+O'ngdan panel: shu o'quvchiga yuborilgan SMS'lar (yangisi tepada) — sana/vaqt, holat (Qabul qilindi / Kutilmoqda /
+Yuborilmadi), to'liq matn, maqsadi, kassa, kanal, kim yubordi; yuborilmagan bo'lsa provayder xatosi qizil bilan.
+«SMS yuborish» — panel yopilib, profildagi SMS yuborish oynasi ochiladi. Cheklov ESKISIDAGIDEK: SMS o'quvchiga ISM
+bo'yicha bog'lanadi (yozuvda o'quvchi id'si yo'q) — adash ismli o'quvchilarda bir-birining SMS'i ko'rinadi, ism
+o'zgartirilsa eski SMS'lar yo'qoladi. Kerak bo'lsa — SMS yozuviga `pupilId` qo'shish (alohida ish).
+
+**749. Vazifalar** — taxmin
+O'ngdan panel: «Jarayonda · N» (eng yaqin muddat tepada) va «Tugatilgan · N» (eng oxirgisi tepada); eskisida ikkalasi
+ham yangidan eskiga edi. Muddati o'tgan vazifa sanasi qizil + «muddati o'tgan». Yangi: har jarayondagi vazifada
+«Bajarildi» tugmasi (vazifa holati `bajarilgan` bo'ladi — Vazifalar sahifasidagi bilan bir xil). «Vazifa qo'shish»
+oynasi — eskisidagi maydonlar va AYNAN o'sha yozuv (Mas'ul*, Turi*, Sana*, Vaqt*, Izoh; muhimlik «o'rta», takrorlanmaydi);
+mas'ul sukut bo'yicha o'quvchining moderatori (ro'yxatda bo'lsa). Vazifa ham ISM bo'yicha bog'lanadi (748 dagi cheklov).
+
+**750. Shartnomalar** — taxmin
+Eski tab bo'sh namuna edi (doim «Umumiy soni: 0»). Yangisi — Moliya → Shartnomalar reyestridagi shu o'quvchining
+HAQIQIY shartnomalari (raqam, guruh, holat, oylik narx, amal qilish muddati, imzolovchi) va «Shartnoma tuzish» —
+reyestrdagi o'sha oyna, o'quvchi oldindan tanlangan. Imzolash, uzaytirish, bekor qilish — reyestrning o'zida (havola
+bor). Band faqat «Moliya → Shartnomalar» ruxsati bor xodimga ko'rinadi; ruxsat O'quvchilar ruxsatiga kengaytirilmadi
+(shartnomada narx va imzolovchi ma'lumotlari bor). O'quvchilar bilan ishlaydigan, lekin moliyaga ruxsati yo'q xodim
+ham shartnomani ko'rishi kerakmi?
+
+**751. Qo'ng'iroqlar tarixi** — taxmin
+«⋯» dan olib tashlandi: eski tab ham bo'sh namuna edi, qo'ng'iroqlar hech qayerda yozilmaydi (ma'lumot manbai yo'q).
+Telefoniya ulansa — qaytariladi. «Eski ko'rinishda ochish» bandi qoldi.
 
 ## Reja
 

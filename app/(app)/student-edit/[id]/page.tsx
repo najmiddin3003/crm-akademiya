@@ -1,5 +1,6 @@
 import StudentEditPage from "@/components/students/StudentEditPage";
 import StudentProfileV2 from "@/components/v2/students/profile/StudentProfileV2";
+import { EXTRA_OF_OLD_TAB } from "@/components/v2/students/profile/profileTypes";
 import { currentUiVersion } from "@/lib/uiVersionServer";
 import { type Order } from "@/lib/ordersData";
 import { ensureIndexes } from "@/lib/mongodb";
@@ -18,8 +19,9 @@ import { getServerT } from "@/lib/serverT";
 // YANGI VERSIYA (23.10.2026, 9-qism): bazadagi o'quvchi yangi dizayndagi sahifada
 // ochiladi (components/v2/students/profile/StudentProfileV2.tsx, tablar `?tab=umumiy|
 // tolovlar|davomat|tarix`). Eski profil tablari yangisida bor bo'lsa — o'sha tabga
-// (`tranzaksiya` → To'lovlar, `harakatlar` → Tarix, `guruh` → Umumiy); qolganlari
-// (`?tab=sms`, `parol`, `vazifa` …), `?classic=1` va buyurtma (demo) — eski sahifa.
+// (`tranzaksiya` → To'lovlar, `harakatlar` → Tarix, `guruh` → Umumiy); `sms`, `parol`, `vazifa`,
+// `shartnomalar` — Umumiy + «⋯» dagi o'sha oyna ochiq (58-qism, EXTRA_OF_OLD_TAB); qolganlari
+// (`moderator`, `coin` …), `?classic=1` va buyurtma (demo) — eski sahifa.
 
 /** Eski tab kaliti → yangi sahifa tabi; yo'q — eski sahifa ochiladi. */
 const V2_TAB_OF: Record<string, string> = {
@@ -103,9 +105,10 @@ export default async function Page({
     );
   }
 
-  const v2Tab = !tab ? "umumiy" : Object.hasOwn(V2_TAB_OF, tab) ? V2_TAB_OF[tab] : null;
+  const extra = tab && Object.hasOwn(EXTRA_OF_OLD_TAB, tab) ? EXTRA_OF_OLD_TAB[tab] : undefined;
+  const v2Tab = !tab || extra ? "umumiy" : Object.hasOwn(V2_TAB_OF, tab) ? V2_TAB_OF[tab] : null;
   if (pupilOrder !== null && order === pupilOrder && classic !== "1" && v2Tab && (await currentUiVersion()) === "v2") {
-    return <StudentProfileV2 id={numId} initialTab={v2Tab} />;
+    return <StudentProfileV2 id={numId} initialTab={v2Tab} initialExtra={extra} />;
   }
   return <StudentEditPage order={order} initialTab={tab} />;
 }
