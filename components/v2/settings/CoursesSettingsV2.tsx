@@ -8,7 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useBranches } from "@/hooks/useBranches";
 import { collapseBranchPools } from "@/lib/branchPools";
 import { DEFAULT_COURSE_CATEGORIES, courseIsActive, normalizeCourseCategory } from "@/lib/courseCategories";
-import { useOfflineCourses, type CoursePatch, type CourseRenameInfo, type OfflineCourse } from "@/components/offline-courses/OfflineCoursesProvider";
+import { useOfflineCourses, type CoursePatch, type OfflineCourse } from "@/components/offline-courses/OfflineCoursesProvider";
 import { courseExportHeaders, coursesCsvBlob, coursesXlsBlob, dateStamp, downloadBlob, importCoursesCsv } from "@/components/offline-courses/coursesExport";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import V2Picker, { type PickerOption } from "@/components/v2/form/V2Picker";
@@ -17,6 +17,7 @@ import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu"
 import { primaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
 import { ROW_TINT } from "@/components/v2/ui/table";
 import { CategoryBadge, CourseStatus, categoryDotCls } from "./courseBits";
+import { CourseEditDialogV2, useRenamedDetail } from "@/components/v2/academic/CourseDialogsV2";
 
 // YANGI VERSIYA — SOZLAMALAR → O'QUV → KURSLAR (rasm «Sozlamalar · Kurslar», yorug'/
 // qorong'i, 20.10.2026; ramka — ./SettingsFrameV2.tsx):
@@ -34,8 +35,12 @@ import { CategoryBadge, CourseStatus, categoryDotCls } from "./courseBits";
 // Ma'lumot va so'rovlar — eski sahifa bilan bitta do'kon (OfflineCoursesProvider,
 // app/(app)/offline-courses/layout.tsx). Kategoriya va holat — 20.10.2026 dagi yangi
 // maydonlar (lib/courseCategories.ts); nom o'zgarsa guruh/lid/o'qituvchi/imtihon
-// yozuvlari ham ko'chadi (lib/courseRename.ts). Darajalar, filial narxlari, kitob va
-// mavzular — eski kurs sahifasida («⋯ → Darajalar va narxlar»). Taxminlar: SAVOLLAR 111–118.
+// yozuvlari ham ko'chadi (lib/courseRename.ts). Darajalar va kitoblar — kurs sahifasida
+// («⋯ → Darajalar va narxlar», CoursePageV2); rang va filial narxlari — «⋯ → Rang va filial
+// narxlari» oynasi (59-qism, ../academic/CourseDialogsV2.tsx; ilgari eski /edit sahifasi).
+// /offline-courses/add yangi versiyada shu sahifani yangi kurs qatori ochiq holda ochadi
+// (`initialNewName` — eski lid tafsilotidagi «kurs qo'shish» havolasi nomni beradi).
+// Taxminlar: SAVOLLAR 111–118.
 
 type CatFilter = null | string; // null — Barchasi; "" — kategoriyasiz
 
@@ -48,17 +53,10 @@ interface EditState {
   category0: string;
 }
 
-const MOVED_LABEL: Record<string, string> = {
-  "groups.course": "{n} ta guruh",
-  "orders.course": "{n} ta lid",
-  "hr_employees.kurs": "{n} ta o'qituvchi",
-  "group_exams.course": "{n} ta sarhisob",
-  "monthly_exams.subject": "{n} ta oylik imtihon natijasi",
-};
 
 const catKey = (s: string | undefined) => normalizeCourseCategory(s).toLowerCase();
 
-export default function CoursesSettingsV2() {
+export default function CoursesSettingsV2({ initialNewName }: { initialNewName?: string } = {}) {
   const { t } = useT();
   const { showSuccess, showError, showToast } = useToast();
   const { courses, loading, createCourse, patchCourse, removeCourse, reload } = useOfflineCourses();
@@ -67,7 +65,11 @@ export default function CoursesSettingsV2() {
 
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState<CatFilter>(null);
-  const [edit, setEdit] = useState<EditState | null>(null);
+  const [edit, setEdit] = useState<EditState | null>(() =>
+    initialNewName === undefined ? null : { id: "new", name: initialNewName, category: "", name0: "", category0: "" },
+  );
+  const [colorFor, setColorFor] = useState<OfflineCourse | null>(null);
+  const renamedDetail = useRenamedDetail();
   const [nameError, setNameError] = useState("");
   const [saving, setSaving] = useState(false);
   // Tahrirda yozib qo'shilgan, hali hech bir kursga saqlanmagan kategoriyalar.
@@ -140,12 +142,6 @@ export default function CoursesSettingsV2() {
   function cancel() {
     setEdit(null);
     setNameError("");
-  }
-
-  function renamedDetail(r: CourseRenameInfo | undefined): string | undefined {
-    if (!r || r.total <= 0) return undefined;
-    const parts = Object.entries(r.moved).map(([k, n]) => t(MOVED_LABEL[k] ?? "{n} ta yozuv", { n }));
-    return t("Yangi nom yangilandi: {parts}", { parts: parts.join(", ") });
   }
 
   async function save() {
@@ -263,7 +259,7 @@ export default function CoursesSettingsV2() {
     return [
       { key: "h", heading: c.name },
       { key: "levels", label: t("Darajalar va narxlar"), icon: Layers, href: `/offline-courses/${c.id}` },
-      { key: "edit", label: t("Rang va filial narxlari"), icon: Pencil, href: `/offline-courses/${c.id}/edit` },
+      { key: "edit", label: t("Rang va filial narxlari"), icon: Pencil, onSelect: () => guard(() => setColorFor(c)) },
       { key: "d", divider: true },
       { key: "active", label: active ? t("Nofaol qilish") : t("Faollashtirish"), icon: Power, onSelect: () => void toggleActive(c) },
       { key: "del", label: t("O'chirish"), icon: Trash2, danger: true, onSelect: () => setDeleteFor(c) },
@@ -607,6 +603,7 @@ export default function CoursesSettingsV2() {
           onCancel={() => setDiscardThen(null)}
         />
       )}
+      {colorFor && <CourseEditDialogV2 course={colorFor} onClose={() => setColorFor(null)} />}
       {deleteFor && (
         <V2Confirm
           title={t("Kursni o'chirish")}

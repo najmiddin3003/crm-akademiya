@@ -3960,6 +3960,59 @@ ham shartnomani ko'rishi kerakmi?
 «⋯» dan olib tashlandi: eski tab ham bo'sh namuna edi, qo'ng'iroqlar hech qayerda yozilmaydi (ma'lumot manbai yo'q).
 Telefoniya ulansa — qaytariladi. «Eski ko'rinishda ochish» bandi qoldi.
 
+### 59-qism — Kursni tahrirlash va darajalar (narxlar) yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 qoliplari asosida (V2Dialog: o'rtadagi oyna, telefonda pastdan). Oldin kurs sahifasidagi
+«Tahrirlash», «Narxni o'zgartirish →» va Sozlamalar → Kurslar «⋯ → Rang va filial narxlari» eski to'liq sahifa
+formalariga (/offline-courses/:id/edit, /level-add, /level-edit/:id) yoki `?classic=1` ga olib borardi. Endi —
+kurs sahifasining o'zida oyna. Maydonlar, saqlanadigan qiymat va API ESKISIDAGIDEK. Fayl:
+components/v2/academic/CourseDialogsV2.tsx.
+
+**752. Kursni tahrirlash** — taxmin
+Oyna: Kurs nomi, Rang, «Filiallar va oylik narx» (har filial: «mavjud» belgisi + oylik narx). 1+2 «Akademiya Chortoq»
+— bitta qator, narx ikkala binoga yoziladi (eskisidagidek). Nom o'zgarsa — izoh: «shu kursdagi barcha guruh va
+o'quvchilarda ham yangilanadi», saqlangach qayerlarda yangilangani toast'da (Sozlamalar → Kurslar'dagi bilan bir xil).
+Bir xil nomli kurs bo'lsa — saqlanmaydi. Farq: ro'yxatda yo'q (o'chirilgan) filialning eski narx yozuvi endi o'chib
+ketmaydi — saqlanib qoladi. Kurs sahifasida «Tahrirlash», Sozlamalar → Kurslar'da «⋯ → Rang va filial narxlari»
+shu oynani ochadi.
+
+**753. Darajalar: qo'shish, tahrirlash, o'chirish** — taxmin
+Kurs sahifasi «Darajalar va narx» jadvali: sarlavhada «+ Daraja qo'shish», har daraja qatorida ✎ (tahrir) va 🗑
+(o'chirish, tasdiq oynasi bilan). Daraja oynasi: nom, rang, har filial uchun oylik narx. Qo'shimcha:
+• guruhlarda bor, lekin kursda yo'q daraja (masalan, guruhga qo'lda yozilgan) — «+» → «Yangi daraja» oynasi shu
+  nom bilan to'ldirilgan holda (narx kiritish uchun);
+• «Darajasiz» qatori — ✎ kursning asosiy narxini (752) ochadi.
+Daraja nomi bir kurs ichida takrorlanmasin. Telefonda amallar ustuni jadvalning o'ng chetida qotib turadi.
+
+**754. 50 000 so'mdan kam narx** — taxmin
+Yoqilgan filialga 1…49 999 so'm kiritilsa — saqlanmaydi, «Oylik narx 50 000 so'mdan kam bo'lmasin» (hisob uni baribir
+«kiritilmagan» deb oladi — lib/coursePrice.ts). Eski forma buni qabul qilardi. Bo'sh narx ruxsat — maydon sariq,
+«narx kiritilmagan» (darajada narx bo'lmasa guruh kursning asosiy narxidan hisoblanadi).
+
+**755. Daraja nomi o'zgarsa yoki daraja o'chirilsa** — QAROR KERAK
+Guruh darajaga NOM bilan bog'langan (`groups.level`). Kurs nomi o'zgarsa guruhlar ham yangilanadi (114), lekin daraja
+nomi o'zgarsa — YO'Q: guruhlar eski nomda qoladi, darajaning narxini yo'qotadi va kursning asosiy narxidan hisoblanadi
+(narx tarixi yo'qligi sababli o'tgan oylar ham — 271). Hozircha to'xtatmaymiz, ogohlantiramiz: tahrir oynasida
+«Joriy filialda N ta guruh «…» darajasida — ular eski nomda qoladi…», o'chirishda «…endi kursning asosiy narxidan
+hisoblanadi (o'tgan oylar ham)». Taklif: daraja nomi o'zgarsa guruhlardagi nom ham yangilansin (kurs nomidagidek),
+guruhi bor darajani o'chirish esa taqiqlansin. Qilaylikmi?
+
+**756. Narx o'zgarishi Amallar jurnalida** — QAROR KERAK
+Kurs va daraja o'zgarishlari Amallar jurnaliga yoziladi (kim, qachon, YANGI narxlar), lekin «oldingi holat» faqat
+nomni saqlaydi — ESKI narx ko'rinmaydi (Kategoriyalar → narx oynasida eski → yangi bor). Kurs/daraja narxi uchun ham
+eski qiymat yozilsinmi?
+
+**757. Kurs sahifasidagi narx izohi** — qilindi
+Jadval ostida «Narx o'zgarsa — keyingi oy to'lovlariga qo'llanadi; hozirgi oy hisob-kitobi o'zgarmaydi» deyilardi —
+NOTO'G'RI: narx tarixi yo'q (271), Qarzdorlar hisoboti o'tgan oylarni ham yangi narxdan sanaydi. Izoh oynadagi sariq
+ogohlantirish bilan bir xil qilindi. Narx o'zgarganda oynada ham shu ogohlantirish chiqadi.
+
+**758. Eski manzillar** — qilindi
+/offline-courses/:id/edit, /level-add, /level-edit/:id — yangi versiyada kurs sahifasi tegishli oyna ochiq holda
+(daraja topilmasa — oynasiz); oyna yopilsa manzil /offline-courses/:id ga qaytadi. /offline-courses/add?name=… (lid
+tafsilotidagi «kurs qo'shish») — Sozlamalar → Kurslar, yangi kurs qatori shu nom bilan ochiq. `?classic=1` — eski
+formalar. Yo'l-yo'lakay: telefonda «Dars vaqtlari» bo'limi ekrandan kengayib ketardi — tuzatildi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)
