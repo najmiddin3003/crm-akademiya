@@ -6,8 +6,8 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
-import GroupPickerModal from "@/components/orders/GroupPickerModal";
-import SmsModal from "@/components/orders/SmsModal";
+import GroupPickerDialogV2 from "@/components/v2/groups/GroupPickerDialogV2";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import { IsoDateField } from "@/components/v2/students/lists/listKit";
 import { useStudentLists } from "@/components/v2/students/lists/useStudentLists";
@@ -397,7 +397,16 @@ export default function GroupStudentsV2() {
         </div>
       </div>
 
-      {moveFor && <GroupPickerModal onClose={() => setMoveFor(null)} onSelect={(target) => void moveTo(moveFor, target)} />}
+      {moveFor && (
+        <GroupPickerDialogV2
+          title={t("Boshqa guruhga ko'chirish")}
+          subtitle={t("{name} · hozir: {group}", { name: moveFor.s?.name ?? String(moveFor.m.pupilId), group: groupTitle(moveFor.g) })}
+          confirmLabel={t("Ko'chirish")}
+          excludeIds={[moveFor.g.id]}
+          onClose={() => setMoveFor(null)}
+          onSelect={(target) => moveTo(moveFor, target)}
+        />
+      )}
       {removeFor && (
         <V2Confirm
           title={t("Guruhdan chiqarilsinmi?")}
@@ -409,7 +418,7 @@ export default function GroupStudentsV2() {
         />
       )}
       {smsFor?.s && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.s.name}
           phone={smsFor.s.phone}
           onClose={() => setSmsFor(null)}

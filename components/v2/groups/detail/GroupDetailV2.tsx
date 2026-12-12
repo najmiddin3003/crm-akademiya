@@ -23,9 +23,9 @@ import {
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
-import AddStudentModal from "@/components/groups/AddStudentModal";
+import AddStudentDialogV2 from "@/components/v2/groups/AddStudentDialogV2";
 import GroupFormDrawerV2 from "@/components/v2/groups/GroupFormDrawerV2";
-import GroupPickerModal from "@/components/orders/GroupPickerModal";
+import GroupPickerDialogV2 from "@/components/v2/groups/GroupPickerDialogV2";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import { fmtSum, initialsOf } from "@/components/v2/employees/employeeBits";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
@@ -383,8 +383,9 @@ export default function GroupDetailV2({ id, initialTab, initialExtra }: { id: nu
 
       {/* ── Oynalar ── */}
       {addOpen && (
-        <AddStudentModal
+        <AddStudentDialogV2
           groupId={g.id}
+          groupName={title}
           existingIds={(members ?? []).map((m) => m.id)}
           onClose={() => setAddOpen(false)}
           onAdded={() => {
@@ -402,7 +403,16 @@ export default function GroupDetailV2({ id, initialTab, initialExtra }: { id: nu
           }}
         />
       )}
-      {moveFor && <GroupPickerModal onClose={() => setMoveFor(null)} onSelect={(target) => void moveTo(moveFor, target)} />}
+      {moveFor && (
+        <GroupPickerDialogV2
+          title={t("Boshqa guruhga ko'chirish")}
+          subtitle={memberName(moveFor)}
+          confirmLabel={t("Ko'chirish")}
+          excludeIds={[g.id]}
+          onClose={() => setMoveFor(null)}
+          onSelect={(target) => moveTo(moveFor, target)}
+        />
+      )}
       {removeFor && (
         <V2Confirm
           title={t("Guruhdan chiqarish")}

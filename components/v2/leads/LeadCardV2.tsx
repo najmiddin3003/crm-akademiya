@@ -23,7 +23,7 @@ import {
 import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/shared/Language";
-import BranchPickerModal from "@/components/orders/BranchPickerModal";
+import BranchPickerDialogV2 from "./BranchPickerDialogV2";
 import { birthInfoOf } from "@/components/orders/OrderDetailPage";
 import { useOrders } from "@/components/orders/OrdersContext";
 import { usePupils } from "@/components/orders/PupilsContext";
@@ -367,7 +367,9 @@ export default function LeadCardV2({ orderId, isAdmin }: { orderId: number; isAd
       {desk.desk}
 
       {branchPicker && (
-        <BranchPickerModal
+        <BranchPickerDialogV2
+          currentBranchId={o.branchId}
+          directedTo={o.toBranch}
           onClose={() => setBranchPicker(false)}
           onSelect={async (branch) => {
             const updated = await patchOrder(o.id, { toBranch: branch });

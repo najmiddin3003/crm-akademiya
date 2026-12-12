@@ -104,7 +104,10 @@ export default function V2Dialog({
     if (e.key !== "Enter" || e.defaultPrevented || e.shiftKey || e.altKey || e.nativeEvent.isComposing || !onSubmit) return;
     const el = e.target as HTMLElement;
     const tag = el.tagName;
-    if (tag === "TEXTAREA" || tag === "BUTTON" || tag === "A") return;
+    if (tag === "TEXTAREA" || tag === "A") return;
+    // Tugmada Enter — uning o'z bosilishi. Istisno: TANLANGAN radio karta
+    // (role="radio", aria-checked) — saqlaydi; tanlanmagani avval tanlanadi (12.12.2026).
+    if (tag === "BUTTON" && !(el.getAttribute("role") === "radio" && el.getAttribute("aria-checked") === "true")) return;
     if (el.closest("[data-enter-ignore]")) return;
     e.preventDefault();
     if (!saving) onSubmit();

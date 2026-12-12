@@ -4227,6 +4227,79 @@ Xodimda aktiv o'quvchilar yoki guruhlar bo'lsa — ogohlantirish (eskisidek). Ar
 tozalanadi. Sarlavha endi umumiy: «Xodimni arxivlash» (eskisida «O'qituvchini arxivlash» kabi rol nomi bilan edi),
 rol esa ism yonida pastki satrda.
 
+### 68-qism — SMS yuborish oynasi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin yangi dizayndagi 10 ta joy eski «SMS yuborish» oynasini ochardi: o'quvchilar
+ro'yxatlari (umumiy, yangi, aktiv, arxiv), o'quvchi profili, guruh o'quvchilari, lidlar, qarzdorlar hisoboti,
+tug'ilgan kunlar sahifasi va yuqori paneldagi tug'ilgan kunlar oynasi. Fayl: components/v2/students/SmsDialogV2.tsx;
+eski oyna o'zgarmadi (eski dizayn ishlatadi).
+
+**787. SMS yuborish** — qilindi; kichik o'zgarishlar
+Eskisidek: shablonlar ikki manbadan («SMS shablonlari» va matni yozilgan «Avto sms»), tanlansa matn {name} o'rniga
+o'quvchi ismi bilan tushadi; ota-ona raqamlari o'quvchi kartasidan; har raqamga alohida yuboriladi va jurnalga
+yoziladi. Yangi:
+- eski ikki tugma («Ota onaga», «Faqat ota-onaga») o'rniga ikki belgi — «O'quvchiga» va «Ota-onaga»; kartada ota-ona
+  raqami yozilmagan bo'lsa «Ota-onaga» o'chiq turadi va sababi yoziladi;
+- bir xil raqam (masalan, onaning raqami o'quvchinikiga teng) bir marta yuboriladi;
+- matn ostida belgilar soni, necha SMS bo'lishi va jami; kirill yoki maxsus belgi bo'lsa — «bitta SMS 70 belgigacha»
+  izohi; to'ldirilmagan {…} qolsa — ogohlantirish;
+- bir nechta raqamdan biriga ketmasa — tugma «Qolganlarga yuborish (n)» bo'ladi, qayta bosilsa faqat yuborilmaganlarga
+  ketadi (eskisida qayta bosish hammasiga qayta yuborardi);
+- Enter bilan yuborilmaydi — SMS pulli, faqat tugma bilan.
+
+### 69-qism — Guruh tanlash oynasi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin o'quvchilar ro'yxatidagi «Guruhga qo'shish», o'quvchi profilidagi «Guruhga qo'shish»
+va «Ko'chirish», guruh sahifasi va guruh o'quvchilari ro'yxatidagi «Boshqa guruhga ko'chirish» eski oynani ochardi.
+Fayl: components/v2/groups/GroupPickerDialogV2.tsx; eski oyna o'zgarmadi.
+
+**788. Guruh tanlash** — qilindi; o'zgarish
+Eskisida guruh bosilishi bilan darhol qo'shilar/ko'chirilar edi. Endi guruh kartasi avval tanlanadi (lid oynasidagi
+kabi: kurs, o'quvchilar soni, o'qituvchi, kun va vaqt), keyin «Guruhga qo'shish» yoki «Ko'chirish» tugmasi. So'rov
+ketayotganda tugma kutish holatida — ikki marta bosilmaydi. O'quvchi allaqachon turgan guruhlar ro'yxatga chiqmaydi;
+hammasida tursa — «Tanlash uchun boshqa faol guruh yo'q». Guruh 6 tadan ko'p bo'lsa — qidiruv (kurs, guruh,
+o'qituvchi, kun, vaqt); qidiruvda bitta guruh qolsa, Enter uni tanlaydi.
+
+**789. Savol: arxivdagi va tugagan guruhlar**
+Ro'yxatda faqat yig'ilayotgan, faol va muzlatilgan guruhlar. Eski oyna arxivdagi va tugagan guruhlarni ham ko'rsatardi.
+Ularga o'quvchi qo'shish yoki ko'chirish kerak bo'ladigan holat bormi? Bo'lsa — alohida «Arxivdagilarni ham ko'rsatish»
+belgisini qo'shaman.
+
+### 70-qism — Guruhga o'quvchi qo'shish oynasi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin guruh sahifasidagi «O'quvchi qo'shish» eski oynani ochardi. Fayl:
+components/v2/groups/AddStudentDialogV2.tsx; eski oyna o'zgarmadi.
+
+**790. O'quvchi qo'shish** — qilindi; o'zgarish
+Eskisida butun o'quvchilar ro'yxati brauzerga yuklanib, ochiladigan ro'yxatdan tanlanardi. Endi ism yoki telefon
+bo'yicha serverda qidiriladi (filial qamrovi eskisidek). Guruhda turganlar natijada «guruhda» belgisi bilan chiqadi,
+tanlab bo'lmaydi. Tanlangan o'quvchi karta bo'lib ko'rinadi, × bilan boshqasini tanlash mumkin. «Darslar boshlangan
+sana» (sukut — bugun) va «Qarz shu kundan…» izohi eskisidek.
+
+**791. Savol: aktiv bo'lmagan o'quvchi**
+Muzlatilgan yoki arxivdagi o'quvchi ham qidiruvda chiqadi va qo'shiladi, faqat «holati o'zgarmaydi» ogohlantirishi
+bilan. Ularni guruhga qo'shishni butunlay taqiqlash kerakmi?
+
+### 71-qism — Lid: filialga yo'naltirish, chek va izohlar yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin lid kartasidagi «Boshqa filialga yo'naltirish», lidlar ro'yxatidagi «Chek» va
+«Izohlar» eski oynalarni ochardi. Fayllar: components/v2/leads/BranchPickerDialogV2.tsx, LeadReceiptDialogV2.tsx,
+LeadNotesPanelV2.tsx; eski oynalar o'zgarmadi.
+
+**792. Filialga yo'naltirish** — qilindi; o'zgarish
+Filiallar radio kartalarda; lidning hozirgi filiali (bir hovuzdagi binolar bilan) «Hozirgi filial» belgisi bilan
+o'chiq, allaqachon yo'naltirilgani «Yo'naltirilgan» belgisi bilan. Tanlab «Yo'naltirish» yoki Enter; strelkalar bilan
+yurish mumkin.
+
+**793. Chek va izohlar** — qilindi
+Chek ko'rinishi va chop etish eskisidek (bosma qolipi o'sha). Izohlar paneli o'ng pastki burchakda, eskisidek: izoh
+yozib Enter, Esc bilan yopiladi.
+
+**794. Barcha yangi oynalar: Enter radio kartada** — qilindi (umumiy o'zgarish)
+Oyna pastida «Enter — saqlash» deb yozilgan, lekin radio kartaga fokus tushganda Enter hech narsa qilmasdi. Endi
+tanlangan radio kartada Enter saqlaydi, tanlanmaganida avval uni tanlaydi. Bu lidni guruhga qo'shish oynasiga ham
+tegishli (components/v2/form/V2Dialog.tsx).
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

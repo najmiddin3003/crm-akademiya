@@ -38,7 +38,7 @@ import { toUz } from "@/lib/uzTime";
 //   «Tabriklash» (SMS — tort oynasidagidek, SMS yuborish ruxsati borlarga).
 // • 29-fevralda tug'ilganlar kabisa bo'lmagan yilda 28-fevralda (lib/birthdays.ts).
 
-const SmsModal = dynamic(() => import("@/components/orders/SmsModal"), { ssr: false });
+const SmsDialogV2 = dynamic(() => import("@/components/v2/students/SmsDialogV2"), { ssr: false });
 
 type Kind = PersonKind | "all";
 type View = "month" | "year";
@@ -477,7 +477,7 @@ export default function BirthdaysV2() {
       )}
 
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}

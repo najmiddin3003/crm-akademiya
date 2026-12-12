@@ -5,7 +5,7 @@ import { Download, MessageSquare, MoreHorizontal, UserCog, UserRound, Wallet } f
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
-import SmsModal from "@/components/orders/SmsModal";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { useCreate } from "@/components/v2/shell/CreateContext";
@@ -362,7 +362,7 @@ export default function ActiveStudentsV2() {
         />
       )}
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}

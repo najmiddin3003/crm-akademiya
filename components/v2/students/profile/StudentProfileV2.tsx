@@ -19,8 +19,8 @@ import {
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
-import GroupPickerModal from "@/components/orders/GroupPickerModal";
-import SmsModal from "@/components/orders/SmsModal";
+import GroupPickerDialogV2 from "@/components/v2/groups/GroupPickerDialogV2";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { openReceipt } from "@/components/v2/finance/ReceiptHost";
@@ -307,7 +307,7 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
         />
       )}
       {smsOpen && (
-        <SmsModal
+        <SmsDialogV2
           studentName={name}
           phone={p.phone}
           onClose={() => setSmsOpen(false)}
@@ -331,7 +331,11 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
         />
       )}
       {addOpen && (
-        <GroupPickerModal
+        <GroupPickerDialogV2
+          title={t("Guruhga qo'shish")}
+          subtitle={name}
+          confirmLabel={t("Guruhga qo'shish")}
+          excludeIds={data.groups.filter((g) => g.current).map((g) => g.id)}
           onClose={() => setAddOpen(false)}
           onSelect={async (group) => {
             if (data.groups.some((g) => g.current && g.id === group.id)) {
@@ -347,7 +351,11 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
         />
       )}
       {moveFrom && (
-        <GroupPickerModal
+        <GroupPickerDialogV2
+          title={t("Boshqa guruhga ko'chirish")}
+          subtitle={t("{name} · hozir: {group}", { name, group: moveFrom.label })}
+          confirmLabel={t("Ko'chirish")}
+          excludeIds={data.groups.filter((g) => g.current).map((g) => g.id)}
           onClose={() => setMoveFrom(null)}
           onSelect={async (target) => {
             if (busy) return;

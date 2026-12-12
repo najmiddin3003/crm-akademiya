@@ -25,8 +25,8 @@ import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import { usePupils } from "@/components/orders/PupilsContext";
-import GroupPickerModal from "@/components/orders/GroupPickerModal";
-import SmsModal from "@/components/orders/SmsModal";
+import GroupPickerDialogV2 from "@/components/v2/groups/GroupPickerDialogV2";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import { useStudentsList } from "@/components/students/useStudentsList";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
@@ -195,7 +195,7 @@ export default function StudentsListV2() {
     }
     return out;
   }, [addOpen, rows]);
-  const [groupFor, setGroupFor] = useState<{ id: number; name: string } | null>(null);
+  const [groupFor, setGroupFor] = useState<{ id: number; name: string; groupIds: number[] } | null>(null);
   const [smsFor, setSmsFor] = useState<{ id: number; name: string; phone: string } | null>(null);
   const [statusFor, setStatusFor] = useState<{ id: number; name: string; status: string; statusReason?: string } | null>(null);
   // «To'lov qabul qilish» — tezkor paneldan, o'quvchi tanlangan holda.
@@ -447,7 +447,7 @@ export default function StudentsListV2() {
     return [
       { key: "h", heading: r.name },
       { key: "open", label: t("Profilni ochish"), icon: UserRound, href: `/student-edit/${r.id}` },
-      { key: "group", label: t("Guruhga qo'shish"), icon: CirclePlus, onSelect: () => setGroupFor({ id: r.id, name: r.name }) },
+      { key: "group", label: t("Guruhga qo'shish"), icon: CirclePlus, onSelect: () => setGroupFor({ id: r.id, name: r.name, groupIds: r.groupIds }) },
       {
         key: "sms",
         label: t("SMS yuborish"),
@@ -760,7 +760,11 @@ export default function StudentsListV2() {
         />
       )}
       {groupFor && (
-        <GroupPickerModal
+        <GroupPickerDialogV2
+          title={t("Guruhga qo'shish")}
+          subtitle={groupFor.name}
+          confirmLabel={t("Guruhga qo'shish")}
+          excludeIds={groupFor.groupIds}
           onClose={() => setGroupFor(null)}
           onSelect={async (group) => {
             const res = await fetch(`/api/groups/${group.id}/students`, {
@@ -782,7 +786,7 @@ export default function StudentsListV2() {
         />
       )}
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}
@@ -819,7 +823,7 @@ export default function StudentsListV2() {
               onClose={() => setPanelId(null)}
               onSms={() => setSmsFor({ id: panelRow.id, name: panelRow.name, phone: panelRow.phone })}
               onPay={() => setPayFor(panelRow)}
-              onAddToGroup={() => setGroupFor({ id: panelRow.id, name: panelRow.name })}
+              onAddToGroup={() => setGroupFor({ id: panelRow.id, name: panelRow.name, groupIds: panelRow.groupIds })}
               onChangeStatus={() => setStatusFor({ id: panelRow.id, name: panelRow.name, status: panelRow.status, statusReason: panelRow.statusReason })}
             />
           </div>

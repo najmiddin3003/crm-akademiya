@@ -6,7 +6,7 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
-import SmsModal from "@/components/orders/SmsModal";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import ColumnsControl from "@/components/v2/ui/ColumnsControl";
@@ -384,7 +384,7 @@ export default function ArchiveStudentsV2() {
         />
       )}
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}

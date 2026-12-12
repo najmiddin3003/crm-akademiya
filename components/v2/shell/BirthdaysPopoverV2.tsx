@@ -27,12 +27,12 @@ import { usePopover } from "./usePopover";
 // jamoa, arxivdagilarsiz). So'rov oyna BIRINCHI ochilganda ketadi — har
 // sahifada tort uchun 2 ta ro'yxat tortilmasin; keyin keshdan.
 //
-// «Tabriklash» — mavjud SMS oynasi (components/orders/SmsModal.tsx,
+// «Tabriklash» — SMS oynasi (v2/students/SmsDialogV2.tsx, 68-qism; eskisi components/orders/SmsModal.tsx,
 // O'quvchilar ro'yxatidagi bilan bir xil): shablon (Avto sms → «Tug'ilgan
 // kunida» matni ham shu ro'yxatda), ota-onaga ham. Faqat bugungi
 // O'QUVCHIDA va SMS yuborish ruxsati borlarda (pastdagi SMS_PAGES).
 
-const SmsModal = dynamic(() => import("@/components/orders/SmsModal"), { ssr: false });
+const SmsDialogV2 = dynamic(() => import("@/components/v2/students/SmsDialogV2"), { ssr: false });
 
 const ICON_BTN =
   "relative size-9 shrink-0 items-center justify-center rounded-v2-md text-v2-text-2 transition-colors hover:bg-v2-surface-2 hover:text-v2-text";
@@ -382,7 +382,7 @@ export default function BirthdaysPopoverV2({ permissions }: BirthdaysPopoverV2Pr
       )}
 
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}

@@ -6,7 +6,7 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
-import SmsModal from "@/components/orders/SmsModal";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { useCreate } from "@/components/v2/shell/CreateContext";
 import { emitMoneyChanged } from "@/components/v2/shell/v2Events";
@@ -336,7 +336,7 @@ export default function NewStudentsV2() {
         />
       )}
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}

@@ -4,10 +4,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/shared/Language";
-import OrderMessagePanel from "@/components/orders/OrderMessagePanel";
+import LeadNotesPanelV2 from "./LeadNotesPanelV2";
 import { useOrders } from "@/components/orders/OrdersContext";
-import SmsModal from "@/components/orders/SmsModal";
-import LeadReceiptModal from "@/components/leads/LeadReceipt";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
+import LeadReceiptDialogV2 from "./LeadReceiptDialogV2";
 import { postHolat } from "@/components/leads/LeadHolatModals";
 import { useLeadFmt, type LeadRow } from "@/components/leads/leadsCommon";
 import { leadReceiptRows } from "@/components/leads/leadsExport";
@@ -265,7 +265,7 @@ export function useLeadDesk({ core, isAdmin, externalAdd = false, onExternalAddC
         />
       )}
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}
@@ -278,7 +278,7 @@ export function useLeadDesk({ core, isAdmin, externalAdd = false, onExternalAddC
         />
       )}
       {messageFor && (
-        <OrderMessagePanel
+        <LeadNotesPanelV2
           title={messageFor.name}
           messages={messagesByOrder[messageFor.id] ?? []}
           onClose={() => setMessageFor(null)}
@@ -288,7 +288,7 @@ export function useLeadDesk({ core, isAdmin, externalAdd = false, onExternalAddC
         />
       )}
       {receiptFor && (
-        <LeadReceiptModal
+        <LeadReceiptDialogV2
           receipt={{
             docTitle: t("Lid #{n}", { n: orderNo(receiptFor) }),
             heading: t("LID"),

@@ -6,7 +6,7 @@ import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useT } from "@/components/shared/Language";
-import SmsModal from "@/components/orders/SmsModal";
+import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import V2DateField from "@/components/v2/form/V2DateField";
 import { Segmented } from "@/components/v2/form/fields";
@@ -326,7 +326,7 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
       <NoteLine>{t("Qarz o'tgan darslar bo'yicha: darslar × dars narxi − to'langan (Bosh sahifadagi «Qarzdorlar» bilan bir xil). Oylar — to'lovlar eng eski oydan yopiladi.")}</NoteLine>
 
       {smsFor && (
-        <SmsModal
+        <SmsDialogV2
           studentName={smsFor.name}
           phone={smsFor.phone}
           onClose={() => setSmsFor(null)}
