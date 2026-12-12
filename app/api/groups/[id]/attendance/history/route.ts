@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
+import { groupScopeFilter } from "@/lib/groupScope";
+import type { Group } from "@/lib/groups";
 import type { AttendanceHistoryEntry } from "@/lib/attendance";
 
 // GET /api/groups/:id/attendance/history — davomat o'zgarishlari tarixi,
@@ -29,7 +31,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({ ok: false, error: "Noto'g'ri id" }, { status: 400 });
   }
 
+  // Guruh JORIY FILIALDA bo'lishi shart (lib/groupScope.ts): boshqa filial guruhi — «topilmadi».
+  // Ilgari faqat POST tekshirardi — guruh raqamini terib boshqa filial ma'lumotini olish mumkin edi.
+  const where = await groupScopeFilter<Group>({ id: groupId });
+  if (!where) return NextResponse.json({ ok: false, error: "Tizimga kirmagansiz" }, { status: 401 });
   const db = await ensureIndexes();
+  if (!(await db.collection<Group>("groups").findOne(where, { projection: { _id: 1 } }))) {
+    return NextResponse.json({ ok: false, error: "Guruh topilmadi" }, { status: 404 });
+  }
   const col = db.collection("attendance_history");
   const url = new URL(req.url);
   const from = String(url.searchParams.get("from") ?? "");

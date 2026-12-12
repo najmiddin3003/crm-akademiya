@@ -40,7 +40,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!Number.isFinite(groupId)) {
     return NextResponse.json({ ok: false, error: "Noto'g'ri id" }, { status: 400 });
   }
+  // Guruh JORIY FILIALDA bo'lishi shart (lib/groupScope.ts): boshqa filial guruhi — «topilmadi».
+  // Ilgari faqat POST tekshirardi — guruh raqamini terib boshqa filial ma'lumotini olish mumkin edi.
+  const where = await groupScopeFilter<Group>({ id: groupId });
+  if (!where) return NextResponse.json({ ok: false, error: "Tizimga kirmagansiz" }, { status: 401 });
   const db = await ensureIndexes();
+  if (!(await db.collection<Group>("groups").findOne(where, { projection: { _id: 1 } }))) {
+    return NextResponse.json({ ok: false, error: "Guruh topilmadi" }, { status: 404 });
+  }
   const rows = await db.collection("group_lessons").find({ groupId }).sort({ id: 1 }).toArray();
   const lessons = rows.map(({ _id, ...rest }) => rest as unknown as GroupLesson);
   return NextResponse.json({ ok: true, lessons });
@@ -112,7 +119,14 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     return NextResponse.json({ ok: false, error: "Mashg'ulot tanlanmagan" }, { status: 400 });
   }
 
+  // Guruh JORIY FILIALDA bo'lishi shart (lib/groupScope.ts): boshqa filial guruhi — «topilmadi».
+  // Ilgari faqat POST tekshirardi — guruh raqamini terib boshqa filial ma'lumotini olish mumkin edi.
+  const where = await groupScopeFilter<Group>({ id: groupId });
+  if (!where) return NextResponse.json({ ok: false, error: "Tizimga kirmagansiz" }, { status: 401 });
   const db = await ensureIndexes();
+  if (!(await db.collection<Group>("groups").findOne(where, { projection: { _id: 1 } }))) {
+    return NextResponse.json({ ok: false, error: "Guruh topilmadi" }, { status: 404 });
+  }
   // groupId ham filtrga kiradi — boshqa guruhning mashg'uloti o'chib
   // ketmasligi uchun.
   const res = await db.collection("group_lessons").deleteOne({ id: lessonId, groupId });

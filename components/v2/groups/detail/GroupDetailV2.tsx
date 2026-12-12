@@ -38,6 +38,7 @@ import { invalidateStudents } from "@/hooks/useStudents";
 import { groupLabel } from "@/lib/groups";
 import { uzDateIso } from "@/lib/uzTime";
 import { DETAIL_TABS, defaultLesson, groupStartIso, memberName, type DetailTab, type Member } from "./groupDetailBits";
+import { GroupHistoryPanelV2, GroupLessonsPanelV2, GroupTasksPanelV2, type GroupExtra } from "./GroupExtrasV2";
 import { useGroup, useMembers } from "./useGroupDetail";
 import GroupStudentsTab from "./GroupStudentsTab";
 import JournalTab from "./JournalTab";
@@ -51,17 +52,18 @@ import TodayLessonTab from "./TodayLessonTab";
 //   va «⋯»; pastida tablar Bugungi dars | Davomat jurnali | O'quvchilar N (`?tab=` —
 //   manzil server so'rovisiz almashadi, O'quvchi sahifasidagidek).
 //
-// Eski sahifaning qolgan tablari (Topshiriqlar, Mashg'ulot qo'shish, Guruh tarixi) —
-// «⋯» dan eski ko'rinishda (`?classic=1&tab=…`). Oynalar — eski (O'quvchi qo'shish,
-// Tahrirlash, guruh tanlash), so'rovlar eski sahifa bilan bir xil.
+// Eski sahifaning qolgan tablari (Topshiriqlar, Mashg'ulot qo'shish, Guruh tarixi) — 60-qismdan
+// «⋯» dagi o'ngdan chiqadigan panellar (./GroupExtrasV2.tsx); eski `?tab=tasks|lesson|history`
+// havolasi shu panelni ochiq holda ochadi, yopilganda `tab` manzildan olib tashlanadi.
+// Oynalar — eski (O'quvchi qo'shish, guruh tanlash), so'rovlar eski sahifa bilan bir xil.
 
-const CLASSIC_LINKS: { tab: string; label: string; icon: typeof History }[] = [
-  { tab: "tasks", label: "Topshiriqlar", icon: ClipboardList },
-  { tab: "lesson", label: "Mashg'ulot qo'shish", icon: CalendarPlus },
-  { tab: "history", label: "Guruh tarixi", icon: History },
+const EXTRA_LINKS: { key: GroupExtra; label: string; icon: typeof History }[] = [
+  { key: "tasks", label: "Topshiriqlar", icon: ClipboardList },
+  { key: "lesson", label: "Mashg'ulotlar", icon: CalendarPlus },
+  { key: "history", label: "Guruh tarixi", icon: History },
 ];
 
-export default function GroupDetailV2({ id, initialTab }: { id: number; initialTab?: string }) {
+export default function GroupDetailV2({ id, initialTab, initialExtra }: { id: number; initialTab?: string; initialExtra?: GroupExtra }) {
   const { t } = useT();
   const router = useRouter();
   const fmt = useProfileFmt();
@@ -83,6 +85,15 @@ export default function GroupDetailV2({ id, initialTab }: { id: number; initialT
   const [moveFor, setMoveFor] = useState<Member | null>(null);
   const [removeFor, setRemoveFor] = useState<Member | null>(null);
   const [busy, setBusy] = useState(false);
+  const [extra, setExtra] = useState<GroupExtra | null>(initialExtra ?? null);
+
+  // Eski havoladan (`?tab=history` …) ochilgan panel yopilganda manzildan `tab` olib tashlanadi — yangilansa qayta ochilmasin.
+  const closeExtra = useCallback(() => {
+    setExtra(null);
+    const url = new URL(window.location.href);
+    if (!DETAIL_TABS.includes(url.searchParams.get("tab") as DetailTab)) url.searchParams.delete("tab");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  }, []);
 
   const applyTab = useCallback((next: DetailTab) => {
     setTab(next);
@@ -134,12 +145,13 @@ export default function GroupDetailV2({ id, initialTab }: { id: number; initialT
   const month = journalMonth ?? (lesson ?? today).slice(0, 7);
   const memberCount = members?.length ?? g.studentIds?.length ?? g.students ?? 0;
   const base = `/groups/${g.id}`;
+  const groupRef = { id: g.id, name: [title, g.name.trim() && `${g.name.trim()}-guruh`].filter(Boolean).join(" · ") };
 
   const menu: ActionMenuEntry[] = [
     { key: "h", heading: title },
     { key: "edit", label: t("Tahrirlash"), icon: Pencil, onSelect: () => setEditOpen(true) },
     { key: "d1", divider: true },
-    ...CLASSIC_LINKS.map((c) => ({ key: c.tab, label: t(c.label), icon: c.icon, href: `${base}?classic=1&tab=${c.tab}` }) as ActionMenuEntry),
+    ...EXTRA_LINKS.map((c) => ({ key: c.key, label: t(c.label), icon: c.icon, onSelect: () => setExtra(c.key) }) as ActionMenuEntry),
     { key: "classic", label: t("Eski ko'rinishda ochish"), icon: SquareArrowOutUpRight, href: `${base}?classic=1` },
     { key: "d2", divider: true },
     {
@@ -413,6 +425,9 @@ export default function GroupDetailV2({ id, initialTab }: { id: number; initialT
           onConfirm={() => void archive()}
         />
       )}
+      {extra === "tasks" && <GroupTasksPanelV2 group={groupRef} today={today} onClose={closeExtra} />}
+      {extra === "lesson" && <GroupLessonsPanelV2 group={groupRef} onClose={closeExtra} />}
+      {extra === "history" && <GroupHistoryPanelV2 group={groupRef} members={members} onClose={closeExtra} />}
       {pendingTab && (
         <V2Confirm
           title={t("Saqlanmagan o'zgarishlar")}

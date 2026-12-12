@@ -896,8 +896,9 @@ Qo'shilgan, Davomat · joriy oy (70% dan past — qizil), Tanga, «⋯» (Profil
 chiqarish). Qidiruv — ism yoki telefon. Eski jadvaldagi Balans, Narxi, «Oxirgi izoh» — eski ko'rinishda.
 
 **166. Eski tablar va havolalar** — taxmin
-Topshiriqlar, Mashg'ulot qo'shish, Guruh tarixi — «⋯» dan eski ko'rinishda (`?classic=1&tab=…`; eski sahifada tab
-almashganda ham `classic=1` qoladi). Eski havolalar: `?tab=attendance` → Davomat jurnali, `students` → O'quvchilar.
+Topshiriqlar, Mashg'ulotlar, Guruh tarixi — 60-qismdan «⋯» dan panel (759); eski ko'rinish — `?classic=1&tab=…` (eski
+sahifada tab almashganda ham `classic=1` qoladi). Eski havolalar: `?tab=attendance` → Davomat jurnali, `students` →
+O'quvchilar, `tasks` / `lesson` / `history` → shu panel ochiq.
 
 **167. Tanga faqat bugungi darsda** — qoida
 Gamifikatsiya qoidasi (server ham shunday): tanga faqat bugungi darsda va davomat saqlangandan keyin — «+ Tanga»
@@ -4012,6 +4013,58 @@ ogohlantirish bilan bir xil qilindi. Narx o'zgarganda oynada ham shu ogohlantiri
 (daraja topilmasa — oynasiz); oyna yopilsa manzil /offline-courses/:id ga qaytadi. /offline-courses/add?name=… (lid
 tafsilotidagi «kurs qo'shish») — Sozlamalar → Kurslar, yangi kurs qatori shu nom bilan ochiq. `?classic=1` — eski
 formalar. Yo'l-yo'lakay: telefonda «Dars vaqtlari» bo'limi ekrandan kengayib ketardi — tuzatildi.
+
+### 60-qism — Guruh sahifasi: Topshiriqlar, Mashg'ulotlar, Guruh tarixi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 qoliplari asosida (V2Dialog: o'ngdan panel, telefonda pastdan). Oldin guruh sahifasidagi «⋯» →
+Topshiriqlar, Mashg'ulot qo'shish, Guruh tarixi eski ko'rinishga (`?classic=1&tab=…`) olib borardi. Endi — guruh
+sahifasining o'zida panel. Saqlanadigan qiymatlar va API ESKISIDAGIDEK. Fayllar: components/v2/groups/detail/GroupExtrasV2.tsx,
+components/v2/groups/TaskDialogV2.tsx (vazifa oynasi — Barcha vazifalar sahifasi bilan umumiy).
+
+**759. Panellar va eski havolalar** — qilindi
+«⋯» → Topshiriqlar, Mashg'ulotlar, Guruh tarixi — panel. Eski havolalar `/groups/:id?tab=tasks|lesson|history`
+(Guruhlar ro'yxatidagi «Guruh tarixi» ham) — guruh sahifasi panel ochiq holda; panel yopilsa manzildan `tab` olib
+tashlanadi. `?classic=1` — eski tablar (166 yangilandi).
+
+**760. Topshiriqlar paneli** — taxmin
+Ikki bo'lim: «Joriy» (muddatsiz yoki muddati bugun va keyin — eng yaqini birinchi) va «Muddati o'tgan» (oxirgisi
+birinchi). Kartada: tur, nom, izoh, muddat («N kun qoldi», «bugun», «muddati o'tdi»), maks. ball, berilgan sana, fayl
+nomi. «Vazifa berish» — o'rtadagi oyna; guruh tanlanmaydi, o'qituvchi va guruh nomi guruhdan olinadi (eskisidagidek).
+Tahrirlash, o'chirish va «Barcha vazifalar →» — faqat Barcha vazifalar sahifasiga ruxsati borlarga: server ham
+tahrir/o'chirishni shu ruxsat bilan qabul qiladi, boshqalarga tugma bosilsa xato chiqardi.
+
+**761. Vazifaga fayl biriktirish** — QAROR KERAK
+Eski formada «Fayl tanlang» bor edi, lekin fayl serverga YUKLANMASDI — faqat nomi saqlanardi (o'quvchi ham, o'qituvchi
+ham faylni ocholmaydi). Yangi oynada bu maydon yo'q. Eski vazifalardagi fayl nomi kartada 📎 bilan qoladi (ustiga
+borilsa: «faqat fayl nomi saqlangan»), tahrirlansa o'chib ketmaydi. Haqiqiy fayl yuklash kerakmi (o'quvchi botda
+yoki kabinetda yuklab oladigan)?
+
+**762. Vazifa turlari guruh sahifasida** — taxmin
+Eski guruh sahifasida faqat ikki tur bor edi — Vazifa va Manba; Barcha vazifalar sahifasida esa Manba yo'q edi. Endi
+ikkalasida ham beshta: Uy vazifasi, Test, Imtihon, Loyiha, Manba (421). Manba — «O'quv materiali — uy vazifasi
+hisoblanmaydi»: o'qituvchi kabineti va elektron jurnal uni uy vazifasiga sanamaydi. Telefonda turlar siqilib nomi
+kesilmasin deb — qatorga o'tadigan tugmalar (to'lov turidagidek).
+
+**763. Mashg'ulotlar nima uchun?** — QAROR KERAK
+Panel: ro'yxat (nom, yordamchi o'qituvchilar, qo'shilgan sana), «Mashg'ulot qo'shish» (nom majburiy, yordamchilar
+ixtiyoriy — qidiruv bilan), o'chirish (tasdiq bilan). Tahrir yo'q (server ham bermaydi). Lekin bu yozuvlar tizimning
+BOSHQA HECH QAYERIDA ishlatilmaydi: oylik, davomat, dars jadvali, o'qituvchi kabineti ularni ko'rmaydi. Nima uchun
+kerak: yordamchi o'qituvchiga oylik hisoblanishimi, dars jadvalida ko'rinishimi? Kerak bo'lmasa — «⋯» dan olib
+tashlaymizmi?
+
+**764. Guruh tarixi** — taxmin
+Davomat o'zgarishlari: o'quvchi (profilga havola), qaysi kun darsi, oldingi → yangi holat, baho, sabab, izoh, kim va
+qachon o'zgartirgani. Eski jadvaldagi «Eski o'qituvchi» va «O'qituvchi» ustunlari olib tashlandi — bazaga bunday
+ma'lumot yozilmaydi, doim «—» edi. Oldingi holat shu o'quvchi va shu darsning avvalgi yozuvidan hisoblanadi (birinchi
+yozuvda — faqat yangi holat). Belgi olib tashlansa — «Belgi olib tashlandi». Guruhdan chiqqan o'quvchi — «O'quvchi #id».
+Filtr: o'quvchi, dars oyi. Server eng ko'pi 2000 ta yozuv beradi — undan ko'p bo'lsa panelda ogohlantirish.
+
+**765. Boshqa filial guruhining ma'lumoti** — qilindi (egasi 12.12: «Ha, qo'sh»)
+Topshiriqlar va mashg'ulotlar ro'yxati, guruh tarixi hamda mashg'ulotni o'chirish so'rovlari guruh JORIY FILIALDA
+ekanini tekshirmasdi (faqat qo'shish tekshirardi): guruh raqamini bilgan xodim boshqa filial guruhining shu
+ma'lumotlarini ko'ra olardi va mashg'ulotini o'chira olardi. Endi qo'shishdagi tekshiruv bularda ham — boshqa filial
+guruhi «Guruh topilmadi». Xuddi shu kamchilik hali qolgan joylar: o'quvchi izohlari (ko'rish va o'chirish) va
+davomat (ko'rish; o'chirish — gamifikatsiya o'chiq bo'lsa).
 
 ## Reja
 

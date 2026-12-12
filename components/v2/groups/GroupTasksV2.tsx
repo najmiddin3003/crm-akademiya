@@ -7,17 +7,13 @@ import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import V2Confirm from "@/components/v2/form/V2Confirm";
-import { IsoDateField } from "@/components/v2/students/lists/listKit";
-import V2TimeField from "@/components/v2/form/V2TimeField";
-import V2Dialog from "@/components/v2/form/V2Dialog";
-import { Field, Segmented, TextInput, fieldCls } from "@/components/v2/form/fields";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import V2Select from "@/components/v2/ui/V2Select";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { FAN_DOT, fanOf } from "@/components/v2/ui/fan";
 import { ROW_TINT } from "@/components/v2/ui/table";
+import TaskDialogV2, { TYPE_LABEL, TYPE_TONE, isoOf } from "./TaskDialogV2";
 import { useGroups } from "@/hooks/useGroups";
-import type { Group } from "@/lib/groups";
 import type { GroupTask } from "@/lib/groupTasks";
 import { daysBetween } from "@/lib/studentListsTypes";
 import {
@@ -50,19 +46,6 @@ type Tab = "all" | "hw" | "test";
 type SortKey = "deadline" | "name" | "created";
 
 const TEST_TYPES = new Set(["Test", "Imtihon"]);
-const TYPE_LABEL: Record<string, string> = { Vazifa: "Uy vazifasi" };
-const TYPE_TONE: Record<string, string> = {
-  Vazifa: "bg-v2-brand-bg text-v2-brand-text",
-  Test: "bg-v2-violet-bg text-v2-violet",
-  Imtihon: "bg-v2-violet-bg text-v2-violet",
-};
-
-/** "30.05.2026 | 06:03" yoki "2026-05-30…" → "2026-05-30". */
-function isoOf(v: string): string {
-  const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(v || "");
-  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-  return /^\d{4}-\d{2}-\d{2}/.test(v || "") ? v.slice(0, 10) : "";
-}
 const dm = (iso: string) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}` : "");
 const dmy = (iso: string) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "");
 
@@ -358,116 +341,5 @@ export default function GroupTasksV2() {
         />
       )}
     </PageShell>
-  );
-}
-
-/** «Vazifa berish» / tahrirlash (rasm yo'q, «Formalar» qoidasi). */
-function TaskDialogV2({ task, groups, onClose, onSaved }: { task: GroupTask | null; groups: Group[]; onClose: () => void; onSaved: () => void }) {
-  const { t } = useT();
-  const { showError, showSuccess } = useToast();
-  const initDeadline = task ? isoOf(task.deadline) : "";
-  const initTime = task && /\|\s*(\d{2}:\d{2})/.exec(task.deadline)?.[1];
-  const [groupId, setGroupId] = useState(task ? String(task.groupId || "") : "");
-  const [type, setType] = useState(task?.type || "Vazifa");
-  const [name, setName] = useState(task?.name ?? "");
-  const [date, setDate] = useState(initDeadline);
-  const [time, setTime] = useState(initTime || "18:00");
-  const [maxScore, setMaxScore] = useState(task ? String(task.maxScore || "") : "10");
-  const [note, setNote] = useState(task?.note ?? "");
-  const [saving, setSaving] = useState(false);
-  const dirty = !task ? Boolean(name || groupId || date) : name !== task.name || date !== initDeadline || note !== task.note || type !== task.type || maxScore !== String(task.maxScore || "");
-
-  async function save(close: () => void) {
-    if (!name.trim()) {
-      showError(t("Vazifa nomini kiriting"));
-      return;
-    }
-    if (!task && !groupId) {
-      showError(t("Guruhni tanlang"));
-      return;
-    }
-    const g = groups.find((x) => String(x.id) === groupId);
-    const deadline = date ? `${date}T${time || "00:00"}` : "";
-    setSaving(true);
-    const res = await fetch(task ? `/api/group-tasks/${task.id}` : "/api/group-tasks", {
-      method: task ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        task
-          ? { type, name: name.trim(), deadline, maxScore, note }
-          : { groupId: Number(groupId), groupName: g?.name ?? "", teacher: g?.teacher ?? "", type, name: name.trim(), deadline, maxScore, note },
-      ),
-    })
-      .then((r) => r.json())
-      .catch(() => null);
-    setSaving(false);
-    if (!res?.ok) {
-      showError(t(res?.error || "Saqlab bo'lmadi"));
-      return;
-    }
-    showSuccess(task ? t("Vazifa saqlandi") : t("Vazifa berildi"));
-    onSaved();
-    close();
-  }
-
-  return (
-    <V2Dialog
-      variant="right"
-      title={task ? t("Vazifani tahrirlash") : t("Vazifa berish")}
-      subtitle={task ? task.name : t("Guruhga uy vazifasi yoki test")}
-      onClose={onClose}
-      saving={saving}
-      dirty={dirty}
-      footer={(api) => (
-        <>
-          <button type="button" onClick={api.requestClose} disabled={saving} className={secondaryBtn}>{t("Bekor qilish")}</button>
-          <button type="button" onClick={() => void save(api.close)} disabled={saving} className={`${primaryBtn} disabled:opacity-50`}>{task ? t("Saqlash") : t("Vazifa berish")}</button>
-        </>
-      )}
-    >
-      <div className="space-y-4">
-        {!task && (
-          <Field label={t("Guruh")}>
-            <V2Select
-              label={t("Guruh")}
-              placeholder={t("Tanlang")}
-              value={groupId}
-              onChange={setGroupId}
-              options={groups.map((g) => ({ value: String(g.id), label: [g.name, g.course, g.teacher].filter(Boolean).join(" · ") }))}
-            />
-          </Field>
-        )}
-        <Field label={t("Turi")}>
-          <Segmented
-            label={t("Turi")}
-            value={type}
-            onChange={setType}
-            options={[
-              { value: "Vazifa", label: t("Uy vazifasi") },
-              { value: "Test", label: t("Test") },
-              { value: "Imtihon", label: t("Imtihon") },
-              { value: "Loyiha", label: t("Loyiha") },
-            ]}
-          />
-        </Field>
-        <Field label={t("Vazifa nomi")} htmlFor="task-name">
-          <TextInput id="task-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Masalan: Unit 2 — 20 ta yangi so'z")} />
-        </Field>
-        <div className="grid grid-cols-[1fr_120px_110px] gap-3">
-          <Field label={t("Muddat")} htmlFor="task-date">
-            <IsoDateField id="task-date" value={date} onChange={setDate} />
-          </Field>
-          <Field label={t("Vaqti")} htmlFor="task-time">
-            <V2TimeField id="task-time" value={time} onChange={setTime} />
-          </Field>
-          <Field label={t("Maks. ball")} htmlFor="task-score">
-            <TextInput id="task-score" inputMode="numeric" value={maxScore} onChange={(e) => setMaxScore(e.target.value.replace(/\D/g, ""))} />
-          </Field>
-        </div>
-        <Field label={t("Izoh")} optional>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className={fieldCls("default", "h-auto! py-2 leading-5")} />
-        </Field>
-      </div>
-    </V2Dialog>
   );
 }

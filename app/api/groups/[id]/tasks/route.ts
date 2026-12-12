@@ -27,7 +27,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!Number.isFinite(groupId)) {
     return NextResponse.json({ ok: false, error: "Noto'g'ri id" }, { status: 400 });
   }
+  // Guruh JORIY FILIALDA bo'lishi shart (lib/groupScope.ts): boshqa filial guruhi — «topilmadi».
+  // Ilgari faqat POST tekshirardi — guruh raqamini terib boshqa filial ma'lumotini olish mumkin edi.
+  const where = await groupScopeFilter<Group>({ id: groupId });
+  if (!where) return NextResponse.json({ ok: false, error: "Tizimga kirmagansiz" }, { status: 401 });
   const db = await ensureIndexes();
+  if (!(await db.collection<Group>("groups").findOne(where, { projection: { _id: 1 } }))) {
+    return NextResponse.json({ ok: false, error: "Guruh topilmadi" }, { status: 404 });
+  }
   const rows = await db.collection("group_tasks").find({ groupId }).sort({ id: -1 }).toArray();
   const tasks = rows.map(({ _id, ...rest }) => rest as unknown as GroupTask);
   return NextResponse.json({ ok: true, tasks });
