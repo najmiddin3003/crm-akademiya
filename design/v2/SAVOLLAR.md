@@ -4094,6 +4094,35 @@ Sariq ogohlantirish: «N ta o'quvchi va M ta xodimda tug'ilgan sana kiritilmagan
 (filtrga qarab). Ro'yxati yo'q (247dagidek). Hech kimda sana bo'lmasa — «Sana o'quvchi yoki xodim profilidagi
 «Tahrirlash» oynasida kiritiladi».
 
+### 62-qism — Oylik chiqarishlar tarixi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 ro'yxat qolipi. Oldin yangi «Oylik chiqarish» sahifasidagi «Chiqarishlar tarixi» tugmasi eski sahifani
+ochardi. Ma'lumot va o'chirish ESKISIDAGIDEK (/api/salary-runs). Fayl: components/v2/finance/SalaryRunsV2.tsx; eski
+sahifa o'zgarmadi.
+
+**770. Jadval ustunlari** — taxmin
+Sana (ostida №, vaqt), Oy (ostida hisob davri, «faqat karta» belgisi), Xodim, Oylik, Bonus, Avans, Jarima, Soliq,
+To'langan, To'lanmagan, Qarzdorlik, o'chirish. Davomat / Davomatdan foiz / Akladi faqat birorta yozuvda 0 dan farqli bo'lsa
+chiqadi — tizimda ularning manbasi yo'q, yangi chiqarishlarda doim 0. Filial ustuni faqat keng ekranda (1536 px dan);
+panelda doim bor. Ko'rish — qatorni bosish (alohida «ko'z» tugmasi yo'q). Ustida — filtrdagi qatorlar bo'yicha jami.
+Qidiruv xodim ismi, kassa va izoh bo'yicha ham ishlaydi.
+
+**771. Hisob davri** — qilindi
+Eski sahifa davrni chiqarilgan KUNdan olardi: 5-dekabrda yopilgan noyabr «1 — 5-noyabr (5/30 kun)» bo'lib chiqardi.
+Endi oy tugagandan keyin qilingan chiqarishda — to'liq oy («1–30-noyabr»), o'sha oy ichida bo'lsa — chiqarilgan kungacha.
+Qoida lib/salary.ts → payrollPeriodOf bilan bir xil.
+
+**772. Batafsil panel** — taxmin
+O'ngdan panel: hisob davri, filial, kassa (karta va naqd bo'linishi bilan), izoh, summalar (eski oynadagi 9 ta), xodimlar
+kesimi — ism (profilga, ochish ruxsati bo'lsa), to'langan / qarzdor / to'lanmagan, pul chiqarilgan bo'lsa ham qolgan
+qoldiq izoh bo'lib. Chek — ESKI chek oynasi (chop etish bilan), panel ustida ochiladi; yangi dizayndagi chek alohida rasm
+kelganda.
+
+**773. Boshqa filiallarning chiqarishlari ko'rinadi** — egasi: hozircha yo'q (12.12.2026)
+Ro'yxat (GET /api/salary-runs) filialni tekshirmaydi: istalgan filial foydalanuvchisi BARCHA filiallarning chiqarishlarini
+(xodim ismlari va summalari bilan) ko'radi. O'chirish esa filialni tekshiradi (boshqa filialnikini o'chira olmaydi).
+Bu eski sahifada ham shunday. *Savol:* ro'yxat ham joriy filialga cheklansinmi (admin — hammasini ko'radi)?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)
