@@ -4123,6 +4123,43 @@ Ro'yxat (GET /api/salary-runs) filialni tekshirmaydi: istalgan filial foydalanuv
 (xodim ismlari va summalari bilan) ko'radi. O'chirish esa filialni tekshiradi (boshqa filialnikini o'chira olmaydi).
 Bu eski sahifada ham shunday. *Savol:* ro'yxat ham joriy filialga cheklansinmi (admin — hammasini ko'radi)?
 
+### 63-qism — Onlayn kurs: yaratish, tahrirlash va kurs sahifasi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 forma va karta qoliplari. Oldin yangi «Onlayn kurslar» ro'yxatidagi «Kurs yaratish» va «Kurs ma'lumotlari»
+eski sahifalarni ochardi. Fayllar: components/v2/academic/OnlineCourseFormV2.tsx (/online-courses/add va /:id/edit),
+OnlineCourseViewV2.tsx (/online-courses/:id); eski g'ilofchi va kurs sahifasi o'zgarmadi.
+
+**774. Bitta sahifali forma** — taxmin
+Eski 4 bosqichli g'ilofchi o'rniga bitta sahifa: Asosiy (nom, nima o'rgatiladi, tavsif, USTOZ, til, bosqich, kategoriya),
+Muqova va reklama video (yuklash qoidalari eskisidek), Kurs talablari (3 savol), Narx (Bepul / Pullik). Eski 4-bosqich
+«Kurs materiallari» (bo'lim nomi + natija) YO'Q — tuzilma (modul → video darslar) ro'yxatdagi «Tuzilma»da yuritiladi, eski
+bo'limlar u yerda modul bo'lib ko'rinadi. Saqlangach: yangi kurs — ro'yxatga, shu kurs tanlangan holda (`?course=ID`);
+tahrir — kurs sahifasiga.
+
+**775. Yangi kurs qoralama bo'lib yaratiladi** — qilindi
+Eski g'ilofchi kursni darhol «Faol» qilardi va har tahrirda yana «Faol» qilardi: o'quvchi kabineti barcha e'lon qilingan
+kurslarni ko'rsatadi, darssiz kurs u yerda chiqib qolardi. Endi yangi forma kursni QORALAMA qilib yaratadi, tahrir holatni
+o'zgartirmaydi; e'lon qilish — ro'yxatdagi kabi, kamida bitta videoli dars bo'lsa. API (POST /api/online-courses) faqat
+`published: false` kelganda qoralama yaratadi — eski g'ilofchi uchun hech narsa o'zgarmadi.
+
+**776. Kurs sahifasi** — taxmin
+Chapda: kurs haqida (muqova, reklama video, tavsif), talablar, tuzilma xulosasi («Tuzilmani ochish» — ro'yxatga). O'ngda:
+ko'rsatkichlar (o'quvchilar, tugatganlar, o'rtacha test — ro'yxatdagi bilan bir manba), narx, asosiy ma'lumot, biriktirilgan
+guruhlar. Tepada: Tuzilma, Tahrirlash, E'lon qilish / Qoralamaga qaytarish, o'chirish. Eski sahifadagi «Sotib olganlar» va
+«Topshiriqlar» tablari YO'Q — ularning ma'lumot manbai yo'q edi (eski sahifa ham «Ma'lumot manbai yo'q» deb turardi).
+
+**777. Kursni o'chirish qaytdi** — qilindi; savol bor
+Yangi ro'yxatda o'chirish yo'q edi (eskisida bor edi) — endi kurs sahifasida, tasdiq oynasi bilan (kursni boshlagan
+o'quvchilar soni ko'rsatiladi). O'quvchilar progressi (online_progress) O'CHIRILMAYDI; ro'yxat ko'rsatkichlari endi faqat
+mavjud kurslar bo'yicha sanaydi (o'chirilgan kursning yozuvlari «O'quvchilar»ni shishirmaydi). *Savol:* kurs
+o'chirilganda o'quvchilarning shu kurs bo'yicha progressi ham butunlay o'chirilsinmi?
+
+**778. Guruh biriktirish — hozircha faqat qayd** — savol
+Kurs sahifasida guruh biriktiriladi va ajratiladi (eskisidek, joriy filial guruhlari). Biriktirish hech narsani
+cheklamaydi: o'quvchi kabinetida BARCHA e'lon qilingan kurslar ko'rinadi — sahifada shu yoziladi. Eski oynadagi «Kurs»
+(kategoriya) rejimi olib tashlandi: u formadagi «Kategoriya» bilan bitta maydon edi. *Savol:* e'lon qilingan kurs faqat
+biriktirilgan guruh o'quvchilariga ko'rinsinmi (guruh biriktirilmagan bo'lsa — hammaga)?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

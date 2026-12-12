@@ -32,8 +32,11 @@ export async function POST(req: Request) {
   const last = await col.find({}).sort({ id: -1 }).limit(1).toArray();
   const nextId = (last[0]?.id ?? 0) + 1;
 
-  // G'ilofchi 4-bosqichni yakunlaganda kurs har doim aktiv bo'lib saqlanadi
-  // ("Aktivlash" tugmasi) — manbadagi ocwSaveAndNext() bilan bir xil.
+  // Eski g'ilofchi 4-bosqichni yakunlaganda kurs har doim aktiv bo'lib saqlanadi
+  // ("Aktivlash" tugmasi) — manbadagi ocwSaveAndNext() bilan bir xil; u `published`
+  // yubormaydi. Yangi versiya (63-qism, OnlineCourseFormV2) `published: false` yuboradi —
+  // kurs QORALAMA bo'lib yaratiladi: o'quvchi kabineti barcha e'lon qilingan kurslarni
+  // ko'rsatadi (lib/studentLearning.ts), darssiz kurs u yerda chiqib qolmasin.
   const course: OnlineCourse = {
     ...values,
     id: nextId,
@@ -42,7 +45,7 @@ export async function POST(req: Request) {
     what: values.what ?? "",
     price: values.price ?? 0,
     free: values.free ?? false,
-    published: true,
+    published: body.published !== false,
     sections: values.sections ?? [],
   };
   // insertOne argumentga _id qo'shib o'zgartiradi — nusxa yuboramiz

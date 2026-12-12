@@ -59,14 +59,18 @@ export async function onlineCourses(db: Db): Promise<OnlineCoursesPayload> {
       }),
     };
   });
-  const allTests = prog.flatMap((p) => Object.values((p.tests ?? {}) as Record<string, number>));
+  // KPI — faqat mavjud kurslar bo'yicha: kurs o'chirilganda (63-qism, kurs sahifasi) uning progress yozuvlari
+  // qoladi va «O'quvchilar / Tugatganlar»ni shishirmasin.
+  const live = new Set(rows.map((r) => r.id));
+  const kp = prog.filter((p) => live.has(Number(p.courseId)));
+  const allTests = kp.flatMap((p) => Object.values((p.tests ?? {}) as Record<string, number>));
   const paid = rows.filter((r) => !r.free);
   return {
     ok: true,
     rows,
     kpi: {
-      pupils: new Set(prog.filter((p) => ((p.lessonsDone as string[]) ?? []).length).map((p) => p.pupilId)).size,
-      finished: new Set(prog.filter((p) => p.doneAt).map((p) => p.pupilId)).size,
+      pupils: new Set(kp.filter((p) => ((p.lessonsDone as string[]) ?? []).length).map((p) => p.pupilId)).size,
+      finished: new Set(kp.filter((p) => p.doneAt).map((p) => p.pupilId)).size,
       testAvg: allTests.length ? Math.round(allTests.reduce((a, b) => a + b, 0) / allTests.length) : null,
       revenue: Number(rev[0]?.sum) || 0,
       paidPupils: ((rev[0]?.pupils as unknown[]) ?? []).filter(Boolean).length,

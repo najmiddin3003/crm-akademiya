@@ -23,11 +23,12 @@ const COVER = ["bg-v2-info-bg text-v2-info", "bg-v2-success-bg text-v2-success",
 const som = (n: number) => n.toLocaleString("ru-RU");
 const mmss = (m: number, s: number) => `${m}:${String(s).padStart(2, "0")}`;
 
-export default function OnlineCoursesV2() {
+/** `initialId` — ochilganda tanlangan kurs (`?course=ID`: yangi kurs yaratilgach yoki kurs sahifasidagi «Tuzilma»dan). */
+export default function OnlineCoursesV2({ initialId = null }: { initialId?: number | null }) {
   const { t } = useT();
   const [tab, setTab] = useState<Tab>("all");
   const [teacher, setTeacher] = useState("");
-  const [sel, setSel] = useState<number | null>(null);
+  const [sel, setSel] = useState<number | null>(initialId);
   const [lesson, setLesson] = useState<{ moduleId: string | null } | null>(null);
   const [meta, setMeta] = useState(false);
   const { data: d, error, reload } = useReportData<OnlineCoursesPayload>("/api/online-course-admin");
