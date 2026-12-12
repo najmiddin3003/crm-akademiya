@@ -21,7 +21,7 @@ import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import GroupPickerModal from "@/components/orders/GroupPickerModal";
 import SmsModal from "@/components/orders/SmsModal";
-import StudentStatusModal from "@/components/students/StudentStatusModal";
+import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { openReceipt } from "@/components/v2/finance/ReceiptHost";
 import V2Confirm from "@/components/v2/form/V2Confirm";
@@ -320,7 +320,7 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
         />
       )}
       {statusOpen && (
-        <StudentStatusModal
+        <StudentStatusDialogV2
           student={{ id: p.id, name, status: p.status, statusReason: p.statusReason }}
           onClose={() => setStatusOpen(false)}
           onSaved={() => {

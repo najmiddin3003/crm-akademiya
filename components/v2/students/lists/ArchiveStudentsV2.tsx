@@ -7,7 +7,7 @@ import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import SmsModal from "@/components/orders/SmsModal";
-import StudentStatusModal from "@/components/students/StudentStatusModal";
+import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import ColumnsControl from "@/components/v2/ui/ColumnsControl";
 import V2Checkbox from "@/components/v2/ui/V2Checkbox";
@@ -373,7 +373,7 @@ export default function ArchiveStudentsV2() {
       </TableCard>
 
       {backFor && (
-        <StudentStatusModal
+        <StudentStatusDialogV2
           student={{ id: backFor.id, name: backFor.name, status: backFor.status, statusReason: backFor.statusReason }}
           onClose={() => setBackFor(null)}
           onSaved={() => {

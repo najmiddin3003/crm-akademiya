@@ -6,7 +6,7 @@ import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import SmsModal from "@/components/orders/SmsModal";
-import StudentStatusModal from "@/components/students/StudentStatusModal";
+import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { useCreate } from "@/components/v2/shell/CreateContext";
 import { emitMoneyChanged } from "@/components/v2/shell/v2Events";
@@ -375,7 +375,7 @@ export default function ActiveStudentsV2() {
         />
       )}
       {statusFor && (
-        <StudentStatusModal
+        <StudentStatusDialogV2
           student={{ id: statusFor.id, name: statusFor.name, status: statusFor.status, statusReason: statusFor.statusReason }}
           onClose={() => setStatusFor(null)}
           onSaved={() => {

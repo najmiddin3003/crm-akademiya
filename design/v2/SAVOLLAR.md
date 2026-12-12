@@ -4160,6 +4160,73 @@ cheklamaydi: o'quvchi kabinetida BARCHA e'lon qilingan kurslar ko'rinadi — sah
 (kategoriya) rejimi olib tashlandi: u formadagi «Kategoriya» bilan bitta maydon edi. *Savol:* e'lon qilingan kurs faqat
 biriktirilgan guruh o'quvchilariga ko'rinsinmi (guruh biriktirilmagan bo'lsa — hammaga)?
 
+### 64-qism — Shartnoma andozasi: yaratish va tahrirlash yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 forma qolipi. Oldin yangi «Shartnoma» ro'yxatidagi «Yangi shartnoma» va «Tahrirlash» eski formani
+ochardi. Fayl: components/v2/academic/ContractFormV2.tsx (/contract/add va /contract/:id/edit); eski forma o'zgarmadi.
+
+**779. Bitta sahifali forma** — taxmin
+Chapda: shartnoma turi va birlashtirish maydonlari (bosilsa nusxalanadi, tahrirlagichdagi «@» tugmasi esa kursor joyiga
+qo'yadi). O'ngda: sarlavha va matn (tahrirlagich), pastda yopishqoq «Saqlash» paneli. Telefonda sarlavha va matn TEPADA,
+maydonlar ro'yxati (~20 ta) pastda — aks holda matnga yetish uchun uzoq aylantirish kerak edi. Saqlangach — ro'yxatga.
+Topilmagan id — «Shartnoma topilmadi.» xabari.
+
+**780. Tahrirlagich xatosi tuzatildi (eski formada ham)** — qilindi
+Shartnomani tahrirlashda matn BO'SH ko'rinardi — eski andoza matni tahrirlagichga tushmasdi; yozishni boshlasa, eski matn
+o'chib ketib, faqat yangi yozilgani saqlanardi. «Kod ko'rinishi»dan qaytganda ham matn yo'qolardi. Sabab umumiy
+RichTextEditor'da edi — tuzatildi, eski (v1) formada ham ishlaydi. Tahrirlagich faqat shu ikki formada ishlatiladi.
+
+**781. «keys.ofertaAcceptances» maydoni** — savol
+Maydonlar ro'yxatida bitta element tarjimasiz, xom kalit nomi bilan chiqadi (constants/contracts.js). O'quvchiga
+biriktirilganda bu maydon doim «—» bilan to'ldiriladi — ya'ni hozir hech narsa bermaydi. Eskisida ham shunday edi,
+o'zgartirmadim. *Savol:* bu maydon ro'yxatdan olib tashlansinmi yoki nom berib, biror qiymat bilan to'ldirilsinmi
+(masalan, oferta qabul qilingan sana)?
+
+### 65-qism — O'quvchi holatini o'zgartirish oynasi yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin yangi o'quvchilar ro'yxatlari (umumiy, aktiv, arxiv), tez panel va o'quvchi profilida
+«Holatni o'zgartirish» eski oynani ochardi. Fayl: components/v2/students/StudentStatusDialogV2.tsx; eski oyna o'zgarmadi.
+
+**782. Holat oynasi** — qilindi
+Holatlar segment tugmalarida, har biriga qisqa izoh; «Arxiv» tanlansa ogohlantirish chiqadi. Qoidalar eskisidek:
+«Muzlatilgan» va «Arxiv» uchun sabab majburiy (sababsiz «Saqlash» o'chiq), mavjud sabab oldindan to'ldiriladi,
+«Aktiv»ga qaytarilganda sabab tozalanadi. Sozlamalardagi «Ketdi» sabablari tez tanlash tugmalari bo'lib chiqadi
+(lokal bazada bunday sabab yo'q edi — bu qism ko'rib chiqilmadi). Tez panel ustida ham to'g'ri ochiladi.
+
+### 66-qism — Xodim: soliq turlari va plastik oylik oynalari yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin yangi xodimlar ro'yxati va xodim profilidagi «Soliq turlari» va «Plastik oylik» eski
+oynalarni ochardi. Fayl: components/v2/employees/EmployeeTaxPlastikDialogsV2.tsx; eski oynalar o'zgarmadi.
+
+**783. Soliq turlari** — qilindi
+Qoidalar eskisidek: faqat faol turlar ko'rsatiladi, lekin xodimga allaqachon biriktirilgan nofaol tur ham «nofaol»
+belgisi bilan qoladi; Sozlamalarda o'chirib yuborilgan turlar saqlashda tushib qoladi; hech biri tanlanmasa — soliq
+solinmaydi. Yangi: turlar ro'yxati bo'sh bo'lsa — Sozlamalar → Moliya → Soliq ga havola; o'zgarish qilib yopilsa —
+«Saqlanmagan o'zgarishlar bor» tasdig'i; turlarning izohi («12% (hisoblangan oylikdan)», «500 000 so'm (qat'iy)»)
+tarjima qilinadi (eskisida doim o'zbekcha edi).
+
+**784. Plastik oylik** — qilindi
+Summa maydoni; 0 yoki undan kichik — «Summa 0 dan katta bo'lsin» xatosi va saqlash o'chiq; bo'sh qoldirilsa —
+biriktirilmaydi. Plastik oylik biriktirilgan xodimda chap pastda «Biriktirilmagan qilish» tugmasi. Soliqning shu
+summadan hisoblanishi haqidagi izoh eskisidek saqlandi.
+
+### 67-qism — Xodim: parol va arxivlash oynalari yangi dizaynda (12.12.2026)
+
+Rasm yo'q — v2 oyna qolipi. Oldin xodim profilidagi «Parol» va «Arxivlash / Arxivdan chiqarish» eski oynalarni ochardi.
+Fayllar: components/v2/employees/EmployeePasswordDialogV2.tsx, EmployeeArchiveDialogV2.tsx; eski oynalar o'zgarmadi.
+
+**785. Parol oynasi** — qilindi
+Joriy parol yashirin turadi, ko'z tugmasi bilan ochiladi; o'rnida holat yoziladi: «Tizim hisobi yo'q», «Parol hali
+o'rnatilmagan» va h.k. Yangi parol eskisidek ochiq matn bo'lib yoziladi (admin nima yozganini ko'rsin), kamida 8 belgi.
+Tizim hisobi yo'q xodimda ogohlantirish chiqadi va saqlash o'chiq; taklif yuborilgan, lekin hali faollashtirmagan xodimda —
+«parol qo'yilsa taklif kuchini yo'qotadi» izohi. Ruxsat eskisidek: faqat administrator.
+
+**786. Arxivlash oynasi** — qilindi; kichik o'zgarish
+Ketish sababi ro'yxat (select) o'rniga segment tugmalar (Shaxsiy / Ish o'zgarishi / Boshqa), sana — sana tanlagich.
+Xodimda aktiv o'quvchilar yoki guruhlar bo'lsa — ogohlantirish (eskisidek). Arxivdan chiqarishda sabab va sana
+tozalanadi. Sarlavha endi umumiy: «Xodimni arxivlash» (eskisida «O'qituvchini arxivlash» kabi rol nomi bilan edi),
+rol esa ism yonida pastki satrda.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

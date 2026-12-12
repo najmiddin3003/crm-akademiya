@@ -8,11 +8,8 @@ import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatPhoneDisplay } from "@/components/auth/PhoneField";
 import AddEmployeeModal from "@/components/employees/AddEmployeeModal";
-import EmployeeArchiveModal, { type ArchiveMode } from "@/components/employees/EmployeeArchiveModal";
-import EmployeePasswordModal from "@/components/employees/EmployeePasswordModal";
-import EmployeePlastikModal from "@/components/employees/EmployeePlastikModal";
+import type { ArchiveMode } from "@/components/employees/EmployeeArchiveModal";
 import EmployeeSalaryConfigModal from "@/components/employees/EmployeeSalaryConfigModal";
-import EmployeeTaxModal from "@/components/employees/EmployeeTaxModal";
 import type { HrEmployeeFull } from "@/components/employees/employeeExtras";
 import { employeeRoleLabel, useRoleNames } from "@/components/employees/useRoleNames";
 import CashOperationModalV2 from "@/components/v2/finance/CashOperationModalV2";
@@ -30,6 +27,9 @@ import EmployeeScheduleCard, { type ProfileGroup } from "./EmployeeScheduleCard"
 import EmployeeTasksCard from "./EmployeeTasksCard";
 import EmployeeFaceCard from "./EmployeeFaceCard";
 import EmployeeWorkTimeCard from "./EmployeeWorkTimeCard";
+import EmployeeArchiveDialogV2 from "./EmployeeArchiveDialogV2";
+import EmployeePasswordDialogV2 from "./EmployeePasswordDialogV2";
+import { EmployeePlastikDialogV2, EmployeeTaxDialogV2 } from "./EmployeeTaxPlastikDialogsV2";
 
 // YANGI VERSIYA — XODIM PROFILI (rasm «Xodim profili», yorug'/qorong'i, 20.10.2026):
 //
@@ -368,7 +368,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
         />
       )}
       {taxOpen && (
-        <EmployeeTaxModal
+        <EmployeeTaxDialogV2
           employeeName={emp.name}
           selected={emp.taxIds ?? []}
           onClose={() => setTaxOpen(false)}
@@ -382,7 +382,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
         />
       )}
       {plastikOpen && (
-        <EmployeePlastikModal
+        <EmployeePlastikDialogV2
           employeeName={emp.name}
           current={emp.plastikSalary ?? null}
           onClose={() => setPlastikOpen(false)}
@@ -395,9 +395,9 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
           }}
         />
       )}
-      {passwordOpen && <EmployeePasswordModal employee={emp} onClose={() => setPasswordOpen(false)} />}
+      {passwordOpen && <EmployeePasswordDialogV2 employee={emp} onClose={() => setPasswordOpen(false)} />}
       {archiveMode && (
-        <EmployeeArchiveModal
+        <EmployeeArchiveDialogV2
           employee={emp}
           mode={archiveMode}
           onClose={() => setArchiveMode(null)}

@@ -20,8 +20,8 @@ import type { Contract } from "@/lib/contracts";
 //
 // Shartnoma ANDOZALARI (sarlavha + tur + boy matn). Ma'lumot va amallar eski sahifa bilan BITTA:
 // GET /api/contracts, DELETE /api/contracts/:id; qidiruv (sarlavha yoki tur) va sahifalash — brauzerda.
-// Yaratish/tahrirlash — o'sha /contract/add va /contract/[id]/edit (eski ContractFormPage: chapda
-// birlashtirish maydonlari, o'ngda RichTextEditor) — ular bu bosqichda yangi dizaynga o'tmadi.
+// Yaratish/tahrirlash — o'sha /contract/add va /contract/[id]/edit; ularning ham yangi versiyasi bor
+// (64-qism, components/v2/academic/ContractFormV2.tsx: chapda tur va birlashtirish maydonlari, o'ngda RichTextEditor).
 //
 // Yangisi: qatorda matn boshlanishi va ishlatilgan maydonlar soni, «Ko'rish» oynasi — andoza matni
 // hujjat ko'rinishida, {{token}} lar nomi bilan belgilangan. Matn foydalanuvchi yozgan HTML — oynaga

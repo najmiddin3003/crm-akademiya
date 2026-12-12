@@ -9,8 +9,6 @@ import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import AddEmployeeModal from "@/components/employees/AddEmployeeModal";
 import EmployeeCreateDrawerV2 from "./EmployeeCreateDrawerV2";
-import EmployeeTaxModal from "@/components/employees/EmployeeTaxModal";
-import EmployeePlastikModal from "@/components/employees/EmployeePlastikModal";
 import type { HrEmployeeFull } from "@/components/employees/employeeExtras";
 import { employeeExportRows, employeesCsvBlob, employeesXlsBlob, importEmployeesCsv, downloadBlob } from "@/components/employees/employeesExport";
 import { salaryFor, useEmployeesCore } from "@/components/employees/useEmployeesCore";
@@ -27,6 +25,7 @@ import type { Group } from "@/lib/groups";
 import { payrollHasOklad, payrollStartsInPeriod, type EmployeePayroll } from "@/lib/salary";
 import { EmployeeAvatar, SALARY_TAG, fmtIsoDay, fmtSum, salaryTypeLabel } from "./employeeBits";
 import { useEmployeeColumns, type EmployeeColumnKey, type EmployeeSortKey } from "./employeesColumns";
+import { EmployeePlastikDialogV2, EmployeeTaxDialogV2 } from "./EmployeeTaxPlastikDialogsV2";
 
 // YANGI VERSIYA — BOSHQARUV → XODIMLAR (rasm «Xodimlar», yorug'/qorong'i, 20.10.2026;
 // andoza — O'quvchilar/Guruhlar ro'yxati):
@@ -689,7 +688,7 @@ export default function EmployeesListV2() {
         />
       )}
       {taxFor && (
-        <EmployeeTaxModal
+        <EmployeeTaxDialogV2
           employeeName={taxFor.name}
           selected={taxFor.taxIds ?? []}
           onClose={() => setTaxFor(null)}
@@ -705,7 +704,7 @@ export default function EmployeesListV2() {
         />
       )}
       {plastikFor && (
-        <EmployeePlastikModal
+        <EmployeePlastikDialogV2
           employeeName={plastikFor.name}
           current={plastikFor.plastikSalary ?? null}
           onClose={() => setPlastikFor(null)}

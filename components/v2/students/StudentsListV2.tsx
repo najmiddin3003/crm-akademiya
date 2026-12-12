@@ -27,7 +27,7 @@ import { useToast } from "@/components/ui/Toast";
 import { usePupils } from "@/components/orders/PupilsContext";
 import GroupPickerModal from "@/components/orders/GroupPickerModal";
 import SmsModal from "@/components/orders/SmsModal";
-import StudentStatusModal from "@/components/students/StudentStatusModal";
+import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import { useStudentsList } from "@/components/students/useStudentsList";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { onMoneyChanged, onPupilCreated } from "@/components/v2/shell/v2Events";
@@ -794,7 +794,7 @@ export default function StudentsListV2() {
           onError={toastErr}
         />
       )}
-      {statusFor && <StudentStatusModal student={statusFor} onClose={() => setStatusFor(null)} onSaved={handleStatusSaved} />}
+      {statusFor && <StudentStatusDialogV2 student={statusFor} onClose={() => setStatusFor(null)} onSaved={handleStatusSaved} />}
       {payFor && (
         <StudentPaymentModalV2
           student={payFor}

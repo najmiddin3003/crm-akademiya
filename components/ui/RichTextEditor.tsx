@@ -55,6 +55,12 @@ export default function RichTextEditor({
   const { t } = useT();
   const editorRef = useRef<HTMLDivElement>(null);
   const lastEmitted = useRef(value);
+  // Qaysi div allaqachon to'ldirilgan. Yangi chizilgan div (birinchi ochilish,
+  // «kod» rejimidan qaytish) bo'sh turadi — `value` ga tegilmagan bo'lsa ham uni
+  // to'ldirish kerak. NIMA NOTO'G'RI EDI (12.12.2026, 64-qism): `lastEmitted`
+  // boshlang'ich `value` bilan boshlangani uchun pastdagi effekt hech narsa
+  // yozmasdi — shartnomani tahrirlashda matn ko'rinmas, yozilsa eskisi o'chib ketardi.
+  const filledEl = useRef<HTMLDivElement | null>(null);
   const savedRange = useRef<Range | null>(null);
   const colorInputRef = useRef<HTMLInputElement>(null);
   const hiliteInputRef = useRef<HTMLInputElement>(null);
@@ -70,13 +76,16 @@ export default function RichTextEditor({
   const [mentionOpen, setMentionOpen] = useState(false);
   const [alignOpen, setAlignOpen] = useState(false);
 
-  // Tashqi `value` o'zgarsa (masalan mavjud shartnoma yuklanganda) DOM'ni
-  // yangilaymiz — lekin faqat o'z onInput'imizdan kelmagan bo'lsa.
+  // Tashqi `value` o'zgarsa (masalan mavjud shartnoma yuklanganda) yoki div
+  // yangi chizilgan bo'lsa DOM'ni to'ldiramiz — o'z onInput'imizdan kelgan
+  // qiymatga tegmaymiz (kursor joyida qolsin).
   useEffect(() => {
     if (codeView) return;
-    if (editorRef.current && value !== lastEmitted.current) {
-      editorRef.current.innerHTML = value || "";
+    const el = editorRef.current;
+    if (el && (el !== filledEl.current || value !== lastEmitted.current)) {
+      el.innerHTML = value || "";
       lastEmitted.current = value;
+      filledEl.current = el;
     }
   }, [value, codeView]);
 
