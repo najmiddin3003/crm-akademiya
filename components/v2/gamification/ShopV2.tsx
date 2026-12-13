@@ -23,12 +23,14 @@ import type { AwaitRow, HistoryRow, ReqRow, ReqView, ShopData } from "./shopType
 //
 // Ma'lumot: katalog — GET /api/gamification/shop (eski sahifa bilan bitta), so'rovlar —
 // GET /api/gamification/shop/requests (lib/gamification/shopRequests.ts). Sovg'a qo'shish /
-// tahrirlash / o'chirish / berish / qaytarish oynalari — ./ShopDialogsV2.tsx (75-qism). Byudjet va
-// chegirmalar ro'yxati — «⋯ → Eski ko'rinishda ochish».
+// tahrirlash / o'chirish / berish / qaytarish oynalari — ./ShopDialogsV2.tsx (75-qism). Byudjet —
+// «Sovg'alar» tabi tepasida, to'lovga chegirmalar ro'yxati — shu tab pastida (./ShopDiscountsV2.tsx,
+// 99-qism).
 //
 // 33-qism (17.11.2026, rasm «Do'kon»): «Sovg'alar» — birinchi va sukut tab, yangi ko'rinish
 // (./ShopBoardV2.tsx: byudjet, toifa va ombor, kartalar, istaklar, oyda berilganlar); buyum va
-// xizmatni berish — ./GiveDialogV2.tsx (chegirma — eski oyna, kurs tanlanadi). «So'rovlar» saqlandi.
+// xizmatni berish — ./GiveDialogV2.tsx; to'lovga chegirma — ./ShopDialogsV2.tsx → GiveDialogShopV2 (kurs tanlanadi;
+// 75-qismdan beri yangi oyna). «So'rovlar» saqlandi.
 
 export type ShopTab = "sorovlar" | "sovgalar";
 

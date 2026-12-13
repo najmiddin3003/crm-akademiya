@@ -13,7 +13,7 @@ import { GiftThumb } from "./gamBits";
 // «SOVG'A BERISH» (33-qism, rasm «Do'kon · Sovg'a berish»): sovg'a kartasi (turi, toifa, ombor, tannarx —
 // direktorga), qidiruv va «♥ Istak qilganlar» filtri, o'quvchilar (balans, «Tanga yetadi» / «Yetmaydi ·
 // 241 / 250» / server sababi), oqibat qutisi (balans, daraja, byudjet, ombor). Buyum va xizmat uchun;
-// to'lovga chegirma — eski oyna (kurs tanlanadi). Server: GET /api/gamification/shop/eligible,
+// to'lovga chegirma — ./ShopDialogsV2.tsx → GiveDialogShopV2 (kurs tanlanadi). Server: GET /api/gamification/shop/eligible,
 // POST /api/gamification/shop/orders (lib/gamification/shop.ts — hamma tekshiruv shu yerda).
 
 interface Eligible {

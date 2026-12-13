@@ -55,7 +55,8 @@ import TodayLessonTab from "./TodayLessonTab";
 // Eski sahifaning qolgan tablari (Topshiriqlar, Mashg'ulot qo'shish, Guruh tarixi) — 60-qismdan
 // «⋯» dagi o'ngdan chiqadigan panellar (./GroupExtrasV2.tsx); eski `?tab=tasks|lesson|history`
 // havolasi shu panelni ochiq holda ochadi, yopilganda `tab` manzildan olib tashlanadi.
-// Oynalar — eski (O'quvchi qo'shish, guruh tanlash), so'rovlar eski sahifa bilan bir xil.
+// Oynalar — yangi dizaynda (../AddStudentDialogV2.tsx, ../GroupPickerDialogV2.tsx), so'rovlar eski sahifa
+// bilan bir xil.
 
 const EXTRA_LINKS: { key: GroupExtra; label: string; icon: typeof History }[] = [
   { key: "tasks", label: "Topshiriqlar", icon: ClipboardList },

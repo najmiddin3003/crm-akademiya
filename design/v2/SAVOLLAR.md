@@ -4549,7 +4549,7 @@ to'lov oynasi, qarzdorlar ro'yxati va SMS eslatmalar unga qaramaydi. Oynada buni
 saqlanadi». Limit nima qilishi kerak? Variantlar: limitdan oshgan qarzdorni ro'yxatda ajratib ko'rsatish yoki
 darsga kiritishni to'xtatish.
 
-**835. «Blok», «Buyurtma», «LTV» olib tashlandi; «Shartnoma biriktirish» hozircha eski** — taxmin
+**835. «Blok», «Buyurtma», «LTV» olib tashlandi; «Shartnoma biriktirish» hozircha eski** — taxmin (839 da yopildi)
 Eski kartadagi «Blok xolatini tekshirish», «Buyurtma» va «LTV» tablari hech qanday ma'lumot o'qimasdi, qo'lda
 yozilgan namunani ko'rsatardi. Yangi dizaynda ular yo'q, eski havolasi «Umumiy»ni ochadi.
 «Shartnoma biriktirish» (shablon ko'rinishi) hozircha faqat eski kartada (`?tab=shartnoma-biriktirish`).
@@ -4559,6 +4559,66 @@ yozilgan namunani ko'rsatardi. Yangi dizaynda ular yo'q, eski havolasi «Umumiy�
 `/api/legacy-entries` ilgari o'quvchi id'si bo'yicha hech qanday tekshiruvsiz javob berardi. Id'ni qo'lda yozib,
 boshqa filial o'quvchisining eski to'lovlarini ko'rish mumkin edi. Endi o'quvchi kartasi bilan bir xil
 qoida ishlaydi: boshqa filialning o'quvchisi uchun «O'quvchi topilmadi» qaytadi.
+
+### 99–102-qismlar — Do'kon chegirmalari, Manbalar diagrammasi, shartnoma ko'rinishi, eski havolalar (13.12.2026)
+
+**837. Do'konda «To'lovga chegirmalar» ro'yxati** — qilindi
+99-qism. Ilgari bu ro'yxat faqat eski do'kon sahifasida edi (`/gamification-shop?classic=1`). Endi u yangi
+do'konning «Sovg'alar» tabi pastida, har oy uchun alohida jadval: shu oy va keyingi oy to'lovlariga.
+- Ustunlar: o'quvchi (kartasiga havola), kurs va ustoz, oylik narx, chegirma (summa va foiz), to'lanadi, holat
+  («Qo'llandi · sana» yoki «To'lov kutilmoqda»).
+- Sarlavha yonida: nechta chegirma va jami summa.
+- Faqat direktor va filial admini ko'radi (eskisidagidek). Do'kon tepasidagi filial tanlovi bo'yicha
+  ajratiladi. Buning uchun do'kon javobiga chegirmaning filiali qo'shildi.
+Eski jadvaldagi «Ustoz foizi» ustuni o'rniga sarlavha ostida bitta qator turadi: «ustoz foizi to'liq narxdan
+hisoblanadi». Eski ustun har qatorda faqat oylik narxni qaytarardi.
+
+**838. Manbalar: «O'quvchilar oqimi» diagrammasi yangi oynada** — qilindi
+100-qism. «Manbalar» sahifasi pastidagi havola ilgari eski sahifani ochardi (`/sales-sources?view=old`).
+Endi u o'z oynasini ochadi. Oynadagi ma'lumot eski sahifa bilan bir xil manbadan olinadi (o'quvchi kartasidagi
+«Manba», butun davr, filial qamrovida):
+- uchta raqam: eng ko'p manba (2-o'rindan farqi bilan), manbasi ma'lum, ko'rsatilmagan;
+- «Manbasi ko'rsatilgan o'quvchilar» chizig'i va 04.09.2026 izohi;
+- har manba bo'yicha chiziq, soni va ulushi; ostida «Jami (manbasi ma'lum)».
+Eski sahifadagi «Manbalar ro'yxati» tugmasi oynaga qo'yilmadi: ro'yxatni «Manbalar» sahifasining o'zi
+boshqaradi. Eski sahifa `?view=old` bilan ochilaveradi, lekin yangi dizayndan unga havola qolmadi.
+
+**839. «Shartnoma biriktirish» — «Shartnoma ko'rinishi» oynasi** — qilindi
+101-qism. Bu o'quvchi kartasidagi oxirgi eski tab edi (835-banddagi taxmin shu bilan yopildi). Endi
+«⋯ → Shartnoma ko'rinishi» oynasi bor, eski havola (`?tab=shartnoma-biriktirish`) ham uni ochadi.
+- Andoza tanlanadi, matni shu o'quvchining ma'lumoti bilan to'ldiriladi. Andoza bitta bo'lsa, o'zi tanlanadi.
+- Andozada bor, lekin kartada bo'sh maydon sariq yorliq bilan ko'rinadi. Tepada «To'ldirilmagan: …»
+  qatori va «Ma'lumotlarni tahrirlash» tugmasi turadi. Eskisida bunday joyga «—» qo'yilardi, nima
+  yetishmasligi ko'rinmasdi.
+- Bazada umuman yo'q tokenlar (kategoriya ID, so'rov ID, takliflar soni, teg ID lari, oferta) eskisidagidek
+  «—» bo'lib qoladi.
+- Eski tabdagi forma maydonlari (ism, ota-ona, manzil …) bu oynaga ko'chirilmadi: ular «Tahrirlash»
+  oynasida bor (95-qism).
+- Andoza matnidagi xavfli teglar olib tashlanadi. O'quvchi ma'lumoti HTML sifatida o'qilmaydi.
+- Tanlangan andoza eskisidagidek saqlanmaydi, chunki bazada buning uchun maydon yo'q. Oynada shu ochiq yozilgan.
+*Savol:* shartnomani shu oynadan chop etish yoki PDF qilib olish kerakmi? Eskisida bu yo'q edi.
+
+**840. Savol: eski «Funksionallik» va «Foydalanuvchi filtrlari» tablari kerakmi?** — savol
+102-qism. «Markaz ma'lumotlari» pastidagi havola ilgari eski «Umumiy sozlamalar»ga olib borardi.
+Endi uning o'rnida yangi sahifalarga havolalar turadi: «Ish kunlari va bayramlar», «Ommaviy oferta»,
+«Funksiyalar», «Obuna va to'lov».
+Eski sahifada yana ikki tab bor edi: «Funksionallik» kartalari va «Foydalanuvchi filtrlari». Ular
+sozlamani saqlaydi, lekin uni tizimda hech qaysi kod o'qimaydi. Shuning uchun ulardagi o'zgarish hech narsaga
+ta'sir qilmaydi. Shu sababli yangi dizayndan ularga havola qo'yilmadi.
+Eski «Chek», «Obuna» tablarining kalitlari ham o'qilmaydi. Yangi «Markaz ma'lumotlari» va «Obuna va to'lov»
+sahifalari o'z ma'lumotidan foydalanadi.
+To'g'ridan-to'g'ri manzil (`/settings-general?tab=general`) bilan eski tablar ochilaveradi.
+Bu tablarni butunlay olib tashlaymizmi?
+
+**841. Eskirgan havola va izohlar tuzatildi** — qilindi
+102-qism:
+- «So'rovnoma sahifasi»dagi havola endi eski Lidlar tabiga emas, «Lid sozlamalari» sahifasiga olib boradi.
+  Rad sabablari va boshqa lid ro'yxatlari hammasi o'sha yerda.
+- Kod izohlarida «oyna hozircha eski» degan joylar yangilandi. Bu oynalar allaqachon yangi dizaynda edi:
+  - guruh sahifasidagi o'quvchi qo'shish va guruh tanlash;
+  - xodimlar ro'yxatidagi tahrir, soliq va plastik;
+  - do'kondagi to'lovga chegirma berish;
+  - onlayn kurs yaratish.
 
 ## Reja
 

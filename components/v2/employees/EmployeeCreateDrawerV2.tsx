@@ -27,8 +27,8 @@ import type { WorkSchedule } from "@/lib/workSchedules";
 // shakl (lib/cvHire.ts): oklad — birinchi tanlangan filialning ish haqi qatori, foiz — `percent`.
 // Ish jadvali tanlansa, uning vaqti xodimning ish vaqti bo'ladi (kechikish shundan o'lchanadi).
 // «Login berish» o'chiq — kirish hisobi va SMS yaratilmaydi (lib/hrEmployeeCreate.ts → `login`).
-// Tanlangan guruhlar — o'qituvchisi shu xodimga almashadi (PATCH /api/groups/:id). Tahrirlash — eski
-// oyna (xodim kartasi). Jinsi ism oxiridan taxmin qilinadi (xodim kartasida tuzatiladi).
+// Tanlangan guruhlar — o'qituvchisi shu xodimga almashadi (PATCH /api/groups/:id). Tahrirlash —
+// ./EmployeeFormDialogV2.tsx (ro'yxat va xodim kartasidan). Jinsi ism oxiridan taxmin qilinadi (xodim kartasida tuzatiladi).
 
 type Salary = "mixed" | "fixed" | "foiz";
 interface RoleOpt {

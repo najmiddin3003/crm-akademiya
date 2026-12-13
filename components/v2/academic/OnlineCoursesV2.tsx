@@ -15,7 +15,8 @@ import { fmtDur, type OnlineCourseRow, type OnlineCoursesPayload, type OnlineMod
 
 // YANGI VERSIYA — O'QUV BO'LIMI → «ONLAYN KURSLAR» (36-qism, rasm «Onlayn kurslar»). Kurslar kartalari (ustoz,
 // darslar, modullar, davomiylik, bepul/pullik, o'quvchilar, tugatganlar, test), o'ngda tanlangan kurs tuzilmasi:
-// modullar → darslar (video, davomiylik) va modul testi. «Dars qo'shish», «Kurs yaratish» — eski g'ilofchi.
+// modullar → darslar (video, davomiylik) va modul testi. «Dars qo'shish» — shu yerdagi oyna,
+// «Kurs yaratish» — /online-courses/add (./OnlineCourseFormV2.tsx).
 // Server: /api/online-course-admin (lib/onlineCourseAdmin.ts).
 
 type Tab = "all" | "active" | "draft";

@@ -23,7 +23,8 @@ import { getServerT } from "@/lib/serverT";
 // `shartnomalar` — Umumiy + «⋯» dagi o'sha oyna ochiq (58-qism, EXTRA_OF_OLD_TAB). 95–98-qismlar
 // (13.12.2026): `tahrirlash`, `moderator`, `qarzdorlik`, `manzil` — «Tahrirlash» oynasi (kerakli
 // bo'limda), `coin` — o'quvchi hamyoni; ma'lumotsiz `blok`, `buyurtma`, `ltv`, `qongiroqlar` — Umumiy.
-// Eski sahifada qolgani: `shartnoma-biriktirish` (SAVOLLAR 835), `?classic=1` va buyurtma (demo).
+// 101-qism: `shartnoma-biriktirish` — «Shartnoma ko'rinishi» oynasi. Eski sahifada qolgani: `?classic=1`
+// va buyurtma (demo).
 
 /** Eski tab kaliti → yangi sahifa tabi; yo'q — eski sahifa ochiladi. */
 const V2_TAB_OF: Record<string, string> = {

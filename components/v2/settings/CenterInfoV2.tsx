@@ -282,13 +282,24 @@ export default function CenterInfoV2() {
                 </button>
               </div>
             )}
-            <Link
-              href="/settings-general?tab=general"
-              className="inline-flex items-center gap-1.5 self-start text-v2-small text-v2-text-2 underline-offset-2 hover:text-v2-text hover:underline"
-            >
-              <SquareArrowOutUpRight className="size-3.5" strokeWidth={1.75} aria-hidden />
-              {t("Funksionallik, bayram kunlari, oferta va boshqa umumiy sozlamalar — eski ko'rinishda")}
-            </Link>
+            {/* 102-qism: ilgari eski «Umumiy sozlamalar» tablariga (`?tab=general`) olib borardi. Ulardan
+                bayram kunlari, oferta va obuna — yangi sahifalarda; eski «Funksionallik» kartalari va
+                «Foydalanuvchi filtrlari» yozgan kalitlarni (`general.*`, `system.user-filter`) hech qaysi
+                kod o'qimaydi — o'rniga «Funksiyalar» sahifasi (SAVOLLAR 840). */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-v2-small text-v2-text-2">
+              <span>{t("Boshqa umumiy sozlamalar:")}</span>
+              {[
+                { href: "/settings-holidays", label: "Ish kunlari va bayramlar" },
+                { href: "/settings-oferta", label: "Ommaviy oferta" },
+                { href: "/settings-features", label: "Funksiyalar" },
+                { href: "/settings-subscription", label: "Obuna va to'lov" },
+              ].map((l) => (
+                <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 underline-offset-2 hover:text-v2-text hover:underline">
+                  <SquareArrowOutUpRight className="size-3.5" strokeWidth={1.75} aria-hidden />
+                  {t(l.label)}
+                </Link>
+              ))}
+            </div>
           </div>
 
           {/* ── O'ng: chek namunasi ── */}

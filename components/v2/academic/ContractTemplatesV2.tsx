@@ -14,6 +14,7 @@ import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { ROW_TINT } from "@/components/v2/ui/table";
 import { CONTRACT_FIELDS, CONTRACT_TYPES } from "@/constants/contracts";
 import type { Contract } from "@/lib/contracts";
+import { CONTRACT_PROSE_CLS, CONTRACT_TPL_TOKEN_CLS, CONTRACT_TPL_TOKEN_RE, contractTplPreviewHtml } from "./contractHtml";
 
 // YANGI VERSIYA — O'QUV BO'LIMI → «SHARTNOMA» (/contract, rasmsiz — 53-qism, 20.11.2026).
 // Eski versiyada — components/contracts/ContractsPage.tsx, o'zgarmagan.
@@ -25,16 +26,15 @@ import type { Contract } from "@/lib/contracts";
 //
 // Yangisi: qatorda matn boshlanishi va ishlatilgan maydonlar soni, «Ko'rish» oynasi — andoza matni
 // hujjat ko'rinishida, {{token}} lar nomi bilan belgilangan. Matn foydalanuvchi yozgan HTML — oynaga
-// qo'yishdan oldin xavfli teg/atributlar olib tashlanadi (contractTplPreviewHtml), rang uslublari
+// qo'yishdan oldin xavfli teg/atributlar olib tashlanadi (./contractHtml.ts), rang uslublari
 // ham (qorong'i temada qora matn o'qilmasin).
 //
-// Andozalar o'quvchi profilidagi «Shartnoma biriktirish» tabida tanlanadi
-// (components/students/ShartnomaBiriktirishTabContent.tsx) — o'chirish tasdig'ida shu aytiladi.
+// Andozalar o'quvchi kartasidagi «⋯ → Shartnoma ko'rinishi» oynasida tanlanadi (101-qism,
+// components/v2/students/profile/ContractPreviewDialogV2.tsx; eskisi — «Shartnoma biriktirish» tabi,
+// components/students/ShartnomaBiriktirishTabContent.tsx) — o'chirish tasdig'ida shu aytiladi.
 
 const CONTRACT_TPL_TYPE_LABEL: Record<string, string> = Object.fromEntries(CONTRACT_TYPES.map((tv) => [tv.value, tv.label]));
 const CONTRACT_TPL_FIELDS = CONTRACT_FIELDS as Record<string, { label: string; token: string }[]>;
-const CONTRACT_TPL_TOKEN_RE = /\{\{\s*([\w.]+)\s*\}\}/g;
-const CONTRACT_TPL_TOKEN_CLS = "rounded-v2-sm bg-v2-brand-bg px-1 py-px font-medium text-v2-brand-text";
 
 const CONTRACT_TPL_ICON_BTN =
   "inline-flex size-8 items-center justify-center rounded-v2-md text-v2-text-2 transition-colors hover:bg-v2-surface-2 hover:text-v2-text focus-visible:outline-none focus-visible:shadow-v2-focus";
@@ -66,63 +66,6 @@ function contractTplPlain(html: string): string {
 /** Matnda ishlatilgan turli {{token}} lar soni. */
 function contractTplTokenCount(html: string): number {
   return new Set(Array.from((html || "").matchAll(CONTRACT_TPL_TOKEN_RE), (m) => m[1])).size;
-}
-
-/**
- * Ko'rish oynasi uchun HTML: xavfli teglar (script, iframe, forma …), `on*` hodisa atributlari va
- * javascript:/data: havolalar olib tashlanadi; matn rangi va foni ham (qorong'i temada o'qilsin);
- * {{token}} — maydon nomi bilan belgilangan yorliq. Faqat brauzerda (DOMParser — skriptlar ishlamaydi,
- * rasmlar yuklanmaydi).
- */
-function contractTplPreviewHtml(html: string, labels: Record<string, string>): string {
-  if (typeof window === "undefined" || !html) return "";
-  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
-  const root = doc.body.firstElementChild as HTMLElement | null;
-  if (!root) return "";
-  root.querySelectorAll("script,style,iframe,frame,frameset,object,embed,link,meta,base,form,input,button,textarea,select,svg,math,template").forEach((el) => el.remove());
-  root.querySelectorAll<HTMLElement>("*").forEach((el) => {
-    for (const a of Array.from(el.attributes)) {
-      const name = a.name.toLowerCase();
-      const value = a.value.replace(/\s+/g, "").toLowerCase();
-      const badUrl =
-        ((name === "href" || name === "action" || name === "formaction" || name === "xlink:href") && /^(javascript|vbscript|data):/.test(value)) ||
-        (name === "src" && /^(javascript|vbscript):/.test(value)) ||
-        (name === "src" && value.startsWith("data:") && !value.startsWith("data:image/"));
-      if (name.startsWith("on") || name === "srcdoc" || name === "color" || name === "bgcolor" || badUrl) el.removeAttribute(a.name);
-    }
-    if (el.style) {
-      el.style.removeProperty("color");
-      el.style.removeProperty("background");
-      el.style.removeProperty("background-color");
-    }
-    if (el.tagName === "A") {
-      el.setAttribute("target", "_blank");
-      el.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const texts: Text[] = [];
-  while (walker.nextNode()) texts.push(walker.currentNode as Text);
-  for (const node of texts) {
-    const s = node.data;
-    const matches = Array.from(s.matchAll(CONTRACT_TPL_TOKEN_RE));
-    if (!matches.length) continue;
-    const frag = doc.createDocumentFragment();
-    let last = 0;
-    for (const m of matches) {
-      const at = m.index ?? 0;
-      frag.append(s.slice(last, at));
-      const chip = doc.createElement("span");
-      chip.className = CONTRACT_TPL_TOKEN_CLS;
-      chip.title = `{{${m[1]}}}`;
-      chip.textContent = labels[m[1]] ?? m[1];
-      frag.append(chip);
-      last = at + m[0].length;
-    }
-    frag.append(s.slice(last));
-    node.replaceWith(frag);
-  }
-  return root.innerHTML;
 }
 
 export default function ContractTemplatesV2() {
@@ -202,7 +145,7 @@ export default function ContractTemplatesV2() {
     <PageShell>
       <PageHead
         title={t("Shartnoma andozalari")}
-        subtitle={t("O'quvchi profilidagi «Shartnoma biriktirish» shu matnlardan tanlaydi — belgilangan maydonlar o'quvchi ma'lumoti bilan to'ldiriladi")}
+        subtitle={t("O'quvchi kartasidagi «Shartnoma ko'rinishi» shu matnlardan tanlaydi — belgilangan maydonlar o'quvchi ma'lumoti bilan to'ldiriladi")}
         actions={
           <Link href="/contract/add" className={primaryBtn}>
             <Plus className="size-4" strokeWidth={2} aria-hidden />
@@ -367,7 +310,7 @@ export default function ContractTemplatesV2() {
       {delTarget && (
         <V2Confirm
           title={t("Shartnomani o'chirasizmi?")}
-          body={t("«{n}» andozasi o'chiriladi va o'quvchi profilidagi «Shartnoma biriktirish» tanlovidan yo'qoladi.", { n: t(delTarget.title) })}
+          body={t("«{n}» andozasi o'chiriladi va o'quvchi kartasidagi «Shartnoma ko'rinishi» tanlovidan yo'qoladi.", { n: t(delTarget.title) })}
           confirmLabel={deleting ? t("O'chirilmoqda…") : t("O'chirish")}
           onConfirm={() => void confirmDelete()}
           onCancel={() => setDelTarget(null)}
@@ -421,8 +364,8 @@ function ContractTplPreviewDialog({ contract, typeLabel, onClose }: { contract: 
     >
       {html.trim() && contractTplPlain(contract.content) ? (
         <div
-          className="overflow-x-auto break-words rounded-v2-md border border-v2-border bg-v2-surface p-4 text-v2-body sm:p-5 leading-6 text-v2-text shadow-v2-sm [&_a]:text-v2-brand-text [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-v2-border-strong [&_blockquote]:pl-3 [&_h1]:mb-3 [&_h1]:text-[20px] [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:text-[17px] [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:font-semibold [&_hr]:my-3 [&_hr]:border-v2-border [&_img]:max-w-full [&_li]:mb-1 [&_ol]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_table]:mb-2 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-v2-border [&_td]:p-1.5 [&_th]:border [&_th]:border-v2-border [&_th]:bg-v2-surface-2 [&_th]:p-1.5 [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-5"
-          // Xavfli teg va atributlar contractTplPreviewHtml da olib tashlangan.
+          className={CONTRACT_PROSE_CLS}
+          // Xavfli teg va atributlar contractTplPreviewHtml (./contractHtml.ts) da olib tashlangan.
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (

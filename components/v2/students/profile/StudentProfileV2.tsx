@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ChevronRight,
+  FileSignature,
   FileText,
   History,
   KeyRound,
@@ -44,6 +45,7 @@ import ProfileOverviewTab from "./ProfileOverviewTab";
 import ProfilePaymentsTab from "./ProfilePaymentsTab";
 import StudentEditDialogV2 from "./StudentEditDialogV2";
 import LegacyPaymentsDialogV2 from "./LegacyPaymentsDialogV2";
+import ContractPreviewDialogV2 from "./ContractPreviewDialogV2";
 import ProfileContractsDialogV2 from "./ProfileContractsDialogV2";
 import ProfilePasswordDialogV2 from "./ProfilePasswordDialogV2";
 import ProfileRemindersDialogV2 from "./ProfileRemindersDialogV2";
@@ -77,7 +79,9 @@ import StudentSideCardV2 from "./StudentSideCardV2";
 //   • «Coin» — chap kartadagi «Tanga» katagi: o'quvchi hamyoni va tanga tarixi (gamification/WalletDrawerV2);
 //   • «Tranzaksiya»dagi eski tizim to'lovlari — «Eski tizimdagi to'lovlar» oynasi (./LegacyPaymentsDialogV2);
 //   • «Blok», «Buyurtma», «LTV» — olib tashlandi: eski tablar hech qanday ma'lumot o'qimas, qo'lda yozilgan
-//     namunani ko'rsatardi. «Shartnoma biriktirish» — hozircha eski ko'rinishda (ikkalasi — SAVOLLAR 835).
+//     namunani ko'rsatardi (SAVOLLAR 835).
+//   • «Shartnoma biriktirish» (101-qism) — «⋯ → Shartnoma ko'rinishi»: andoza shu o'quvchi ma'lumoti bilan
+//     to'ldiriladi (./ContractPreviewDialogV2; forma maydonlari — «Tahrirlash» oynasida, SAVOLLAR 839).
 
 /** Eski «tahrirlash / moderator / qarzdorlik / manzil» havolasi — «Tahrirlash» oynasi, kerakli bo'limda. */
 function editOfExtra(x: ProfileExtra | undefined): { focus?: EditFocus } | null {
@@ -212,6 +216,7 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
     { key: "sms", label: t("SMS tarixi"), icon: MessagesSquare, onSelect: () => setExtra("sms") },
     { key: "vazifa", label: t("Vazifalar"), icon: ListChecks, onSelect: () => setExtra("tasks") },
     ...(canContracts ? [{ key: "shartnomalar", label: t("Shartnomalar"), icon: FileText, onSelect: () => setExtra("contracts") } as ActionMenuEntry] : []),
+    { key: "shartnoma-korinishi", label: t("Shartnoma ko'rinishi"), icon: FileSignature, onSelect: () => setExtra("contract-preview") },
     { key: "classic", label: t("Eski ko'rinishda ochish"), icon: History, href: `${base}&classic=1` },
     { key: "d2", divider: true },
     // To'lovi bor karta o'chirilmaydi (server ham rad etadi — lib/pupilDeleteGuard.ts): band o'chiq, sababi bilan.
@@ -436,6 +441,17 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
       {extra === "sms" && <ProfileSmsDialogV2 name={name} onClose={closeExtra} onSend={() => setSmsOpen(true)} />}
       {extra === "tasks" && <ProfileRemindersDialogV2 name={name} moderator={p.moderator} onClose={closeExtra} />}
       {extra === "contracts" && canContracts && <ProfileContractsDialogV2 pupilId={p.id} name={name} onClose={closeExtra} />}
+      {extra === "contract-preview" && (
+        <ContractPreviewDialogV2
+          pupil={p}
+          name={name}
+          onClose={closeExtra}
+          onEdit={() => {
+            setExtra(null);
+            setEdit({});
+          }}
+        />
+      )}
       {deleteOpen && (
         <V2Confirm
           title={t("O'quvchini o'chirish")}

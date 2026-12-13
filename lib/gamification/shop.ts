@@ -648,6 +648,8 @@ export async function shopView(db: Db, actor: GamActor, branchFilter: number | n
     month: d.month,
     pupilId: d.pupilId,
     pupilName: discPupils.get(d.pupilId) ?? `#${d.pupilId}`,
+    // Yangi do'konda (99-qism) filial tanlovi klientda — shu bo'yicha ajratiladi.
+    branchId: d.branchId,
     groupLabel: d.groupLabel,
     teacherName: d.teacherName,
     monthlyPriceSom: d.monthlyPriceSom,

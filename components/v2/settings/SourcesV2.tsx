@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import {
+  BarChart3,
   Camera,
   Globe,
   Info,
@@ -16,13 +17,11 @@ import {
   Power,
   RefreshCw,
   Send,
-  SquareArrowOutUpRight,
   ThumbsUp,
   Trash2,
   Users,
   Zap,
 } from "lucide-react";
-import Link from "@/components/ui/Link";
 import { useModalClose } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/shared/Language";
@@ -34,10 +33,12 @@ import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu"
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { BOT_SOURCE, SURVEY_SOURCE } from "@/lib/leadSettings";
 import { conversionPct, type SourceCount, type SourcePeriod } from "@/lib/sourceStats";
+import SourcesFlowDialogV2 from "./SourcesFlowDialogV2";
 
 // YANGI VERSIYA — SOZLAMALAR → LIDLAR → «MANBALAR» (rasm «Sozlamalar · Manbalar»,
-// yorug'/qorong'i, 24-qism, 13.11.2026; `/sales-sources`, eski «O'quvchilar oqimi»
-// diagrammasi `?view=old` da qoldi).
+// yorug'/qorong'i, 24-qism, 13.11.2026; `/sales-sources`). «O'quvchilar oqimi» diagrammasi —
+// pastdagi tugma ochadigan oyna (./SourcesFlowDialogV2.tsx, 100-qism); eski sahifa `?view=old`
+// da qoldi, yangi dizayndan unga havola yo'q.
 //
 //   • Ro'yxat — `student_sources` (o'quvchi formasi, so'rovnomadagi «Qayerdan bildingiz?»,
 //     bot) + tizim kanallari «Sayt so'rovnomasi», «Telegram bot» (lid o'zi yoziladi) +
@@ -130,6 +131,7 @@ export default function SourcesV2() {
   const [loadedKey, setLoadedKey] = useState("");
   const [form, setForm] = useState<null | { opt: SourceOpt | null }>(null);
   const [del, setDel] = useState<SourceOpt | null>(null);
+  const [flow, setFlow] = useState(false);
   const key = `${period}:${version}`;
   const loading = loadedKey !== key;
 
@@ -429,14 +431,17 @@ export default function SourcesV2() {
           <Megaphone className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
           {t("«Pullik» hozircha belgi — kassadagi «Reklama» chiqimi bilan bog'lanish keyingi bosqichda.")}
         </p>
-        <Link
-          href="/sales-sources?view=old"
-          className="inline-flex items-center gap-1.5 self-start text-v2-small text-v2-text-2 underline-offset-2 hover:text-v2-text hover:underline"
+        <button
+          type="button"
+          onClick={() => setFlow(true)}
+          className="inline-flex items-center gap-1.5 self-start text-v2-small text-v2-text-2 underline-offset-2 hover:text-v2-text hover:underline focus-visible:outline-none focus-visible:shadow-v2-focus"
         >
-          <SquareArrowOutUpRight className="size-3.5" strokeWidth={1.75} aria-hidden />
-          {t("O'quvchilar oqimi diagrammasi — eski ko'rinishda")}
-        </Link>
+          <BarChart3 className="size-3.5" strokeWidth={1.75} aria-hidden />
+          {t("O'quvchilar oqimi — kartalardagi manba bo'yicha diagramma")}
+        </button>
       </div>
+
+      {flow && <SourcesFlowDialogV2 onClose={() => setFlow(false)} />}
 
       {form && (
         <SourceDialog

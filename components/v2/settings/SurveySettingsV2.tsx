@@ -468,12 +468,14 @@ export default function SurveySettingsV2() {
               </div>
             </section>
 
+            {/* 102-qism: ilgari eski Lidlar tabiga (`/settings-sales?tab=leads&view=old`) olib borardi —
+                undagi hamma ro'yxat (rad sabablari ham) endi «Lid sozlamalari» sahifasida. */}
             <Link
-              href="/settings-sales?tab=leads&view=old"
+              href="/settings-leads"
               className="inline-flex items-center gap-1.5 self-start text-v2-small text-v2-text-2 underline-offset-2 hover:text-v2-text hover:underline"
             >
               <SquareArrowOutUpRight className="size-3.5" strokeWidth={1.75} aria-hidden />
-              {t("Rad sabablari va to'liq Lidlar sozlamalari — eski ko'rinishda")}
+              {t("Rad sabablari va boshqa lid ro'yxatlari — «Lid sozlamalari»")}
             </Link>
           </div>
 

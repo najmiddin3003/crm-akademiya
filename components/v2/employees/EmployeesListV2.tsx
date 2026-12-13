@@ -43,7 +43,8 @@ import { EmployeePlastikDialogV2, EmployeeTaxDialogV2 } from "./EmployeeTaxPlast
 //
 // Ma'lumot, oylik raqamlari va guruh soni — eski sahifa bilan BITTA yadrodan
 // (components/employees/useEmployeesCore.ts; raqamlar Oylik chiqarish bilan bir xil
-// manbada). Qo'shish/tahrir, soliq va plastik oynalari hozircha eski. Taxminlar:
+// manbada). Qo'shish (./EmployeeCreateDrawerV2.tsx), tahrir (./EmployeeFormDialogV2.tsx), soliq va plastik
+// (./EmployeeTaxPlastikDialogsV2.tsx) oynalari — yangi dizaynda. Taxminlar:
 // design/v2/SAVOLLAR.md 119–125.
 
 type SalaryFilter = "" | "fixed" | "foiz" | "mixed" | "none" | "elsewhere";
@@ -678,7 +679,7 @@ export default function EmployeesListV2() {
         )}
       </div>
 
-      {/* «Yangi xodim» — o'ngdan panel (31-qism); tahrirlash va qolgan oynalar hozircha eski ko'rinishda. */}
+      {/* «Yangi xodim» — o'ngdan panel (31-qism); tahrirlash, soliq va plastik — yangi oynalar (pastda). */}
       {(addOpen || addFromUrl) && <EmployeeCreateDrawerV2 onClose={closeAdd} onCreated={(emp) => setRows((prev) => [emp as HrEmployeeFull, ...prev])} />}
       {editFor && (
         <EmployeeFormDialogV2

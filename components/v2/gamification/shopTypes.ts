@@ -64,6 +64,24 @@ export interface ShopData {
   budget: { branchId: number; name: string; spent: number; limit: number | null; left: number | null }[];
   /** O'quvchilar istaklari (sovg'a bo'yicha; tanga yetadiganlar) — admin/direktor. */
   wishRows: { itemId: number; title: string; price: number; wanted: number; ready: { pupilId: number; name: string; balance: number }[]; stock: number | null }[];
+  /**
+   * To'lovga chegirmalar (do'kondan olingan «Kurs to'lovidan N%»): shu va keyingi oy to'lovlariga,
+   * Moliyada avtomatik qo'llanadi; ustoz foizi to'liq narxdan. Admin/direktor, filial doirasida.
+   */
+  discounts: {
+    id: number;
+    month: string;
+    pupilId: number;
+    pupilName: string;
+    branchId: number;
+    groupLabel: string;
+    teacherName: string;
+    monthlyPriceSom: number;
+    amountSom: number;
+    percent: number;
+    status: "active" | "applied";
+    appliedAt: string | null;
+  }[];
   /** Joriy oyda berilganlar (filial doirasida). */
   orders: {
     id: number;

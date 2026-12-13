@@ -8,12 +8,14 @@ import V2Select from "@/components/v2/ui/V2Select";
 import { secondaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { GiftIcon, uzParts } from "./gamBits";
+import ShopDiscountsV2 from "./ShopDiscountsV2";
 import type { ShopData } from "./shopTypes";
 
 // DO'KON — ASOSIY KO'RINISH (33-qism, rasm «Do'kon»): oy sovg'a byudjeti (filiallar bo'yicha), toifa
 // tablari (Hammasi / Kichiklar / Kattalar) va ombor; sovg'a kartalari (♥ — istak qilganlar soni, narx,
 // toifa, ombor holati, «Berish», ✎); pastda «O'quvchilar istaklari» (tanga yetadiganlar — bosilsa
 // berish oynasi shu o'quvchi bilan) va «Oyda berilganlar». Ma'lumot — GET /api/gamification/shop.
+// Eng pastda — «To'lovga chegirmalar» (./ShopDiscountsV2.tsx, 99-qism).
 
 export type AudTab = "all" | "kids" | "older";
 
@@ -299,6 +301,9 @@ export default function ShopBoardV2({
           </section>
         </div>
       )}
+
+      {/* To'lovga chegirmalar (shu va keyingi oy) — admin/direktor */}
+      {adm && <ShopDiscountsV2 discounts={shop.discounts ?? []} branchId={branchId} />}
     </div>
   );
 }
