@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Building2,
   Check,
@@ -76,6 +76,7 @@ export interface SidebarV2Props {
 export default function SidebarV2({ permissions, isAdmin, features, variant, onClose, onNavigate }: SidebarV2Props) {
   const { t } = useT();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const counts = useSidebarCounts();
   const gamOn = !!features.gamification;
   // 37-qism: Sozlamalar → Funksiyalar → «Menyu bo'limlari» — direktor yashirgan bo'limlar (`hide:<key>`).
@@ -105,7 +106,24 @@ export default function SidebarV2({ permissions, isAdmin, features, variant, onC
     return { sections: all.filter((s) => s.items.length > 0), bottom: bottomItems };
   }, [items]);
 
-  const isActive = (href?: string) => !!href && (pathname === href || pathname.startsWith(`${href}/`));
+  // Havolada so'rov qismi bo'lishi mumkin («UzBMB» — /imtihon?tab=uzbmb, «Sarhisob» — /imtihon): bunday
+  // band yo'l VA so'rovdagi har bir qiymat mos kelsa belgilanadi; so'rovsiz band esa shu yo'ldagi
+  // so'rovli band mos kelganda belgilanmaydi (ikkalasi birdan yonib turmasin). 13.12.2026.
+  const queryHrefs = useMemo(
+    () => items.flatMap((i) => subItemsOf(menuOf(i)).map((it) => V2_ITEM_HREFS[it.href] ?? it.href)).filter((h) => h.includes("?")),
+    [items],
+  );
+  const queryMatches = (href: string) => {
+    const [path, query] = href.split("?");
+    if (pathname !== path) return false;
+    return [...new URLSearchParams(query)].every(([k, v]) => searchParams.get(k) === v);
+  };
+  const isActive = (href?: string) => {
+    if (!href) return false;
+    if (href.includes("?")) return queryMatches(href);
+    if (pathname !== href && !pathname.startsWith(`${href}/`)) return false;
+    return !queryHrefs.some((q) => q.split("?")[0] === href && queryMatches(q));
+  };
   const groupActive = (item: SidebarItem) => isActive(item.href) || subItemsOf(menuOf(item)).some((it) => isActive(it.href));
 
   // Ochiq guruh: sukut bo'yicha joriy sahifa turgan guruh. Foydalanuvchi

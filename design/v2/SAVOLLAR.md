@@ -4414,8 +4414,9 @@ ustoz almashuvi, oylik cheki, tanga sabablari, do'kon, hamyon (tanga yozish, bek
 topshiriqlar (tur, sozlama, berish, bekor qilish), UzBMB va egasi aniqlanmagan to'lovlar. Hisob-kitoblar eskisidek.
 Bitta kamchilik tuzatildi: «Ustoz almashuvi» oynasida «Kalendar kunlari bo'yicha» yozuvi kesilib qolardi.
 
-**816. Kamchilik: UzBMB menyusi belgilanmaydi** (oldindan bor edi)
-«Imtihon → UzBMB» ochilganda yon menyuda «UzBMB» emas, «Sarhisob» belgilangan bo'lib turadi. Tuzataylikmi?
+**816. Yon menyuda «UzBMB» belgilanishi** — qilindi (13.12.2026)
+«Imtihon → UzBMB» ochilganda yon menyuda endi «UzBMB» belgilanadi (avval «Sarhisob» yonib turardi);
+«Sarhisob» yorlig'iga qaytilganda — «Sarhisob». Boshqa bandlarning belgilanishi o'zgarmadi.
 
 ## Reja
 
