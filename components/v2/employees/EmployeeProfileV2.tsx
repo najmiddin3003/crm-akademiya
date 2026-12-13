@@ -27,6 +27,7 @@ import EmployeeTasksCard from "./EmployeeTasksCard";
 import EmployeeFaceCard from "./EmployeeFaceCard";
 import EmployeeWorkTimeCard from "./EmployeeWorkTimeCard";
 import EmployeeArchiveDialogV2 from "./EmployeeArchiveDialogV2";
+import EmployeeDetailsV2 from "./EmployeeDetailsV2";
 import EmployeePasswordDialogV2 from "./EmployeePasswordDialogV2";
 import { EmployeePlastikDialogV2, EmployeeTaxDialogV2 } from "./EmployeeTaxPlastikDialogsV2";
 import EmployeeSalaryConfigDialogV2 from "./EmployeeSalaryConfigDialogV2";
@@ -38,34 +39,22 @@ import EmployeeSalaryConfigDialogV2 from "./EmployeeSalaryConfigDialogV2";
 //      berish», «Avans berish», «⋯» (tahrir, ish haqi, soliq, plastik, parol, qo'ng'iroq,
 //      batafsil, arxiv — eski profildagi amallar);
 //   2. chapda «Guruhlar va jadval» (./EmployeeScheduleCard.tsx), ostida «Batafsil» —
-//      eski profilning tablari (tranzaksiyalar, to'lovlar, daftar, eslatma …) eski
-//      ko'rinishda (`?classic=1&tab=…`) — yangi dizaynda ular yo'q, yo'qolib qolmasin;
+//      eski profilning 11 tabi yangi dizaynda (./EmployeeDetailsV2.tsx, 92–94-qismlar:
+//      tranzaksiyalar, to'lovlar, avans/oylik/balans, to'lanmaganlar, ish soati, KPI, eslatma);
 //   3. o'ngda «Oylik · oktabr 2026» (./EmployeeSalaryCard.tsx) va «Topshiriqlar»
 //      (./EmployeeTasksCard.tsx).
 //
 // Manbalar eski profil va ro'yxat bilan bir xil: /api/hr-employees/:id (+ `account` —
 // tizim hisobi bor-yo'qligi), /api/groups (o'qituvchi/yordamchi ISMI bo'yicha — eski
 // ro'yxatdagi bog'lanish), /api/salary-runs/employees-payroll?branch=pool, /api/staff-tasks.
-// Oynalar hozircha eski (Kassa amali — yangi). Taxminlar: design/v2/SAVOLLAR.md 126–133.
+// Oynalar — yangi dizaynda. Eski profil — «⋯ → Eski ko'rinishda ochish» (`?classic=1`).
+// Taxminlar: design/v2/SAVOLLAR.md 126–133, 830–832.
 
 interface Account {
   exists: boolean;
   status: string | null;
   hasPassword: boolean;
 }
-
-/** Eski profilning tablari — «Batafsil» havolalari (EP_TABS id). */
-const DETAIL_TABS: { id: string; label: string }[] = [
-  { id: "transactions", label: "Tranzaksiyalar tarixi" },
-  { id: "student-payments", label: "O'quvchilar to'lovlari" },
-  { id: "advances", label: "Avans tarixi" },
-  { id: "salary-log", label: "Oylik tarixi" },
-  { id: "balance", label: "Balans tarixi" },
-  { id: "unpaid-payments", label: "To'lanmagan to'lovlar" },
-  { id: "work-hours", label: "Ish soati" },
-  { id: "kpi", label: "KPI" },
-  { id: "notes", label: "Eslatma" },
-];
 
 export default function EmployeeProfileV2({ id }: { id: number }) {
   const { t } = useT();
@@ -238,7 +227,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
     ...(isAdmin ? [{ key: "password", label: t("Parol"), icon: KeyRound, onSelect: () => setPasswordOpen(true) } as ActionMenuEntry] : []),
     ...(phone ? [{ key: "call", label: t("Qo'ng'iroq qilish"), icon: Phone, hint: phone, href: `tel:${phone.replace(/\s/g, "")}` } as ActionMenuEntry] : []),
     { key: "d1", divider: true },
-    { key: "classic", label: t("Batafsil — tranzaksiyalar va tarix"), icon: History, href: `/management-xodimlar/${emp.id}?classic=1` },
+    { key: "classic", label: t("Eski ko'rinishda ochish"), icon: History, href: `/management-xodimlar/${emp.id}?classic=1` },
     { key: "d2", divider: true },
     archived
       ? { key: "restore", label: t("Arxivdan chiqarish"), icon: ArchiveRestore, onSelect: () => setArchiveMode("activate") }
@@ -310,23 +299,8 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-4">
           <EmployeeScheduleCard groups={myGroups} loading={groups === null} />
-          <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-5 shadow-v2-sm" aria-label={t("Batafsil")}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-v2-section text-v2-text">{t("Batafsil")}</h2>
-              <span className="text-v2-caption text-v2-text-3">{t("eski ko'rinishda ochiladi")}</span>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {DETAIL_TABS.map((tab) => (
-                <Link
-                  key={tab.id}
-                  href={`/management-xodimlar/${emp.id}?classic=1&tab=${tab.id}`}
-                  className="inline-flex h-8 items-center rounded-v2-full border border-v2-border-strong bg-v2-surface px-3 text-v2-small font-medium text-v2-text transition-colors hover:bg-v2-surface-2"
-                >
-                  {t(tab.label)}
-                </Link>
-              ))}
-            </div>
-          </section>
+          {/* Profilda oylik/xodim o'zgarsa (finVersion) — tablar xotirasi tozalanadi. */}
+          <EmployeeDetailsV2 key={finVersion} employeeId={emp.id} name={emp.name} turi={emp.turi} payRow={pay?.row ?? null} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <EmployeeSalaryCard state={salaryState} period={period} canPayroll={canPayroll} canConfigure={!archived} onConfigure={() => setSalaryOpen(true)} />
@@ -345,7 +319,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
         </div>
       </div>
 
-      {/* Oynalar — eski (Kassa amali — yangi). */}
+      {/* Oynalar */}
       {editOpen && (
         <EmployeeFormDialogV2
           employee={emp}

@@ -4493,10 +4493,35 @@ o'chirish. Kurs kategoriyalari sahifasidagi havola endi shu yerga olib boradi (i
 
 **829. Qolgan eski oynalar** — reja
 Yangi dizayndan hali eski ko'rinishda ochiladiganlar:
-- xodim profilining «Batafsil» tablari: tranzaksiyalar, o'quvchi to'lovlari, avanslar, oylik tarixi, balans,
-  to'lanmaganlar, ish soatlari, KPI, izohlar;
+- ~~xodim profilining «Batafsil» tablari~~ — 92–94-qismlarda qilindi (830);
 - «Sozlamalar → Savdo»ning eski tablari (rang, hashtag, toifa, maydon);
 - «Sozlamalar → Umumiy»dagi «Foydalanuvchi sozlamalari».
+
+### 92–94-qismlar — Xodim profili: «Batafsil» tablari (13.12.2026)
+
+**830. «Batafsil» tablari yangi dizaynda** — qilindi
+Xodim profilidagi «Batafsil» kartasida ilgari eski profilga 9 ta havola turardi. Endi eski profilning ma'lumotli 11
+tabi shu kartaning o'zida ochiladi:
+- 92-qism: «Tranzaksiyalar tarixi» va «O'quvchilar to'lovlari» — sana, turi, guruh va o'quvchi filtri, sahifalash,
+  «Oyligiga ta'siri» va «Qoldiq keyin/oldin» ustunlari. Raqamlar eski profil bilan solishtirildi — bir xil.
+- 93-qism: «Avans tarixi», «Oylik tarixi», «Balans tarixi», «KPI». Avans va oylik ro'yxati ustida endi
+  «Jami (bekor qilinganlarsiz)» summasi bor — eskisida yo'q edi.
+- 94-qism: «To'lanmagan to'lovlar», «To'lanmagan tarixi», «Ish soati» (turniket), «O'qituvchining hisoboti»,
+  «Eslatma» (qo'shish va tasdiq bilan o'chirish).
+Tab manzilda turadi (`?tab=kpi` …), eski havolalar ham shu tabni ochadi. Har tab ma'lumotini faqat birinchi
+ochilganda so'raydi (eskisi 15 so'rovni birdaniga yuborardi). Pul ko'rsatadigan tab (Balans, KPI, avans, oylik)
+manbalaridan birortasi kelmasa — chala raqam emas, xato va «Qayta urinish» chiqadi. Eski profil — «⋯ → Eski
+ko'rinishda ochish».
+
+**831. Manbasi yo'q 5 tab ko'chirilmadi** — taxmin
+Eski profildagi «Reyting», «Qo'ng'iroqlar», «Harakatlar tarixi», «Harakatlar auditi» va «Ish soati tarixi» tablari
+hech qanday ma'lumot ko'rsatmasdi — faqat «ma'lumot yig'ilmaydi» yozuvi edi. Yangi dizaynda ular yo'q.
+*Taxmin:* ma'lumot yig'ila boshlaganda qo'shiladi.
+
+**832. Savol: «Tablarni sozlash»** — savol
+Eski profilda admin tablarni yashira oladi («Tablarni sozlash»). Yangi profil shu sozlamani hisobga oladi —
+yashirilgan tab ko'rinmaydi, hammasi yashirilgan bo'lsa hammasi ko'rinadi. Lekin sozlashning o'zi hozircha faqat
+eski profilda. Yangi dizaynda ham kerakmi?
 
 ## Reja
 

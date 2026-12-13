@@ -4,8 +4,8 @@ import { currentUiVersion } from "@/lib/uiVersionServer";
 
 // Yangi versiyada (lib/uiVersion.ts, cookie `tizimli_ui`) — yangi dizayndagi xodim profili
 // (components/v2/employees/EmployeeProfileV2.tsx, 20.10.2026: guruhlar jadvali, oylik,
-// topshiriqlar). Eski profilning tablari (tranzaksiyalar, to'lovlar, daftar, eslatma …)
-// yangi dizaynda yo'q — `?classic=1` (`&tab=…`) bilan eski ko'rinishda ochiladi.
+// topshiriqlar; 92–94-qismlar — «Batafsil»: eski profilning 11 tabi, `?tab=…` bilan ochiladi).
+// `?classic=1` (`&tab=…`) — eski profil.
 export default async function Page({
   params,
   searchParams,
