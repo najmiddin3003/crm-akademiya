@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, Copy, MessageSquare, MoreHorizontal, Pencil, Phone, Plus, TriangleAlert, Wallet } from "lucide-react";
+import { ChevronRight, CircleAlert, Copy, MessageSquare, MoreHorizontal, Pencil, Phone, Plus, TriangleAlert, Wallet } from "lucide-react";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
@@ -10,6 +10,7 @@ import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu"
 import type { PupilProfilePayload } from "@/lib/pupilProfile";
 import type { Ledger } from "./profileLedger";
 import { ageOf, borderIcon, linkBtn, phoneParts, pupilTone, toIso, ToneBadge, type ProfileFmt } from "./profileBits";
+import type { EditFocus } from "./profileTypes";
 
 // YANGI VERSIYA — O'QUVCHI SAHIFASINING CHAP KARTOCHKASI (rasm «O'quvchi sahifasi ·
 // Umumiy», 23.10.2026): avatar, ism, holat belgisi («Aktiv» / «Yangi o'quvchi» …),
@@ -30,6 +31,7 @@ export default function StudentSideCardV2({
   onPay,
   onSms,
   onEdit,
+  onCoins,
 }: {
   data: PupilProfilePayload;
   ledger: Ledger;
@@ -39,7 +41,9 @@ export default function StudentSideCardV2({
   onPay: () => void;
   onSms: () => void;
   /** Tahrirlash oynasi; `focus` — ochilganda shu bo'limga. */
-  onEdit: (focus?: "birth" | "parents") => void;
+  onEdit: (focus?: EditFocus) => void;
+  /** «Tanga» — o'quvchi hamyoni (tanga tarixi; 97-qism). */
+  onCoins: () => void;
 }) {
   const { t } = useT();
   const branch = useBranch();
@@ -117,11 +121,19 @@ export default function StudentSideCardV2({
               <div className="mt-0.5 text-v2-caption text-v2-text-3">{ledger.paymentsCount === 0 ? t("to'lov hali yo'q") : t("qarz yo'q")}</div>
             )}
           </div>
-          <div className="min-w-0 px-3 py-2.5">
+          <button
+            type="button"
+            onClick={onCoins}
+            title={t("O'quvchi hamyoni va tanga tarixi")}
+            className="group min-w-0 rounded-r-v2-md px-3 py-2.5 text-left transition-colors hover:bg-v2-surface-2 focus-visible:outline-none focus-visible:shadow-v2-focus"
+          >
             <div className="text-v2-caption text-v2-text-2">{t("Tanga")}</div>
             <div className="mt-0.5 text-[20px] font-semibold leading-7 tabular-nums text-v2-text">{fmtSum(data.coins)}</div>
-            <div className="mt-0.5 text-v2-caption text-v2-text-3">{t("gamifikatsiya")}</div>
-          </div>
+            <div className="mt-0.5 flex items-center gap-0.5 text-v2-caption text-v2-brand-text">
+              {t("Tanga tarixi")}
+              <ChevronRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
+            </div>
+          </button>
         </div>
 
         {/* Amallar */}

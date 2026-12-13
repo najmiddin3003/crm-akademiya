@@ -9,9 +9,26 @@ import type { Ledger } from "./profileLedger";
 export type ProfileTab = "umumiy" | "tolovlar" | "davomat" | "tarix";
 export const PROFILE_TABS: ProfileTab[] = ["umumiy", "tolovlar", "davomat", "tarix"];
 
-/** «⋯» oynalari (58-qism). Eski havola `?tab=sms|parol|vazifa|shartnomalar` — yangi sahifa + shu oyna ochiq. */
-export type ProfileExtra = "password" | "sms" | "tasks" | "contracts";
-export const EXTRA_OF_OLD_TAB: Record<string, ProfileExtra> = { parol: "password", sms: "sms", vazifa: "tasks", shartnomalar: "contracts" };
+/**
+ * «⋯» oynalari (58-qism) va eski profil tablarining yangi o'rni (95–98-qismlar). Eski havola `?tab=…` —
+ * yangi sahifa + shu oyna ochiq: `edit*` — «Tahrirlash» (kerakli bo'limga), `coins` — o'quvchi hamyoni
+ * (tanga tarixi), `legacy` — eski tizimdagi to'lovlar.
+ */
+export type ProfileExtra = "password" | "sms" | "tasks" | "contracts" | "edit" | "edit-crm" | "edit-address" | "coins" | "legacy";
+export const EXTRA_OF_OLD_TAB: Record<string, ProfileExtra> = {
+  parol: "password",
+  sms: "sms",
+  vazifa: "tasks",
+  shartnomalar: "contracts",
+  tahrirlash: "edit",
+  moderator: "edit-crm",
+  qarzdorlik: "edit-crm",
+  manzil: "edit-address",
+  coin: "coins",
+};
+
+/** «Tahrirlash» oynasi ochilganda fokus qo'yiladigan bo'lim. */
+export type EditFocus = "birth" | "parents" | "crm" | "address";
 
 /** «To'lov qabul qilish» oynasiga oldindan qo'yiladigan qiymatlar («Shu oyni to'lash →»). */
 export interface PayPreset {
@@ -34,5 +51,7 @@ export interface TabProps {
   onTransfer: (g: ProfileGroup) => void;
   onRemove: (g: ProfileGroup) => void;
   onReceipt: (e: ProfileEntry) => void;
+  /** «Eski tizimdagi to'lovlar (09.2026 gacha)» oynasi. */
+  onLegacy: () => void;
   goTab: (tab: ProfileTab) => void;
 }

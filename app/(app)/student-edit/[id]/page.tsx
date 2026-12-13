@@ -20,8 +20,10 @@ import { getServerT } from "@/lib/serverT";
 // ochiladi (components/v2/students/profile/StudentProfileV2.tsx, tablar `?tab=umumiy|
 // tolovlar|davomat|tarix`). Eski profil tablari yangisida bor bo'lsa — o'sha tabga
 // (`tranzaksiya` → To'lovlar, `harakatlar` → Tarix, `guruh` → Umumiy); `sms`, `parol`, `vazifa`,
-// `shartnomalar` — Umumiy + «⋯» dagi o'sha oyna ochiq (58-qism, EXTRA_OF_OLD_TAB); qolganlari
-// (`moderator`, `coin` …), `?classic=1` va buyurtma (demo) — eski sahifa.
+// `shartnomalar` — Umumiy + «⋯» dagi o'sha oyna ochiq (58-qism, EXTRA_OF_OLD_TAB). 95–98-qismlar
+// (13.12.2026): `tahrirlash`, `moderator`, `qarzdorlik`, `manzil` — «Tahrirlash» oynasi (kerakli
+// bo'limda), `coin` — o'quvchi hamyoni; ma'lumotsiz `blok`, `buyurtma`, `ltv`, `qongiroqlar` — Umumiy.
+// Eski sahifada qolgani: `shartnoma-biriktirish` (SAVOLLAR 835), `?classic=1` va buyurtma (demo).
 
 /** Eski tab kaliti → yangi sahifa tabi; yo'q — eski sahifa ochiladi. */
 const V2_TAB_OF: Record<string, string> = {
@@ -32,6 +34,11 @@ const V2_TAB_OF: Record<string, string> = {
   tranzaksiya: "tolovlar",
   harakatlar: "tarix",
   guruh: "umumiy",
+  // Eski profildagi ma'lumotsiz tablar (qo'lda yozilgan namuna ko'rsatardi) — SAVOLLAR 751, 835.
+  qongiroqlar: "umumiy",
+  blok: "umumiy",
+  buyurtma: "umumiy",
+  ltv: "umumiy",
 };
 async function orderFromPupil(id: number): Promise<Order | null> {
   if (!Number.isFinite(id)) return null;

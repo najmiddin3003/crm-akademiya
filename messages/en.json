@@ -11869,5 +11869,19 @@
   "Xodimga to'langan avanslar (Kassa → Chiqim orqali yozilgan).": "Advances paid to the employee (recorded via Cash → Expense).",
   "Xodimga to'langan oyliklar (Kassa → Chiqim orqali yozilgan).": "Salaries paid to the employee (recorded via Cash → Expense).",
   "To'lanmagan tarixi": "Unfinished payments history",
-  "O'qituvchining hisoboti": "Teacher's report"
+  "O'qituvchining hisoboti": "Teacher's report",
+  "Gamifikatsiyada toifa shundan aniqlanadi": "Used to set the gamification tier",
+  "Masalan: 21-maktab": "e.g. School No. 21",
+  "Ko'cha, uy": "Street, house",
+  "Yashash turi": "Housing",
+  "Boshqa manzillar": "Other addresses",
+  "Ish, maktab va boshqa manzillar — o'quvchi kabinetida ham ko'rinadi.": "Work, school and other addresses — also shown in the student's cabinet.",
+  "«{name}» manzilini o'chirish": "Delete address “{name}”",
+  "CRM": "CRM",
+  "Hozircha faqat saqlanadi — to'lov va qarz hisobiga ta'sir qilmaydi.": "Stored only for now — does not affect payments or debt calculation.",
+  "Eski tizimdagi to'lovlar": "Payments in the old system",
+  "Edutizimdan ko'chirilgan arxiv (09.2026 gacha) — faqat ko'rish uchun: balansga, kassaga va hisobotlarga qo'shilmaydi.": "Archive imported from Edutizim (before 09.2026) — view only: not added to the balance, cash desks or reports.",
+  "Eski tizimda to'lov topilmadi": "No payments found in the old system",
+  "Oxirgi {n} ta yozuv ko'rsatilgan": "Showing the latest {n} records",
+  "O'quvchi hamyoni va tanga tarixi": "Student wallet and coin history"
 }

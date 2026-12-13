@@ -297,7 +297,7 @@ function MonthsGrid({ ledger, fmt, canPay, onPay }: TabProps) {
 
 /* ── To'lovlar tarixi ─────────────────────────────────────────────── */
 
-function HistoryTable({ data, fmt, onReceipt, since }: TabProps & { since: string }) {
+function HistoryTable({ data, fmt, onReceipt, onLegacy, since }: TabProps & { since: string }) {
   const { t } = useT();
   const [gf, setGf] = useState("all");
   const [limit, setLimit] = useState(PAGE);
@@ -420,9 +420,9 @@ function HistoryTable({ data, fmt, onReceipt, since }: TabProps & { since: strin
       {data.legacyCount > 0 && (
         <div className="border-t border-v2-border px-4 py-2.5 text-v2-caption text-v2-text-2">
           {t("Eski tizimdagi to'lovlar (09.2026 gacha): {n} ta.", { n: data.legacyCount })}{" "}
-          <Link href={`/student-edit/${data.pupil.id}?src=list&classic=1&tab=tranzaksiya`} className="font-medium text-v2-brand-text underline-offset-2 hover:underline">
-            {t("Eski ko'rinishda ochish")}
-          </Link>
+          <button type="button" onClick={onLegacy} className="font-medium text-v2-brand-text underline-offset-2 hover:underline">
+            {t("Ko'rish")}
+          </button>
         </div>
       )}
     </Card>

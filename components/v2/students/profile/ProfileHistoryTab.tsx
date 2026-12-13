@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { History } from "lucide-react";
-import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import ActivityList from "./ActivityList";
 import { ACTIVITY_FILTER, type ActivityFilter, type ActivityItem } from "./profileActivity";
@@ -16,7 +15,7 @@ import type { TabProps } from "./profileTypes";
 
 const PAGE = 40;
 
-export default function ProfileHistoryTab({ data, activity, fmt }: TabProps) {
+export default function ProfileHistoryTab({ data, activity, fmt, onLegacy }: TabProps) {
   const { t } = useT();
   const [filter, setFilter] = useState<ActivityFilter>("all");
   const [limit, setLimit] = useState(PAGE);
@@ -82,9 +81,9 @@ export default function ProfileHistoryTab({ data, activity, fmt }: TabProps) {
           <>
             {" "}
             {t("Eski tizimdagi to'lovlar (09.2026 gacha): {n} ta.", { n: data.legacyCount })}{" "}
-            <Link href={`/student-edit/${data.pupil.id}?src=list&classic=1&tab=tranzaksiya`} className="font-medium text-v2-brand-text underline-offset-2 hover:underline">
-              {t("Eski ko'rinishda ochish")}
-            </Link>
+            <button type="button" onClick={onLegacy} className="font-medium text-v2-brand-text underline-offset-2 hover:underline">
+              {t("Ko'rish")}
+            </button>
           </>
         )}
       </div>

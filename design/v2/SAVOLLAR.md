@@ -4523,6 +4523,43 @@ Eski profilda admin tablarni yashira oladi («Tablarni sozlash»). Yangi profil 
 yashirilgan tab ko'rinmaydi, hammasi yashirilgan bo'lsa hammasi ko'rinadi. Lekin sozlashning o'zi hozircha faqat
 eski profilda. Yangi dizaynda ham kerakmi?
 
+### 95–98-qismlar — O'quvchi kartasi: qolgan eski tablar (13.12.2026)
+
+**833. Eski kartaning tablari yangi dizaynda** — qilindi
+O'quvchi kartasining eski tablari endi yangi sahifada. Eski havolalar (`?tab=…`) ham yangisini ochadi:
+- 95-qism: «Tahrirlash» oynasi to'liq bo'ldi. Ilgari unda faqat ism, telefon, tug'ilgan sana, kategoriya va
+  ota-ona bor edi. Endi qo'shilgan bo'limlar:
+  - «O'qish»: sinf, dars vaqti, o'qish tili, to'lov sanasi, o'qish joyi, maqsadidagi universitet;
+  - ota-onaning ish joyi;
+  - «CRM»: moderator, qarzdorlik limiti, marketing so'rovnomasi, teglar, izoh.
+  Eski «Moderatorni tahrirlash» va «Qarzdorlik limiti» tablari shu oynani CRM bo'limida ochadi.
+- 96-qism: «Manzil» bo'limi shu oynada. Unda mahalla, uy manzili, mo'ljal, yashash turi («O'quvchilar
+  manzillari» sahifasidagi oyna bilan bir xil) va eski tabdagi «boshqa manzillar» ro'yxati (qo'shish, o'chirish)
+  bor. Eski tabdagi soxta xarita olib tashlandi.
+- 97-qism: chap kartadagi «Tanga» katagi bosiladigan bo'ldi. U o'quvchi hamyonini ochadi: tanga tarixi,
+  filtrlar, bekor qilish va istaklar.
+- 98-qism: «Eski tizimdagi to'lovlar (09.2026 gacha)» havolasi endi eski kartaga o'tkazmaydi, o'z oynasini
+  ochadi. Oynada jadval bor: sana, summa, to'lov turi, nomi, izoh, qabul qilgan, holati. Ustida
+  «Jami (bekor qilinganlarsiz)» summasi turadi. Bu yozuvlarni faqat ko'rish mumkin.
+Tahrirlashda faqat o'zgargan maydonlar yuboriladi. Tegilmagan telefon bazadagi shaklida qoladi.
+
+**834. Savol: qarzdorlik limiti nimaga ta'sir qilishi kerak?** — savol
+«Qarzdorlik limiti» eski kartada ham, yangisida ham faqat saqlanadi. U hech qayerda hisobga olinmaydi:
+to'lov oynasi, qarzdorlar ro'yxati va SMS eslatmalar unga qaramaydi. Oynada buni ochiq yozdik: «Hozircha faqat
+saqlanadi». Limit nima qilishi kerak? Variantlar: limitdan oshgan qarzdorni ro'yxatda ajratib ko'rsatish yoki
+darsga kiritishni to'xtatish.
+
+**835. «Blok», «Buyurtma», «LTV» olib tashlandi; «Shartnoma biriktirish» hozircha eski** — taxmin
+Eski kartadagi «Blok xolatini tekshirish», «Buyurtma» va «LTV» tablari hech qanday ma'lumot o'qimasdi, qo'lda
+yozilgan namunani ko'rsatardi. Yangi dizaynda ular yo'q, eski havolasi «Umumiy»ni ochadi.
+«Shartnoma biriktirish» (shablon ko'rinishi) hozircha faqat eski kartada (`?tab=shartnoma-biriktirish`).
+*Taxmin:* keyingi qismlardan birida «Shartnomalar» oynasiga qo'shiladi.
+
+**836. Eski to'lovlar arxivi filial bilan cheklandi** — qilindi
+`/api/legacy-entries` ilgari o'quvchi id'si bo'yicha hech qanday tekshiruvsiz javob berardi. Id'ni qo'lda yozib,
+boshqa filial o'quvchisining eski to'lovlarini ko'rish mumkin edi. Endi o'quvchi kartasi bilan bir xil
+qoida ishlaydi: boshqa filialning o'quvchisi uchun «O'quvchi topilmadi» qaytadi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

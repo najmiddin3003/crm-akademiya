@@ -19,6 +19,8 @@ import {
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
+import WalletDrawerV2 from "@/components/v2/gamification/WalletDrawerV2";
+import { useGamToastV2 } from "@/components/v2/gamification/gamBits";
 import GroupPickerDialogV2 from "@/components/v2/groups/GroupPickerDialogV2";
 import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
@@ -34,13 +36,14 @@ import type { StudentRow } from "@/lib/studentsData";
 import { buildActivity } from "./profileActivity";
 import { pupilTone, useProfileFmt } from "./profileBits";
 import { buildLedger } from "./profileLedger";
-import { PROFILE_TABS, type PayPreset, type ProfileExtra, type ProfileTab, type TabProps } from "./profileTypes";
+import { PROFILE_TABS, type EditFocus, type PayPreset, type ProfileExtra, type ProfileTab, type TabProps } from "./profileTypes";
 import { useStudentProfile } from "./useStudentProfile";
 import ProfileAttendanceTab from "./ProfileAttendanceTab";
 import ProfileHistoryTab from "./ProfileHistoryTab";
 import ProfileOverviewTab from "./ProfileOverviewTab";
 import ProfilePaymentsTab from "./ProfilePaymentsTab";
 import StudentEditDialogV2 from "./StudentEditDialogV2";
+import LegacyPaymentsDialogV2 from "./LegacyPaymentsDialogV2";
 import ProfileContractsDialogV2 from "./ProfileContractsDialogV2";
 import ProfilePasswordDialogV2 from "./ProfilePasswordDialogV2";
 import ProfileRemindersDialogV2 from "./ProfileRemindersDialogV2";
@@ -67,13 +70,29 @@ import StudentSideCardV2 from "./StudentSideCardV2";
 // (./ProfilePasswordDialogV2), SMS tarixi (./ProfileSmsDialogV2), Vazifalar (./ProfileRemindersDialogV2),
 // Shartnomalar (./ProfileContractsDialogV2 — faqat Moliya → Shartnomalar ruxsati bilan). «Qo'ng'iroqlar
 // tarixi» olib tashlandi: eski tab hech qanday ma'lumot o'qimas, doim «topilmadi» derdi (SAVOLLAR 751).
-// Qolgan eski tablar (moderator, qarzdorlik limiti, coin, LTV …) — «Eski ko'rinishda ochish».
+//
+// Qolgan eski tablar (95–98-qismlar, 13.12.2026):
+//   • «Tahrirlash», «Moderatorni tahrirlash», «Qarzdorlik limiti», «Manzil» — hammasi «Tahrirlash»
+//     oynasida (./StudentEditDialogV2; eski havola kerakli bo'limni ochadi);
+//   • «Coin» — chap kartadagi «Tanga» katagi: o'quvchi hamyoni va tanga tarixi (gamification/WalletDrawerV2);
+//   • «Tranzaksiya»dagi eski tizim to'lovlari — «Eski tizimdagi to'lovlar» oynasi (./LegacyPaymentsDialogV2);
+//   • «Blok», «Buyurtma», «LTV» — olib tashlandi: eski tablar hech qanday ma'lumot o'qimas, qo'lda yozilgan
+//     namunani ko'rsatardi. «Shartnoma biriktirish» — hozircha eski ko'rinishda (ikkalasi — SAVOLLAR 835).
+
+/** Eski «tahrirlash / moderator / qarzdorlik / manzil» havolasi — «Tahrirlash» oynasi, kerakli bo'limda. */
+function editOfExtra(x: ProfileExtra | undefined): { focus?: EditFocus } | null {
+  if (x === "edit") return {};
+  if (x === "edit-crm") return { focus: "crm" };
+  if (x === "edit-address") return { focus: "address" };
+  return null;
+}
 
 export default function StudentProfileV2({ id, initialTab, initialExtra }: { id: number; initialTab?: string; initialExtra?: ProfileExtra }) {
   const { t } = useT();
   const router = useRouter();
   const fmt = useProfileFmt();
   const { showSuccess, showError } = useToast();
+  const gamToast = useGamToastV2();
   const canPay = useCanOpen("/finance-cash");
   const canGroups = useCanOpen("/groups");
   const canContracts = useCanOpen("/finance-fin-contract");
@@ -86,9 +105,9 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
   const [addOpen, setAddOpen] = useState(false);
   const [moveFrom, setMoveFrom] = useState<ProfileGroup | null>(null);
   const [removeFrom, setRemoveFrom] = useState<ProfileGroup | null>(null);
-  const [edit, setEdit] = useState<{ focus?: "birth" | "parents" } | null>(null);
+  const [edit, setEdit] = useState<{ focus?: EditFocus } | null>(() => editOfExtra(initialExtra));
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [extra, setExtra] = useState<ProfileExtra | null>(initialExtra ?? null);
+  const [extra, setExtra] = useState<ProfileExtra | null>(() => (initialExtra && !editOfExtra(initialExtra) ? initialExtra : null));
   const [busy, setBusy] = useState(false);
 
   const data = state.kind === "ok" ? state.data : null;
@@ -96,12 +115,19 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
   const activity = useMemo(() => (data ? buildActivity(data) : []), [data]);
 
   // Eski havoladan (`?tab=sms` …) ochilgan oyna yopilganda manzildan `tab` olib tashlanadi — yangilansa qayta ochilmasin.
-  const closeExtra = useCallback(() => {
-    setExtra(null);
+  const dropOldTab = useCallback(() => {
     const url = new URL(window.location.href);
     if (!PROFILE_TABS.includes(url.searchParams.get("tab") as ProfileTab)) url.searchParams.delete("tab");
     window.history.replaceState(null, "", `${url.pathname}${url.search}`);
   }, []);
+  const closeExtra = useCallback(() => {
+    setExtra(null);
+    dropOldTab();
+  }, [dropOldTab]);
+  const closeEdit = useCallback(() => {
+    setEdit(null);
+    dropOldTab();
+  }, [dropOldTab]);
 
   const goTab = useCallback((next: ProfileTab) => {
     setTab(next);
@@ -213,6 +239,7 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
     onTransfer: (g) => setMoveFrom(g),
     onRemove: (g) => setRemoveFrom(g),
     onReceipt: (e: ProfileEntry) => openReceipt({ entryId: e.id, cashboxId: e.cashboxId, cashboxName: e.cashboxName, pupilId: p.id }),
+    onLegacy: () => setExtra("legacy"),
     goTab,
   };
 
@@ -246,6 +273,7 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
             onPay={() => setPay({})}
             onSms={() => setSmsOpen(true)}
             onEdit={(focus) => setEdit({ focus })}
+            onCoins={() => setExtra("coins")}
           />
         </div>
 
@@ -401,7 +429,9 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
           }}
         />
       )}
-      {edit && <StudentEditDialogV2 pupil={p} focus={edit.focus} onClose={() => setEdit(null)} onSaved={reload} />}
+      {edit && <StudentEditDialogV2 pupil={p} focus={edit.focus} onClose={closeEdit} onSaved={reload} />}
+      {extra === "coins" && <WalletDrawerV2 pupilId={p.id} onClose={closeExtra} onChanged={reload} toast={gamToast} />}
+      {extra === "legacy" && <LegacyPaymentsDialogV2 pupilId={p.id} name={name} onClose={closeExtra} />}
       {extra === "password" && <ProfilePasswordDialogV2 pupilId={p.id} name={name} phone={p.phone} onClose={closeExtra} />}
       {extra === "sms" && <ProfileSmsDialogV2 name={name} onClose={closeExtra} onSend={() => setSmsOpen(true)} />}
       {extra === "tasks" && <ProfileRemindersDialogV2 name={name} moderator={p.moderator} onClose={closeExtra} />}

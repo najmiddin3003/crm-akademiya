@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
+import { getBranchScope, withPupilBranch } from "@/lib/branchScope";
 import { LEGACY_COLLECTION, type LegacyEntry } from "@/lib/legacyEntries";
 
 // GET /api/legacy-entries?pupilId=<n> — o'quvchining EDUTIZIMDAGI eski
@@ -32,7 +33,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "pupilId kerak" }, { status: 400 });
   }
 
+  // FILIAL QAMROVI (13.12.2026, 98-qism, SAVOLLAR 836): boshqa filialning o'quvchisi — «topilmadi», /api/pupils/:id/profile
+  // bilan bir xil qoida. Ilgari id'ni qo'lda yozib istalgan o'quvchining arxivini o'qish mumkin edi.
+  const scope = await getBranchScope();
+  if (!scope) return NextResponse.json({ ok: false, error: "Tizimga kirmagansiz" }, { status: 401 });
   const db = await ensureIndexes();
+  const pupil = await db.collection("pupils").findOne(withPupilBranch({ id: pupilId }, scope), { projection: { _id: 1 } });
+  if (!pupil) return NextResponse.json({ ok: false, error: "O'quvchi topilmadi" }, { status: 404 });
   const rows = await db
     .collection(LEGACY_COLLECTION)
     .find({ pupilId }, { projection: { _id: 0 } })

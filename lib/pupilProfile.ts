@@ -116,12 +116,37 @@ export interface PupilProfilePayload {
     fatherPhone: string;
     motherName: string;
     motherPhone: string;
+    // «Tahrirlash» oynasining qolgan maydonlari (95–96-qismlar; eski profilning «Tahrirlash»,
+    // «Moderator», «Qarzdorlik limiti» va «Manzil» tablari).
+    email: string;
+    tags: string;
+    lessonTime: string;
+    /** Sinf 1–11 (gamifikatsiya toifasi); yo'q — null. */
+    grade: number | null;
+    /** O'quvchining pul to'lash sanasi ("YYYY-MM-DD" yoki bo'sh). */
+    paymentDate: string;
+    language: string;
+    survey: string;
+    targetUniversity: string;
+    fatherWork: string;
+    motherWork: string;
+    address: string;
+    studyPlace: string;
+    note: string;
+    /** Qarzdorlik limiti; yo'q — 0. Hozircha hech qayerda hisobga olinmaydi (SAVOLLAR 834). */
+    debtLimit: number;
+    mahalla: string;
+    addressLandmark: string;
+    /** "" | "Doimiy" | "Ijara". */
+    housing: string;
+    /** Eski «Manzil» tabidagi ro'yxat (o'quvchi kabinetida ko'rinadi). */
+    addresses: { id: number; name: string; type: string }[];
   };
   /** Tanga (gamifikatsiya hamyoni); hamyon yo'q — 0. */
   coins: number;
   groups: ProfileGroup[];
   entries: ProfileEntry[];
-  /** Eski tizim (edutizim) arxividagi to'lovlar soni — eski ko'rinishda ochiladi. */
+  /** Eski tizim (edutizim) arxividagi to'lovlar soni — «Eski tizimdagi to'lovlar» oynasi (98-qism). */
   legacyCount: number;
   marks: ProfileMark[];
 }
