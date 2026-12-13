@@ -4453,6 +4453,51 @@ Lokal kompyuterda AI kaliti yo'q — javob yozish sinalmadi, faqat ko'rinish tek
 814-savolga javob: hozircha ranglar almashtirildi xolos. 514-banddagi to'liq qayta chizish (yangi sarlavha, javobdagi
 jadvallar, «Manba» qatori, yon panel) hali ochiq. Qilamizmi?
 
+### 88-qism — «Sovg'a byudjeti» (13.12.2026)
+
+**823. Sovg'a byudjeti** — qilindi
+Sozlamalar → Gamifikatsiya → «Sovg'a byudjeti» endi yangi dizaynda (ilgari menyudan eski tab ochilardi). Har filial
+uchun oylik chegara, shu oy berilgan buyumlar tannarxi va qoldiq. Qoldiq manfiy bo'lsa qizil. Maydondan chiqqanda
+yoki Enter bosilganda saqlanadi, bo'sh qoldirilsa — cheklanmagan. Ishlashi eskisidek.
+
+### 89-qism — Hamkorlar va 3-shaxslarni tahrirlash (13.12.2026)
+
+**824. Hamkorlar sahifasida tahrirlash va o'chirish** — qilindi
+«Hamkorlar va 3-shaxslar» sahifasida har qatorda «Tahrirlash» va «O'chirish» tugmalari bor. Ilgari bu ish eski tabda
+edi. Ulush kasr bo'lishi mumkin (12,5%). Tahrirlashda «Qolgan ulush» shu hamkorning ulushini hisobga oladi. Eski
+`/settings-finance?tab=partners` va `?tab=third-persons` manzillari direktorni yangi sahifaga o'tkazadi.
+
+**825. Savol: direktor bo'lmagan xodim** — savol
+Yangi sahifa faqat direktor uchun. Ilgari ro'yxatni «Sozlamalar → Moliya» ruxsati bor xodim ham tahrirlay olardi. Unga
+eski tab qoldirildi. Bu ro'yxatlar ham faqat direktorniki bo'lsinmi yoki shunday qolsinmi?
+
+### 90-qism — Soliqlar va foiz darajalarini tahrirlash (13.12.2026)
+
+**826. Oylik va soliq sahifasida tahrirlash** — qilindi
+«Oylik va soliq» sahifasidagi «Soliq va ushlanmalar» hamda «Foiz darajalari» kartalarida qo'shish, tahrirlash va
+o'chirish bor. Soliq oynasida turi tanlanadi (Foiz yoki Aniq summa), mos maydon ko'rinadi, holati Faol/Nofaol. Foiz
+0 dan katta va 100 dan oshmasligi tekshiriladi. Eski `?tab=tax` va `?tab=monthly` manzillari direktorni shu
+sahifaga o'tkazadi.
+
+**827. Savol: foiz darajasi nomi bilan bog'langan** — savol
+Xodim kartasidagi «Oladigan foizi» darajaga NOMI bilan bog'langan. Darajaning nomini o'zgartirsangiz yoki uni
+o'chirsangiz, shu xodimlarning foizi topilmay qoladi. Eski tabda ham shunday edi. Endi oyna va o'chirish tasdig'ida
+ogohlantirish bor. Nom o'zgarganda xodim kartalari ham avtomatik yangilansinmi yoki xodimi bor darajani o'chirish
+taqiqlansinmi?
+
+### 91-qism — «O'quvchi toifalari» (13.12.2026)
+
+**828. O'quvchi toifalari** — qilindi
+O'quvchi kartasidagi «Kategoriya» ro'yxati (`/edu-category?tab=oquvchi`) yangi dizaynda: qo'shish, tahrirlash,
+o'chirish. Kurs kategoriyalari sahifasidagi havola endi shu yerga olib boradi (ilgari «eski ko'rinish» edi).
+
+**829. Qolgan eski oynalar** — reja
+Yangi dizayndan hali eski ko'rinishda ochiladiganlar:
+- xodim profilining «Batafsil» tablari: tranzaksiyalar, o'quvchi to'lovlari, avanslar, oylik tarixi, balans,
+  to'lanmaganlar, ish soatlari, KPI, izohlar;
+- «Sozlamalar → Savdo»ning eski tablari (rang, hashtag, toifa, maydon);
+- «Sozlamalar → Umumiy»dagi «Foydalanuvchi sozlamalari».
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

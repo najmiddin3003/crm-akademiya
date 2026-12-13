@@ -26,8 +26,8 @@ import PriceDialogV2, { money } from "./PriceDialogV2";
 //     Narx qoidasi Qarzdorlar hisoboti bilan bitta (lib/coursePrice.ts).
 //   • «Guruh» — shu filial (1+2 hovuzi bilan) tirik guruhlari, narxi shu qatordan kelganlari.
 //   • Narxni o'zgartirish — faqat admin; tarix yo'qligi oynada ochiq aytiladi (SAVOLLAR 271).
-//   • O'quvchi kartasidagi «Kategoriya» (`edu_categories`) — BOSHQA ro'yxat, eski
-//     ko'rinishda qoldi (pastdagi havola, `?tab=` — sahifa eski versiyaga tushadi).
+//   • O'quvchi kartasidagi «Kategoriya» (`edu_categories`) — BOSHQA ro'yxat:
+//     «O'quvchi toifalari» (91-qism, StudentCategoriesV2.tsx; pastdagi havola, `?tab=oquvchi`).
 
 interface CategoriesData {
   ok: true;
@@ -388,7 +388,7 @@ export default function CategoriesV2() {
                 })}{" "}
                 {t("O'quvchi kartasidagi «Kategoriya» — boshqa ro'yxat:")}{" "}
                 <Link href="/edu-category?tab=oquvchi" className="font-semibold text-v2-brand-text underline-offset-2 hover:underline">
-                  {t("o'quvchi toifalari (eski ko'rinish)")}
+                  {t("o'quvchi toifalari")}
                 </Link>
               </span>
             </p>

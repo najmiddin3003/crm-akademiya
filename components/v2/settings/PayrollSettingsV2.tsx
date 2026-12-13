@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, Calculator, Check, CirclePlus, Loader2, Percent, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Calculator, Check, CirclePlus, Loader2, Pencil, Percent, Plus, Wallet, X } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
+import { useToast } from "@/components/ui/Toast";
+import V2Confirm from "@/components/v2/form/V2Confirm";
+import ListItemDialogV2, { TOGGLE_ON, type ListField } from "@/components/v2/settings/ListItemDialogV2";
 import { Avatar, NoticeBar, TH, fmtNum } from "@/components/v2/students/lists/listKit";
 import { useReportData } from "@/components/v2/reports/reportHooks";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
@@ -14,6 +17,12 @@ import type { PayrollExample, PayrollKind, PayrollSettingsRow } from "@/lib/payr
 // shu oydagi hisobi va hisoblash qoidalari. Sahifa faqat KO'RSATADI — raqamlar Oylik chiqarish bilan bir xil
 // hisobdan (/api/payroll-settings → lib/payrollSettings.ts). Qoidalar tizimda qat'iy — rasmdagi tugmachalar o'rniga
 // «tizim qoidasi» belgisi (SAVOLLAR 520).
+//
+// 90-qism (13.12.2026): soliqlar va foiz darajalarini qo'shish/tahrirlash/o'chirish shu sahifada (ilgari eski
+// /settings-finance?tab=tax|monthly tablarida). Yozuv — umumiy /api/settings-lists (kind taxes | monthly-percents).
+// DIQQAT: xodim kartasidagi «Oladigan foizi» darajaga NOMI bilan bog'langan (lib/payrollSources.ts →
+// resolvePercent). Daraja nomini o'zgartirish yoki o'chirish shu xodimlarning foizini yo'qotadi — oyna va
+// tasdiqda ogohlantiriladi. Soliqda faqat tanlangan turdagi qiymat (foiz yoki summa) yuboriladi.
 
 type Data = {
   ok: true;
@@ -30,6 +39,53 @@ type Data = {
 const KIND_LABEL: Record<PayrollKind, string> = { foiz: "Tushumdan foiz", fixed: "Oklad", mixed: "Oklad + foiz" };
 const KIND_TONE: Record<PayrollKind, string> = { foiz: "bg-v2-brand-bg text-v2-brand", fixed: "bg-v2-surface-2 text-v2-text-2", mixed: "bg-v2-info-bg text-v2-info" };
 const TURI: Record<string, string> = { teacher: "Ustoz", moderator: "Moderator", admin: "Admin", staff: "Xodim" };
+
+type Tier = Data["tiers"][number];
+type Tax = Data["taxes"][number];
+
+const TAX_FIELDS: ListField[] = [
+  { key: "name", label: "Soliq nomi", kind: "text", placeholder: "Masalan: Daromad solig'i", max: 60 },
+  {
+    key: "taxType",
+    label: "Turi",
+    kind: "segment",
+    options: [
+      { value: "Foiz", label: "Foiz" },
+      { value: "Aniq summa", label: "Aniq summa" },
+    ],
+  },
+  { key: "percent", label: "Foiz, %", kind: "percent", hint: "Hisoblangan oylikdan ushlanadi", when: { key: "taxType", is: "Foiz" } },
+  { key: "amount", label: "Aniq summa", kind: "money", hint: "Har oy oylikdan ushlanadi", when: { key: "taxType", is: "Aniq summa" } },
+  { key: "active", label: "Holati", kind: "toggle" },
+];
+const TIER_FIELDS: ListField[] = [
+  { key: "name", label: "Foiz nomi", kind: "text", placeholder: "Masalan: Yashil", max: 40 },
+  { key: "percent", label: "Foiz, %", kind: "percent", hint: "Tushumdan oladigan ulushi" },
+];
+
+const ROW_BTN = "flex size-8 shrink-0 items-center justify-center rounded-v2-sm text-v2-text-2 hover:bg-v2-surface-2 hover:text-v2-text";
+
+function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="flex shrink-0">
+      <button type="button" onClick={onEdit} aria-label={`${name} — ${t("Tahrirlash")}`} title={t("Tahrirlash")} className={ROW_BTN}>
+        <Pencil className="size-4" aria-hidden />
+      </button>
+      <button type="button" onClick={onDelete} aria-label={`${name} — ${t("O'chirish")}`} title={t("O'chirish")} className={ROW_BTN}>
+        <X className="size-4" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+function AddLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="mt-2 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
+      <Plus className="size-3.5" aria-hidden /> {label}
+    </button>
+  );
+}
 
 function Card({ icon: Icon, title, sub, children, aside }: { icon: typeof Wallet; title: string; sub?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
@@ -65,7 +121,20 @@ export default function PayrollSettingsV2() {
   const { t } = useT();
   const fmt = useProfileFmt();
   const [exampleId, setExampleId] = useState<number | null>(null);
-  const { data: d, error } = useReportData<Data>(`/api/payroll-settings${exampleId ? `?example=${exampleId}` : ""}`);
+  const { showSuccess, showError } = useToast();
+  const { data: d, error, reload } = useReportData<Data>(`/api/payroll-settings${exampleId ? `?example=${exampleId}` : ""}`);
+  const [taxEdit, setTaxEdit] = useState<Tax | "new" | null>(null);
+  const [tierEdit, setTierEdit] = useState<Tier | "new" | null>(null);
+  const [del, setDel] = useState<{ kind: "taxes"; item: Tax } | { kind: "monthly-percents"; item: Tier } | null>(null);
+  async function remove(kind: string, id: number) {
+    const r = await fetch(`/api/settings-lists/${id}?kind=${kind}`, { method: "DELETE" })
+      .then((y) => y.json())
+      .catch(() => null);
+    setDel(null);
+    if (!r?.ok) return showError(t(r?.error || "O'chirib bo'lmadi"));
+    showSuccess(t("O'chirildi"));
+    reload();
+  }
   const [kind, setKind] = useState<PayrollKind | "all">("all");
   const [showAll, setShowAll] = useState(false);
 
@@ -222,13 +291,12 @@ export default function PayrollSettingsV2() {
                     <div className="text-v2-small text-v2-text-2">{x.active ? t("{n} xodimga biriktirilgan", { n: x.staff }) : t("O'chirilgan")}</div>
                   </div>
                   <span className="rounded-v2-sm border border-v2-border px-2 py-1 font-semibold tabular-nums text-v2-text">{x.type === "percent" ? `${x.value}%` : fmtNum(x.value)}</span>
+                  <RowActions name={x.name} onEdit={() => setTaxEdit(x)} onDelete={() => setDel({ kind: "taxes", item: x })} />
                 </li>
               ))}
               {!d.taxes.length && <li className="py-4 text-center text-v2-small text-v2-text-3">{t("Soliq qo'shilmagan")}</li>}
             </ul>
-            <Link href="/settings-finance?tab=tax" className="mt-2 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
-              {t("Soliqlarni tahrirlash")} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
+            <AddLink label={t("Soliq qo'shish")} onClick={() => setTaxEdit("new")} />
           </section>
           {ex && (
             <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-4 shadow-v2-sm">
@@ -257,16 +325,68 @@ export default function PayrollSettingsV2() {
                   <span className="min-w-0 flex-1 truncate text-v2-text">{x.name}</span>
                   <span className="text-v2-small text-v2-text-2">{t("{n} xodim", { n: x.staff })}</span>
                   <span className="w-12 text-right font-semibold tabular-nums text-v2-text">{x.percent}%</span>
+                  <RowActions name={x.name} onEdit={() => setTierEdit(x)} onDelete={() => setDel({ kind: "monthly-percents", item: x })} />
                 </li>
               ))}
               {!d.tiers.length && <li className="py-4 text-center text-v2-small text-v2-text-3">{t("Daraja qo'shilmagan")}</li>}
             </ul>
-            <Link href="/settings-finance?tab=monthly" className="mt-2 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
-              {t("Darajalarni tahrirlash")} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
+            <AddLink label={t("Daraja qo'shish")} onClick={() => setTierEdit("new")} />
           </section>
         </div>
       </div>
+      {taxEdit && (
+        <ListItemDialogV2
+          kind="taxes"
+          id={taxEdit === "new" ? undefined : taxEdit.id}
+          title={taxEdit === "new" ? t("Soliq qo'shish") : t("Soliqni tahrirlash")}
+          subtitle={taxEdit !== "new" && taxEdit.staff > 0 ? t("{n} xodimga biriktirilgan — o'zgarish keyingi oylik hisobida qo'llanadi", { n: taxEdit.staff }) : t("Xodim kartasida biriktiriladi")}
+          fields={TAX_FIELDS}
+          initial={
+            taxEdit === "new"
+              ? { name: "", taxType: "Foiz", percent: "", amount: "", active: TOGGLE_ON }
+              : {
+                  name: taxEdit.name,
+                  taxType: taxEdit.type === "amount" ? "Aniq summa" : "Foiz",
+                  percent: taxEdit.type === "percent" ? String(taxEdit.value) : "",
+                  amount: taxEdit.type === "amount" ? String(taxEdit.value) : "",
+                  active: taxEdit.active ? TOGGLE_ON : "0",
+                }
+          }
+          onClose={() => setTaxEdit(null)}
+          onDone={reload}
+        />
+      )}
+      {tierEdit && (
+        <ListItemDialogV2
+          kind="monthly-percents"
+          id={tierEdit === "new" ? undefined : tierEdit.id}
+          title={tierEdit === "new" ? t("Daraja qo'shish") : t("Darajani tahrirlash")}
+          subtitle={
+            tierEdit !== "new" && tierEdit.staff > 0
+              ? t("{n} xodim kartasi shu darajaga NOMI bilan bog'langan: nomini o'zgartirsangiz, ularning foizi yo'qoladi. Foizni o'zgartirish ularning oyligiga darhol ta'sir qiladi.", { n: tierEdit.staff })
+              : t("Xodim kartasidagi «Oladigan foizi» shu ro'yxatdan tanlanadi")
+          }
+          fields={TIER_FIELDS}
+          initial={tierEdit === "new" ? { name: "", percent: "" } : { name: tierEdit.name, percent: String(tierEdit.percent) }}
+          onClose={() => setTierEdit(null)}
+          onDone={reload}
+        />
+      )}
+      {del && (
+        <V2Confirm
+          title={del.kind === "taxes" ? t("Soliqni o'chirasizmi?") : t("Darajani o'chirasizmi?")}
+          body={
+            del.item.staff > 0
+              ? del.kind === "taxes"
+                ? t("«{n}» {k} xodimga biriktirilgan. O'chirilsa, ularning oyligidan endi ushlanmaydi.", { n: del.item.name, k: del.item.staff })
+                : t("«{n}» darajasida {k} xodim bor. O'chirilsa, ularning kartasidagi foiz topilmay qoladi — avval boshqa darajaga o'tkazing.", { n: del.item.name, k: del.item.staff })
+              : t("«{n}» ro'yxatdan olib tashlanadi.", { n: del.item.name })
+          }
+          confirmLabel={t("O'chirish")}
+          onConfirm={() => void remove(del.kind, del.item.id)}
+          onCancel={() => setDel(null)}
+        />
+      )}
     </div>
   );
 }

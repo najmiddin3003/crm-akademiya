@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
 import SettingsSectionPage from "@/components/settings/SettingsSectionPage";
 import CashboxSettingsV2 from "@/components/v2/settings/CashboxSettingsV2";
 import PaymentMethodsV2 from "@/components/v2/settings/PaymentMethodsV2";
 import SettingsFrameV2 from "@/components/v2/settings/SettingsFrameV2";
+import { getBranchScope } from "@/lib/branchScope";
 import { currentUiVersion } from "@/lib/uiVersionServer";
 
 // YANGI VERSIYA (13.11.2026, 24-qism): «Sozlamalar → Moliya»:
@@ -10,9 +12,22 @@ import { currentUiVersion } from "@/lib/uiVersionServer";
 //     alohida va o'zgarmagan.
 //   • `?tab=payment-methods` — To'lov turlari (tartib, holat, qabul qilgan kassalar) —
 //     components/v2/settings/PaymentMethodsV2.tsx.
+//   • 89–90-qism (13.12.2026): `?tab=partners|third-persons` → /settings-partners, `?tab=tax|monthly` →
+//     /settings-payroll — u yerda endi qo'shish/tahrirlash/o'chirish bor. Faqat DIREKTORGA: ikkala yangi
+//     sahifa faqat direktor uchun (/api/partners-overview, /api/payroll-settings → isAdmin), ro'yxatni esa
+//     `/settings-finance` ruxsati bor xodim ham tahrirlay olardi — unga eski tab qoladi. `?classic=1` — eski tab.
 // Qolgan tablar va eski versiya — eski sahifa (unda `cashboxes` tabi yo'q — birinchi tab ochiladi).
-export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab } = await searchParams;
+const MOVED: Record<string, string> = {
+  partners: "/settings-partners",
+  "third-persons": "/settings-partners",
+  tax: "/settings-payroll",
+  monthly: "/settings-payroll",
+};
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; classic?: string }> }) {
+  const { tab, classic } = await searchParams;
+  const to = tab ? MOVED[tab] : undefined;
+  if (to && classic !== "1" && (await currentUiVersion()) === "v2" && (await getBranchScope())?.isAdmin) redirect(to);
   if ((tab === "cashboxes" || tab === "payment-methods") && (await currentUiVersion()) === "v2") {
     return (
       <SettingsFrameV2 current={`/settings-finance?tab=${tab}`}>

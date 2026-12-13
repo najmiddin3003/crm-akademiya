@@ -79,7 +79,7 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
   },
   {
     title: "Gamifikatsiya",
-    // 33-qism: «Tanga tizimi» (modul, cheklovlar, darajalar), «Tanga sabablari»; byudjet — eski tab.
+    // 33-qism: «Tanga tizimi» (modul, cheklovlar, darajalar), «Tanga sabablari»; 88-qism: «Sovg'a byudjeti» (GiftBudgetV2).
     items: [
       { label: "Tanga tizimi", href: "/settings-gamification?tab=general" },
       { label: "Tanga sabablari", href: "/settings-gamification?tab=reasons" },

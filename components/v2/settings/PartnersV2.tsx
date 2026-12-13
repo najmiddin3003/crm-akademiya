@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Building2, Handshake, Info, Loader2, Plus } from "lucide-react";
+import { ArrowRight, Building2, Handshake, Info, Loader2, Pencil, Plus, X } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useModalClose } from "@/components/ui/Modal";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
+import V2Confirm from "@/components/v2/form/V2Confirm";
 import V2Dialog from "@/components/v2/form/V2Dialog";
 import { Field, MoneyField, TextInput } from "@/components/v2/form/fields";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -15,8 +16,10 @@ import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 
 // YANGI VERSIYA — SOZLAMALAR → MOLIYA → «HAMKORLAR VA 3-SHAXSLAR» (39-qism, rasm «Sozlamalar · Hamkorlar»).
 // Hamkorlar ulushi (yig'indi 100% bo'lishi kerak) va o'tgan oy sof foydasidan ulushi; 3-shaxslar ro'yxati.
-// Qo'shish oynasi umumiy /api/settings-lists ga yozadi (eski tablar bilan bir ro'yxat); tahrirlash/o'chirish —
-// eski tabda. Server: /api/partners-overview (lib/partnersPage.ts).
+// Qo'shish, tahrirlash va o'chirish — umumiy /api/settings-lists (eski tablar bilan bir ro'yxat; 89-qism,
+// 13.12.2026 gacha tahrirlash/o'chirish eski tabda edi). Server: /api/partners-overview (lib/partnersPage.ts).
+// Tahrirda qiymatlar shu sahifadagidek o'qiladi (ulush va balans — parseMoney); saqlashda ulush «N%», balans —
+// raqamlar bo'lib yoziladi (qo'shishdagidek). Hisob o'zgarmaydi: ikkalasi ham parseMoney bilan o'qiladi.
 
 type Data = {
   ok: true;
@@ -29,38 +32,56 @@ type Data = {
   thirds: { id: number; name: string; phone: string; balance: number }[];
 };
 
-function AddDialog({ kind, left, onClose, onDone }: { kind: "partners" | "third-persons"; left: number; onClose: () => void; onDone: () => void }) {
+type PartnerRow = Data["partners"][number];
+type ThirdRow = Data["thirds"][number];
+type Kind = "partners" | "third-persons";
+/** Oyna: `item` bo'lsa — tahrirlash, yo'q bo'lsa — qo'shish. */
+type Target = { kind: "partners"; item?: PartnerRow } | { kind: "third-persons"; item?: ThirdRow };
+
+const ROW_BTN = "flex size-8 shrink-0 items-center justify-center rounded-v2-sm text-v2-text-2 hover:bg-v2-surface-2 hover:text-v2-text";
+
+function ItemDialog({ target, left, onClose, onDone }: { target: Target; left: number; onClose: () => void; onDone: () => void }) {
   const { t } = useT();
   const { showSuccess } = useToast();
   const modal = useModalClose(onClose, "center");
+  const { kind } = target;
   const partner = kind === "partners";
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [share, setShare] = useState(partner && left > 0 ? String(left) : "");
-  const [balance, setBalance] = useState("");
+  const id = target.item?.id;
+  const [init] = useState(() => ({
+    name: target.item?.name ?? "",
+    phone: target.item?.phone ?? "",
+    share: target.kind === "partners" ? (target.item ? String(target.item.share) : left > 0 ? String(left) : "") : "",
+    balance: target.kind === "third-persons" && target.item?.balance ? String(target.item.balance) : "",
+  }));
+  const [name, setName] = useState(init.name);
+  const [phone, setPhone] = useState(init.phone);
+  const [share, setShare] = useState(init.share);
+  const [balance, setBalance] = useState(init.balance);
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const dirty = name !== init.name || phone !== init.phone || share !== init.share || balance !== init.balance;
   async function submit() {
     if (!name.trim()) return setErr(t("Nomini kiriting"));
-    if (partner && !(Number(share) > 0 && Number(share) <= 100)) return setErr(t("Ulush 1–100%"));
+    if (partner && !(Number(share) > 0 && Number(share) <= 100)) return setErr(t("Ulush 0 dan katta va 100% dan oshmasin"));
     setSaving(true);
     const body = partner ? { name: name.trim(), phone: phone.trim(), share: `${Number(share)}%` } : { name: name.trim(), phone: phone.trim(), balance: balance || "0" };
-    const r = await fetch(`/api/settings-lists?kind=${kind}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    const url = id ? `/api/settings-lists/${id}?kind=${kind}` : `/api/settings-lists?kind=${kind}`;
+    const r = await fetch(url, { method: id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then((x) => x.json())
       .catch(() => null);
     setSaving(false);
     if (!r?.ok) return setErr(t(r?.error || "Saqlab bo'lmadi"));
-    showSuccess(t("Qo'shildi"));
+    showSuccess(id ? t("Saqlandi") : t("Qo'shildi"));
     onDone();
     modal.close();
   }
   return (
     <V2Dialog
-      title={partner ? t("Hamkor qo'shish") : t("3-shaxs qo'shish")}
+      title={id ? (partner ? t("Hamkorni tahrirlash") : t("3-shaxsni tahrirlash")) : partner ? t("Hamkor qo'shish") : t("3-shaxs qo'shish")}
       subtitle={partner ? t("Markaz foydasidan ulush oladi") : t("Markaz pul to'laydigan yoki pul oladigan tashqi tomon")}
       onClose={onClose}
       controller={modal}
-      dirty={!!name || !!phone}
+      dirty={dirty}
       saving={saving}
       onSubmit={() => void submit()}
       width={460}
@@ -71,7 +92,7 @@ function AddDialog({ kind, left, onClose, onDone }: { kind: "partners" | "third-
           </button>
           <button type="button" onClick={() => void submit()} disabled={saving} className={`${primaryBtn} disabled:opacity-60`}>
             {saving && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            {t("Qo'shish")}
+            {id ? t("Saqlash") : t("Qo'shish")}
           </button>
         </>
       )}
@@ -84,8 +105,8 @@ function AddDialog({ kind, left, onClose, onDone }: { kind: "partners" | "third-
           <TextInput id="pt-phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} inputMode="tel" autoComplete="off" />
         </Field>
         {partner ? (
-          <Field label={t("Ulush, %")} htmlFor="pt-share" hint={t("Qolgan ulush: {n}%", { n: Math.max(0, left) })}>
-            <TextInput id="pt-share" value={share} onChange={(e) => (setShare(e.target.value.replace(/\D/g, "").slice(0, 3)), setErr(""))} inputMode="numeric" />
+          <Field label={t("Ulush, %")} htmlFor="pt-share" hint={t("Qolgan ulush: {n}%", { n: Math.max(0, Math.round(left * 100) / 100) })}>
+            <TextInput id="pt-share" value={share} onChange={(e) => (setShare(e.target.value.replace(",", ".").replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 6)), setErr(""))} inputMode="decimal" />
           </Field>
         ) : (
           <Field label={t("Balans")} optional htmlFor="pt-bal">
@@ -100,8 +121,19 @@ function AddDialog({ kind, left, onClose, onDone }: { kind: "partners" | "third-
 export default function PartnersV2() {
   const { t } = useT();
   const fmt = useProfileFmt();
+  const { showSuccess, showError } = useToast();
   const { data: d, error, reload } = useReportData<Data>("/api/partners-overview");
-  const [add, setAdd] = useState<"partners" | "third-persons" | null>(null);
+  const [dialog, setDialog] = useState<Target | null>(null);
+  const [del, setDel] = useState<{ kind: Kind; id: number; name: string } | null>(null);
+  async function remove(x: { kind: Kind; id: number }) {
+    const r = await fetch(`/api/settings-lists/${x.id}?kind=${x.kind}`, { method: "DELETE" })
+      .then((y) => y.json())
+      .catch(() => null);
+    setDel(null);
+    if (!r?.ok) return showError(t(r?.error || "O'chirib bo'lmadi"));
+    showSuccess(t("O'chirildi"));
+    reload();
+  }
   if (error) return <div className="p-6"><NoticeBar>{t("Faqat direktor uchun")}</NoticeBar></div>;
   if (!d)
     return (
@@ -121,10 +153,10 @@ export default function PartnersV2() {
           <p className="max-w-[640px] text-v2-small text-v2-text-2">{t("Hamkor — markaz foydasidan ulush oladi. 3-shaxs — markaz pul to'laydigan yoki pul oladigan tashqi tomon: bino egasi, kommunal, provayder.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setAdd("partners")} className={secondaryBtn}>
+          <button type="button" onClick={() => setDialog({ kind: "partners" })} className={secondaryBtn}>
             <Plus className="size-4" aria-hidden /> {t("Hamkor qo'shish")}
           </button>
-          <button type="button" onClick={() => setAdd("third-persons")} className={primaryBtn}>
+          <button type="button" onClick={() => setDialog({ kind: "third-persons" })} className={primaryBtn}>
             <Plus className="size-4" aria-hidden /> {t("3-shaxs qo'shish")}
           </button>
         </div>
@@ -152,6 +184,9 @@ export default function PartnersV2() {
                     <th className={TH}>{t("Hamkor")}</th>
                     <th className={`${TH} text-right`}>{t("Ulush")}</th>
                     <th className={`${TH} text-right`}>{t("{m} ulushi", { m: monthN })}</th>
+                    <th className={`${TH} w-[76px]`}>
+                      <span className="sr-only">{t("Amallar")}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-v2-border">
@@ -168,23 +203,30 @@ export default function PartnersV2() {
                       </td>
                       <td className="py-2.5 pr-3 text-right tabular-nums text-v2-text">{p.share}%</td>
                       <td className="py-2.5 text-right font-semibold tabular-nums text-v2-text">{fmtNum(p.amount)}</td>
+                      <td className="py-2.5 pl-2">
+                        <div className="flex justify-end">
+                          <button type="button" onClick={() => setDialog({ kind: "partners", item: p })} aria-label={`${p.name} — ${t("Tahrirlash")}`} title={t("Tahrirlash")} className={ROW_BTN}>
+                            <Pencil className="size-4" aria-hidden />
+                          </button>
+                          <button type="button" onClick={() => setDel({ kind: "partners", id: p.id, name: p.name })} aria-label={`${p.name} — ${t("O'chirish")}`} title={t("O'chirish")} className={ROW_BTN}>
+                            <X className="size-4" aria-hidden />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                   {!d.partners.length && (
                     <tr>
-                      <td colSpan={3} className="py-6 text-center text-v2-text-3">{t("Hamkor qo'shilmagan")}</td>
+                      <td colSpan={4} className="py-6 text-center text-v2-text-3">{t("Hamkor qo'shilmagan")}</td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
-            {!sumOk && d.partners.length > 0 && <div className="mt-2"><NoticeBar>{t("Ulushlar yig'indisi {n}% — 100% bo'lishi kerak. Eski tabda tahrirlang.", { n: d.shareSum })}</NoticeBar></div>}
+            {!sumOk && d.partners.length > 0 && <div className="mt-2"><NoticeBar>{t("Ulushlar yig'indisi {n}% — 100% bo'lishi kerak.", { n: d.shareSum })}</NoticeBar></div>}
             <div className="mt-3 flex gap-2 rounded-v2-md bg-v2-surface-2 p-3 text-v2-small text-v2-text-2">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("Ulush o'tgan oy sof foydasidan ko'rsatish uchun hisoblanadi. Ulush to'lovi kassadan chiqim bilan alohida yoziladi.")}
             </div>
-            <Link href="/settings-finance?tab=partners" className="mt-2 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
-              {t("Tahrirlash")} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
           </section>
           <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-4 shadow-v2-sm sm:p-5">
             <div className="flex items-start gap-3">
@@ -207,13 +249,18 @@ export default function PartnersV2() {
                     {x.phone && <div className="text-v2-caption text-v2-text-2">{fmtPhone(x.phone)}</div>}
                   </div>
                   <span className={`tabular-nums ${x.balance ? "font-semibold text-v2-text" : "text-v2-text-3"}`}>{fmtNum(x.balance)}</span>
+                  <div className="flex">
+                    <button type="button" onClick={() => setDialog({ kind: "third-persons", item: x })} aria-label={`${x.name} — ${t("Tahrirlash")}`} title={t("Tahrirlash")} className={ROW_BTN}>
+                      <Pencil className="size-4" aria-hidden />
+                    </button>
+                    <button type="button" onClick={() => setDel({ kind: "third-persons", id: x.id, name: x.name })} aria-label={`${x.name} — ${t("O'chirish")}`} title={t("O'chirish")} className={ROW_BTN}>
+                      <X className="size-4" aria-hidden />
+                    </button>
+                  </div>
                 </li>
               ))}
               {!d.thirds.length && <li className="py-6 text-center text-v2-small text-v2-text-3">{t("3-shaxs qo'shilmagan")}</li>}
             </ul>
-            <Link href="/settings-finance?tab=third-persons" className="mt-2 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
-              {t("Tahrirlash")} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
           </section>
         </div>
         <section className="rounded-v2-lg border border-v2-border bg-v2-surface p-4 shadow-v2-sm">
@@ -241,7 +288,23 @@ export default function PartnersV2() {
           </Link>
         </section>
       </div>
-      {add && <AddDialog kind={add} left={100 - d.shareSum} onClose={() => setAdd(null)} onDone={reload} />}
+      {dialog && (
+        <ItemDialog
+          target={dialog}
+          left={100 - d.shareSum + (dialog.kind === "partners" && dialog.item ? dialog.item.share : 0)}
+          onClose={() => setDialog(null)}
+          onDone={reload}
+        />
+      )}
+      {del && (
+        <V2Confirm
+          title={del.kind === "partners" ? t("Hamkorni o'chirasizmi?") : t("3-shaxsni o'chirasizmi?")}
+          body={t("«{n}» ro'yxatdan olib tashlanadi.", { n: del.name })}
+          confirmLabel={t("O'chirish")}
+          onConfirm={() => void remove(del)}
+          onCancel={() => setDel(null)}
+        />
+      )}
     </div>
   );
 }
