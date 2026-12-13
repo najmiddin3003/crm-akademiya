@@ -4404,7 +4404,7 @@ bo'lsa hamma o'quvchidan qidirish, «Oldingisi/Keyingisi».
 **813. Savol: umumiy tugma o'zgarishi**
 Asosiy (ko'k) tugma o'chiq holatda endi biroz xira ko'rinadi (hamma yangi oynalarda). Shunday qolsinmi?
 
-**814. Savol: «Mohira» yordamchi paneli**
+**814. Savol: «Mohira» yordamchi paneli** — javob: 821–822
 Yuqori paneldagi AI yordamchi paneli hali eski dizaynda. Uni ham ko'chiraylikmi?
 
 **815. Brauzerda sinaldi** — qilindi (13.12.2026)
@@ -4417,6 +4417,41 @@ Bitta kamchilik tuzatildi: «Ustoz almashuvi» oynasida «Kalendar kunlari bo'yi
 **816. Yon menyuda «UzBMB» belgilanishi** — qilindi (13.12.2026)
 «Imtihon → UzBMB» ochilganda yon menyuda endi «UzBMB» belgilanadi (avval «Sarhisob» yonib turardi);
 «Sarhisob» yorlig'iga qaytilganda — «Sarhisob». Boshqa bandlarning belgilanishi o'zgarmadi.
+
+### 84-qism — O'quvchilar davomatini ko'rish (13.12.2026)
+
+**817. Davomatni ko'rish sahifasi** — qilindi; o'zgarish
+«O'quvchilarni davomatini ko'rish» sahifasi yangi dizaynda: «Keldi»/«Ketdi», sana oralig'i, o'quvchi tanlash, jami soni.
+Yangi: ro'yxat sahifalarga bo'linadi (eskida hammasi bitta ro'yxatda edi). Eski `?studentId=` havolalari ham ishlaydi.
+
+**818. «Davomat nazorati»da yangi tugma** — o'zgarish
+Yangi dizayndan bu sahifaga kirish yo'li yo'q edi. «Davomat nazorati» sahifasiga, Excel yoniga, «O'quvchilarni
+davomatini ko'rish» tugmasi qo'shildi. Shu joy ma'qulmi?
+
+### 85-qism — Baholash qo'shish, eski ball tizimi (13.12.2026)
+
+**819. Savol: eski ball tizimi kerakmi?**
+«Baholash qo'shish» (oyiga bitta ball va izoh) yangi dizaynda. Saqlash eskisidek, keyin eski ro'yxatga (`?classic=1`)
+qaytadi, chunki ro'yxatning yangi versiyasi — kurs mezonlari bo'yicha chorak baholash. Sahifada shu haqda ogohlantirish
+bor. Eski ball tizimi hali kerakmi yoki keyinroq butunlay olib tashlaymizmi?
+
+### 86-qism — «Balans» hisoboti (13.12.2026)
+
+**820. Balans hisoboti** — qilindi; savol
+Xodimlar balansi (bonus, avans, jarima, qoldiq) hisobotlar uslubida: yuqorida to'rtta jami, manfiy qoldiq qizil,
+Excel/PDF. Hisob eskisidek (bekor qilinganlar sanalmaydi); eskisi bilan bir xil raqam chiqishi tekshirildi. Sahifa
+avvalgidek menyuda va «Barcha hisobotlar» ro'yxatida yo'q — faqat havola bilan ochiladi. Ro'yxatga qo'shaylikmi?
+
+### 87-qism — «Mohira» AI paneli (13.12.2026)
+
+**821. Mohira paneli yangi ranglarda** — qilindi
+Yuqori paneldagi «MohirAI» tugmasi ochadigan panel (to'liq ekran, suzuvchi oyna, tarix, yozish maydoni, misollar)
+endi yangi dizayn ranglari va shriftida, qorong'i rejimda ham. Ishlashi o'zgarmadi; eski dizayndagi panel avvalgidek.
+Lokal kompyuterda AI kaliti yo'q — javob yozish sinalmadi, faqat ko'rinish tekshirildi.
+
+**822. Savol: Mohira — to'liq qayta chizish**
+814-savolga javob: hozircha ranglar almashtirildi xolos. 514-banddagi to'liq qayta chizish (yangi sarlavha, javobdagi
+jadvallar, «Manba» qatori, yon panel) hali ochiq. Qilamizmi?
 
 ## Reja
 

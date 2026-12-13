@@ -11803,5 +11803,17 @@
   "{n} ta imtihon": "{n} exams",
   "Nazorat qoidalari bo'yicha · {t}": "By monitoring rules · {t}",
   "Tur nomi...": "Type name...",
-  "Ushbu topshiriq turini o'chirmoqchimisiz:": "Do you want to delete this task type:"
+  "Ushbu topshiriq turini o'chirmoqchimisiz:": "Do you want to delete this task type:",
+  "Avval oy, kurs va guruhni tanlang": "Pick the month, course and group first",
+  "Baholangan: {n} / {total}": "Scored: {n} / {total}",
+  "Baholashlar ro'yxati": "Assessment list",
+  "Bekor qilingan bonus, jarima va avans hisobga olinmaydi.": "Cancelled bonuses, penalties and advances are not counted.",
+  "Bu eski ball tizimi. Kurs mezonlari bo'yicha chorak baholash — «Mavsumiy baholash» sahifasida.": "This is the old score system. Quarterly assessment by course criteria is on the «Seasonal assessment» page.",
+  "Bu guruhda o'quvchi yo'q": "This group has no students",
+  "Ish haqi — bonus, jarima va avansdan kelib chiqadigan qoldiq: bonus − jarima − avans.": "Salary is the balance of bonuses, penalties and advances: bonus − penalty − advance.",
+  "Turniket bo'yicha kelish va ketish vaqtlari": "Arrival and departure times from the turnstile",
+  "oyiga bitta ball va izoh": "one score and comment per month",
+  "xodimlarning bonus, avans va jarima qoldig'i": "staff bonus, advance and penalty balance",
+  "{name} — ball": "{name} — score",
+  "{n} ta xodimda manfiy": "negative for {n} staff"
 }

@@ -241,6 +241,7 @@ export default function AssistantPanel({
   onClose,
   origin = null,
   alerts,
+  ui,
 }: {
   /** Yopilish animatsiyasi tugagach chaqiriladi. */
   onClose: () => void;
@@ -248,6 +249,14 @@ export default function AssistantPanel({
   origin?: Box | null;
   /** Adminga ogohlantirishlar (12.10.2026, components/ai/AlertsCard.tsx) — faqat admin'da. */
   alerts?: AiAlertsApi;
+  /**
+   * Yangi versiya (87-qism, 13.12.2026; TopbarV2 beradi). Oyna body'ga portal qilinadi — v2 qobig'idan
+   * tashqarida, shuning uchun sahna o'zi `data-ui="v2"` oladi; `.ai-v2` (app/globals.css) eski rang
+   * tokenlarini (bg-card, text-primary, border-border…) shu sahna ichida v2 tokenlariga ulaydi, fon,
+   * sarlavha tasmasi va shriftni v2 qiladi. Mantiq va tuzilish ikkala versiyada bitta — eski versiya
+   * (SpeedFab) bu propni bermaydi va o'zgarmaydi.
+   */
+  ui?: "v2";
 }) {
   const { t } = useT();
   const router = useRouter();
@@ -470,7 +479,11 @@ export default function AssistantPanel({
       {/* AI ishlayapti — ekran chetlarida rangli nur (panel kichraygan, sahifa ko'rinib turibdi). */}
       {!full && busy && <WorkingGlow />}
       {/* SAHNA — butun ekran: genie paytida voronka shaklida kesiladi; to'liq ekranda fon ham shu. */}
-      <div ref={stageRef} className={`pointer-events-none fixed inset-0 z-[1150] ${full ? "ai-screen" : ""}`}>
+      <div
+        ref={stageRef}
+        data-ui={ui === "v2" ? "v2" : undefined}
+        className={`pointer-events-none fixed inset-0 z-[1150] ${full ? "ai-screen" : ""} ${ui === "v2" ? "ai-v2 font-v2" : ""}`}
+      >
         <div
           ref={panelRef}
           role="dialog"

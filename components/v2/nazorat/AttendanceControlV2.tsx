@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, CalendarDays, Download, Loader2, Phone } from "lucide-react";
+import { AlertTriangle, CalendarDays, Download, Eye, Loader2, Phone } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
@@ -153,6 +153,11 @@ export default function AttendanceControlV2() {
             <Download className="size-4" strokeWidth={1.75} aria-hidden />
             Excel
           </button>
+          {/* 84-qism: turniket bo'yicha kelish-ketish (eski «Davomat»dagi tugma kabi). */}
+          <Link href="/nazorat-davomat/viewing" className={secondaryBtn}>
+            <Eye className="size-4" strokeWidth={1.75} aria-hidden />
+            {t("O'quvchilarni davomatini ko'rish")}
+          </Link>
         </>
       }
     />

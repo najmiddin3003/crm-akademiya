@@ -186,7 +186,7 @@ export default function TopbarV2({ user, permissions, isAdmin, features, sidebar
           recentsKey={user?.phone}
         />
       )}
-      {ai && <AssistantPanel origin={ai.origin} onClose={() => setAi(null)} alerts={isAdmin ? alerts : undefined} />}
+      {ai && <AssistantPanel ui="v2" origin={ai.origin} onClose={() => setAi(null)} alerts={isAdmin ? alerts : undefined} />}
     </header>
   );
 }
