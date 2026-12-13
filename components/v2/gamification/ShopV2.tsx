@@ -6,11 +6,12 @@ import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import { gamApi } from "@/components/gamification/api";
 import { withReward } from "@/components/gamification/ui";
-import { DeleteItemModal, DiscountModal, GiveModal, ProductModal, ReturnModal, type ReturnTarget, type ShopItemView } from "@/components/gamification/shop/ShopModals";
+import type { ReturnTarget, ShopItemView } from "@/components/gamification/shop/ShopModals";
 import ActionMenu from "@/components/v2/ui/ActionMenu";
 import { primaryBtn, secondaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
 import { DiscountApproveDialog, HistoryDrawer, RejectDialog } from "./ShopDialogs";
 import GiveDialogV2 from "./GiveDialogV2";
+import { DeleteItemDialogV2, DiscountDialogV2, GiveDialogShopV2, ProductDialogV2, ReturnDialogV2 } from "./ShopDialogsV2";
 import ShopBoardV2, { type AudTab } from "./ShopBoardV2";
 import ShopRequestsTab from "./ShopRequestsTab";
 import type { AwaitRow, HistoryRow, ReqRow, ReqView, ShopData } from "./shopTypes";
@@ -22,7 +23,7 @@ import type { AwaitRow, HistoryRow, ReqRow, ReqView, ShopData } from "./shopType
 //
 // Ma'lumot: katalog — GET /api/gamification/shop (eski sahifa bilan bitta), so'rovlar —
 // GET /api/gamification/shop/requests (lib/gamification/shopRequests.ts). Sovg'a qo'shish /
-// tahrirlash / o'chirish / berish / qaytarish oynalari — eski (ShopModals.tsx). Byudjet va
+// tahrirlash / o'chirish / berish / qaytarish oynalari — ./ShopDialogsV2.tsx (75-qism). Byudjet va
 // chegirmalar ro'yxati — «⋯ → Eski ko'rinishda ochish».
 //
 // 33-qism (17.11.2026, rasm «Do'kon»): «Sovg'alar» — birinchi va sukut tab, yangi ko'rinish
@@ -288,7 +289,7 @@ export default function ShopV2({ initialTab }: { initialTab?: string }) {
         />
       )}
       {give && (
-        <GiveModal
+        <GiveDialogShopV2
           item={give}
           branchId={giveBranch}
           preselect={null}
@@ -318,7 +319,7 @@ export default function ShopV2({ initialTab }: { initialTab?: string }) {
         />
       )}
       {ret && (
-        <ReturnModal
+        <ReturnDialogV2
           order={ret}
           onClose={() => setRet(null)}
           onDone={() => {
@@ -328,7 +329,7 @@ export default function ShopV2({ initialTab }: { initialTab?: string }) {
         />
       )}
       {edit && edit.item?.kind === "discount" && (
-        <DiscountModal
+        <DiscountDialogV2
           item={edit.item}
           kidsMaxGrade={shop.kidsMaxGrade}
           onClose={() => setEdit(null)}
@@ -339,7 +340,7 @@ export default function ShopV2({ initialTab }: { initialTab?: string }) {
         />
       )}
       {edit && edit.item?.kind !== "discount" && (
-        <ProductModal
+        <ProductDialogV2
           item={edit.item}
           branches={shop.branchOptions.length ? shop.branchOptions : shop.budget.map((b) => ({ id: b.branchId, name: b.name }))}
           kidsMaxGrade={shop.kidsMaxGrade}
@@ -352,7 +353,7 @@ export default function ShopV2({ initialTab }: { initialTab?: string }) {
         />
       )}
       {del && (
-        <DeleteItemModal
+        <DeleteItemDialogV2
           item={del}
           onClose={() => setDel(null)}
           onDone={(m) => {

@@ -70,7 +70,8 @@ function monthKeyLabel(month: string, months: string[]): string {
   return i >= 0 && i < 12 ? `${months[i]} ${month.slice(0, 4)}` : month;
 }
 
-function rowsOf(e: EmployeePayroll, p: PayrollPeriod, months: string[]): Row[] {
+/** Yangi versiya ham shu qatorlarni ishlatadi (components/v2/finance/CashInfoDialogsV2.tsx, 12.12.2026). */
+export function rowsOf(e: EmployeePayroll, p: PayrollPeriod, months: string[]): Row[] {
   const earned = payrollEarned(e, p);
   const due = payrollDue(e, p);
   // Qoldiq qaysi oylardan kelgani: "Sentyabr 2026: 86 100 UZS, Oktabr 2026: …".

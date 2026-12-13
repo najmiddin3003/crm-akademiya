@@ -278,7 +278,7 @@ export default function OwnerOverviewV2() {
             </li>
             <li className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-v2-danger" />
-              <Link href="/reports-unpaid" className="flex-1 text-v2-text-2 hover:text-v2-text">{t("Muddati o'tgan · {n} qarzdor", { n: d.revenue?.debtors ?? 0 })}</Link>
+              <Link href="/reports/qarzdorlar" className="flex-1 text-v2-text-2 hover:text-v2-text">{t("Muddati o'tgan · {n} qarzdor", { n: d.revenue?.debtors ?? 0 })}</Link>
               <b className="tabular-nums text-v2-danger">{money(d.revenue?.overdue ?? 0)}</b>
               <ChevronRight className="size-4 text-v2-text-3" aria-hidden />
             </li>

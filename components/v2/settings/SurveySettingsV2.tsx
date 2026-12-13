@@ -29,7 +29,7 @@ import {
   SquareArrowOutUpRight,
   UserRound,
 } from "lucide-react";
-import EmployeeToggle from "@/components/employees/EmployeeToggle";
+import V2Switch from "@/components/v2/ui/V2Switch";
 import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/shared/Language";
@@ -353,7 +353,7 @@ export default function SurveySettingsV2() {
                 {stats && (
                   <span className="inline-flex items-center gap-2 text-v2-small text-v2-text">
                     {openSaving && <Loader2 className="size-3.5 animate-spin text-v2-text-3" strokeWidth={2} aria-hidden />}
-                    <EmployeeToggle checked={open} onChange={(v) => void setOpen(v)} disabled={!canEdit || openSaving} label={t("Sahifa ochiq")} />
+                    <V2Switch checked={open} onChange={(v) => void setOpen(v)} disabled={!canEdit || openSaving} label={t("Sahifa ochiq")} />
                   </span>
                 )}
               </div>
@@ -522,7 +522,7 @@ function QuestionRow({ q }: { q: QRow }) {
         </div>
       </div>
       {/* Yozuvsiz — matn ('«Fanlar» yo'nalishi so'rovnomada') sichqoncha ostida va ekran o'quvchida. */}
-      {q.toggle && <EmployeeToggle checked={q.toggle.on} onChange={q.toggle.onChange} disabled={q.toggle.disabled} title={q.toggle.label} />}
+      {q.toggle && <V2Switch checked={q.toggle.on} onChange={q.toggle.onChange} disabled={q.toggle.disabled} title={q.toggle.label} />}
       <span className="hidden w-[84px] shrink-0 items-center gap-1 text-v2-caption font-normal text-v2-text-3 min-[30rem]:inline-flex">
         <Lock className="size-3 shrink-0" strokeWidth={1.75} aria-hidden />
         {q.required ? t("majburiy") : t("ixtiyoriy")}

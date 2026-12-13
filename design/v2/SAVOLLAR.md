@@ -4300,6 +4300,123 @@ Oyna pastida «Enter — saqlash» deb yozilgan, lekin radio kartaga fokus tushg
 tanlangan radio kartada Enter saqlaydi, tanlanmaganida avval uni tanlaydi. Bu lidni guruhga qo'shish oynasiga ham
 tegishli (components/v2/form/V2Dialog.tsx).
 
+### 72-qism — Eski hisobot manzillari yangi katalogga yo'naltirildi (12.12.2026)
+
+Rasm yo'q. Eski manzillar v2 rejimida o'z sahifasini emas, hisobotlar katalogidagi yangi sahifani ochadi:
+reports-unpaid → /reports/qarzdorlar, reports-funnel → /reports/sotuv-voronkasi, reports-teachers-perf →
+/reports/oqituvchilar-samaradorligi, reports-admins-perf → /reports/adminlar-samaradorligi, reports-discounts →
+/reports/chegirmalar, reports-leave-reasons → /reports/ketish-sabablari, reports-rooms → /reports/xonalar;
+finance-tx-types/add va finance-tx-types/[id] → /finance-tx-types (yangi sahifada oynada ochiladi). Moliya rejasi,
+qabulxona, egasi bosh sahifasi, kategoriyalar, chegirmalar va arxiv sahifalaridagi havolalar ham to'g'ridan-to'g'ri
+yangi manzilga o'tkazildi. Klassik rejimda hammasi eskisidek.
+
+**795. Savol: faqat klassik qolgan ikki sahifa**
+seasonal-assessment/add va nazorat-davomat/viewing hali yangi dizaynga ko'chirilmadi — ular v2 menyudan
+ochilmaydi. Ularni ham ko'chiraylikmi yoki klassik rejimda qolaversinmi?
+
+### 73-qism — Yoqish/o'chirish tugmasi (V2Switch) (12.12.2026)
+
+**796. Umumiy tugma** — qilindi
+Sozlamalardagi «Davomat ogohlantirishi», «Markaz ma'lumotlari» va «So'rovnoma» sahifalarida har biri o'zicha
+chizilgan almashtirgichlar bitta umumiy komponentga (components/v2/ui/V2Switch.tsx) o'tkazildi: klaviatura
+(Space/Enter), fokus halqasi va o'chiq holat bir xil.
+
+### 74-qism — Xodim formasi, qo'shimcha maydon va ish haqi sozlamasi yangi dizaynda (12.12.2026)
+
+Fayllar: components/v2/employees/EmployeeFormDialogV2.tsx, EmployeeCustomFieldDialogV2.tsx,
+EmployeeSalaryConfigDialogV2.tsx. Saqlanadigan ma'lumot eski oynalarnikidan farq qilmaydi.
+
+**797. Xodim qo'shish/tahrirlash** — qilindi
+Bo'limlar: «Asosiy ma'lumotlar», «Ish ma'lumotlari», qo'shimcha maydonlar. O'chirilgan filialdagi biriktirishlar
+eskisidek saqlanib qoladi; filiallar yuklanmagan bo'lsa saqlash to'xtatiladi.
+
+**798. Ish haqi sozlamasi** — qilindi; o'zgarish
+Sanalar «kk.oo.yyyy» ko'rinishida yoziladi. Chala yoki noto'g'ri sana, yoki tugash sanasi boshlanishidan oldin
+bo'lsa saqlanmaydi (eskisida brauzer sana maydoni chala sanani jim o'chirib yuborardi). Tugash sanasi kelajakda
+bo'lsa eskisidek tasdiq so'raladi.
+
+**799. Savol: o'chirilgan filialdagi oklad**
+Ish haqi oynasi (eskisi ham) faqat hozir mavjud filiallarni ko'rsatadi va saqlaganda o'chirilgan filialdagi
+biriktirishni tushirib yuboradi. Xodim formasi esa ularni saqlab qoladi. Ish haqi oynasi ham saqlab qolsinmi?
+
+### 75-qism — Tanga do'koni va hamyon oynalari (12.12.2026)
+
+**800. Do'kon** — qilindi
+Mahsulot qo'shish/tahrirlash (rasm yuklash bilan), chegirma, o'chirish, sotish va qaytarish oynalari yangi
+dizaynda (ShopDialogsV2.tsx). So'rovlar eskisidek.
+
+**801. Hamyon** — qilindi
+Tanga berish/ayirish, bekor qilish va «tavsiya» (referral) oynalari yangi dizaynda (WalletDialogsV2.tsx).
+
+**802. Savol: hamyon va eski o'quvchi profili**
+Reytingda qatorni bosganda eski «o'quvchi profili» oynasi o'rniga yangi hamyon paneli ochiladi. Eski oynadagi
+hamma bo'limlar panelda bormi — ko'rib chiqib, yetishmayotgani bo'lsa ayting.
+
+### 76-qism — Proyektor (12.12.2026)
+
+**803. Ekranga chiqarish** — qilindi
+Reytingdagi «Ekranga chiqarish» yangi oynada (ProjectorV2.tsx): to'liq ekran, top-5, Esc bilan yopiladi.
+
+### 77-qism — UzBMB: eski natijalar (12.12.2026)
+
+**804. Eski natijalar** — qilindi
+«Imtihon» sahifasidagi «Eski natijalar» endi yangi dizaynda (UzbmbV2.tsx, UzbmbV2Dialogs.tsx): natija kiritish,
+Excel'dan yuklash, o'chirish. Ballar hisobi eskisidek.
+
+### 78–79-qism — Xodim topshiriqlari (12.12.2026)
+
+**805. Topshiriq kartasi va turlari** — qilindi
+Topshiriq tafsiloti o'ngdan ochiladigan panelda (TaskDetailDrawerV2.tsx), turlar ro'yxati va tahriri yangi oynada
+(TaskTypesDialogV2.tsx).
+
+**806. Jarimalar, statistika, sozlamalar** — qilindi
+Uchala yorliq yangi dizaynda (TaskFinesV2, TaskStatsV2, TaskSettingsV2). Sozlamalarni saqlash eskisidek.
+
+### 80–81-qism — Cheklar va kassa amali tafsiloti (12.12.2026)
+
+**807. Oylik cheki** — qilindi (SalaryReceiptDialogV2.tsx). Chop etish qolipi eskisidek.
+
+**808. Kassa cheki, amal tafsiloti, tahrir tarixi** — qilindi
+Kassa sahifasi va umumiy chek oynasi (ReceiptHost) endi yangi oynalarni ishlatadi. Amalni bekor qilish shartlari
+va so'rovi eskisidek.
+
+### 82-qism — Tanga sabablari oynalari (12.12.2026)
+
+**809. Sabab qo'shish/tahrirlash/o'chirish** — qilindi; o'zgarish
+Sozlamalar → Tangalar sahifasidagi uchta oyna yangi dizaynda (CoinReasonDialogsV2.tsx). Yangi: saqlanmagan
+o'zgarish bo'lsa yopishdan oldin so'raladi, Enter saqlaydi, o'chirish tugmasi ikki marta bosilsa ham bitta so'rov
+ketadi.
+
+### 83-qism — Kassa oynalari, ustoz almashuvi va egasi noma'lum to'lovlar (12.12.2026)
+
+**810. Kassalar** — qilindi
+Kassa yaratish/tahrirlash/o'chirish, to'lov turlari orasida ko'chirish, dividend/investitsiya, kunlik topshiruv
+va «Kassa amali» ichidagi oylik/guruhlar ma'lumoti yangi oynalarda. So'rovlar eskisidek.
+
+**811. Ustoz almashuvi** — qilindi
+Oylik hisobidagi «Ustoz almashuvi» oynasi yangi dizaynda; bo'lish usuli, dars kunlari va hisob eskisidek. Enter
+endi saqlamaydi (tasodifan saqlab yuborilmasin).
+
+**812. Egasi aniqlanmagan to'lovlar** — qilindi
+Integratsiyalar sahifasidagi oyna yangi dizaynda: nomzod kartalari («ustozi mos» belgisi), ro'yxatda yo'q
+bo'lsa hamma o'quvchidan qidirish, «Oldingisi/Keyingisi».
+
+**813. Savol: umumiy tugma o'zgarishi**
+Asosiy (ko'k) tugma o'chiq holatda endi biroz xira ko'rinadi (hamma yangi oynalarda). Shunday qolsinmi?
+
+**814. Savol: «Mohira» yordamchi paneli**
+Yuqori paneldagi AI yordamchi paneli hali eski dizaynda. Uni ham ko'chiraylikmi?
+
+**815. Brauzerda sinaldi** — qilindi (13.12.2026)
+72–83-qismlar lokal serverda bosib ko'rildi: kassa (yaratish, tahrir, o'chirish, kirim/chiqim, ko'chirish, chek, bekor
+qilish, tahrirlar tarixi, topshirish), xodim formasi va oylik sozlamasi, «Oylik ma'lumoti» va «Guruhlar» oynalari,
+ustoz almashuvi, oylik cheki, tanga sabablari, do'kon, hamyon (tanga yozish, bekor qilish, taklif), proyektor,
+topshiriqlar (tur, sozlama, berish, bekor qilish), UzBMB va egasi aniqlanmagan to'lovlar. Hisob-kitoblar eskisidek.
+Bitta kamchilik tuzatildi: «Ustoz almashuvi» oynasida «Kalendar kunlari bo'yicha» yozuvi kesilib qolardi.
+
+**816. Kamchilik: UzBMB menyusi belgilanmaydi** (oldindan bor edi)
+«Imtihon → UzBMB» ochilganda yon menyuda «UzBMB» emas, «Sarhisob» belgilangan bo'lib turadi. Tuzataylikmi?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

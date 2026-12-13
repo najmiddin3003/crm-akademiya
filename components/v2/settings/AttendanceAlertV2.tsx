@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CircleAlert, Loader2, Lock } from "lucide-react";
-import EmployeeToggle from "@/components/employees/EmployeeToggle";
+import V2Switch from "@/components/v2/ui/V2Switch";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import V2Checkbox from "@/components/v2/ui/V2Checkbox";
@@ -149,7 +149,7 @@ export default function AttendanceAlertV2({ readOnly = false }: { readOnly?: boo
                   <p className="mt-1 text-v2-small text-v2-text-2">{r.text}</p>
                 </div>
                 <div className="shrink-0">
-                  <EmployeeToggle
+                  <V2Switch
                     checked={data[r.key]}
                     disabled={saving || readOnly}
                     title={r.title}

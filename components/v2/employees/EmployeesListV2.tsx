@@ -7,7 +7,7 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
-import AddEmployeeModal from "@/components/employees/AddEmployeeModal";
+import EmployeeFormDialogV2 from "@/components/v2/employees/EmployeeFormDialogV2";
 import EmployeeCreateDrawerV2 from "./EmployeeCreateDrawerV2";
 import type { HrEmployeeFull } from "@/components/employees/employeeExtras";
 import { employeeExportRows, employeesCsvBlob, employeesXlsBlob, importEmployeesCsv, downloadBlob } from "@/components/employees/employeesExport";
@@ -681,7 +681,7 @@ export default function EmployeesListV2() {
       {/* «Yangi xodim» — o'ngdan panel (31-qism); tahrirlash va qolgan oynalar hozircha eski ko'rinishda. */}
       {(addOpen || addFromUrl) && <EmployeeCreateDrawerV2 onClose={closeAdd} onCreated={(emp) => setRows((prev) => [emp as HrEmployeeFull, ...prev])} />}
       {editFor && (
-        <AddEmployeeModal
+        <EmployeeFormDialogV2
           employee={editFor}
           onClose={() => setEditFor(null)}
           onSaved={(updated) => setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))}

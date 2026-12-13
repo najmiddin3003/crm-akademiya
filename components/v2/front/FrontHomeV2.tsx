@@ -173,7 +173,7 @@ export default function FrontHomeV2({ as }: { as?: string }) {
             <Section
               title={t("Qarzdorlar · {n} ta, {sum} so'm", { n: d.debtors.count, sum: fmtSum(d.debtors.total) })}
               right={
-                <Link href="/reports-unpaid" className="inline-flex items-center gap-1 font-medium text-v2-brand-text">
+                <Link href="/reports/qarzdorlar" className="inline-flex items-center gap-1 font-medium text-v2-brand-text">
                   {t("Hammasi")}
                   <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden />
                 </Link>
@@ -186,7 +186,7 @@ export default function FrontHomeV2({ as }: { as?: string }) {
                 title={t("2 oy va undan ko'p: {n} kishi", { n: d.debtors.oldCount })}
                 sub={d.debtors.old.map((r) => `${r.name} — ${fmtSum(r.debt)} (${t("{n} oy", { n: r.months })})`).join(" · ")}
                 actions={
-                  <Link href="/reports-unpaid" className={secondaryBtn}>
+                  <Link href="/reports/qarzdorlar" className={secondaryBtn}>
                     <MessageSquare className="size-4" strokeWidth={1.75} aria-hidden />
                     {t("Ota-onaga eslatma")}
                   </Link>

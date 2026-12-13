@@ -117,7 +117,7 @@ export default function DiscountsV2() {
                 ))}
               </div>
             )}
-            <Link href="/reports-discounts" className="mt-3 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
+            <Link href="/reports/chegirmalar" className="mt-3 inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand">
               {t("Chegirma va istisnolar")} <ArrowRight className="size-3.5" aria-hidden />
             </Link>
           </section>
@@ -141,7 +141,7 @@ export default function DiscountsV2() {
               {!d.pending.length && <li className="py-4 text-center text-v2-small text-v2-text-3">{t("Kutayotgan so'rov yo'q")}</li>}
             </ul>
             {d.pendingCount > 0 && (
-              <Link href="/reports-discounts" className="mt-2 flex h-9 items-center justify-center rounded-v2-md border border-v2-border text-v2-small font-semibold text-v2-text">
+              <Link href="/reports/chegirmalar" className="mt-2 flex h-9 items-center justify-center rounded-v2-md border border-v2-border text-v2-small font-semibold text-v2-text">
                 {t("Ko'rib chiqish")}
               </Link>
             )}

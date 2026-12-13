@@ -4,8 +4,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Crown, Monitor, RefreshCw, Settings2, Trophy } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
-import ProfileModal from "@/components/gamification/profile/ProfileModal";
-import { Projector } from "@/components/gamification/ranking/RankingPage";
 import { gamApi } from "@/components/gamification/api";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import { useCanOpen } from "@/components/v2/shell/ShellContext";
@@ -13,14 +11,16 @@ import V2Select from "@/components/v2/ui/V2Select";
 import { secondaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
 import { EmptyBlock, SegTabs, useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { useGamToastV2 } from "./gamBits";
+import ProjectorV2 from "./ProjectorV2";
+import WalletDrawerV2 from "./WalletDrawerV2";
 
 // YANGI VERSIYA — REYTING (rasm «Reyting · oylik va umumiy», yorug'/qorong'i, 24.10.2026):
 //   sarlavha «Reyting» + «Filial · N o'quvchi · oktyabr 1–12 bo'yicha»; o'ngda «Oktyabr · oylik |
 //   Umumiy» va «Guruh: Hammasi»; uchlik (2 · 1 · 3, birinchisi `brand-bg` + 👑); jadval O'rin |
 //   O'quvchi | Guruh | Oktyabr, tanga (chiziq) | Jami tanga; o'ngda «O'tgan oylar g'oliblari» va
 //   «Qanday hisoblanadi». Ma'lumot — GET /api/gamification/ranking/board (lib/gamification/
-//   rankingBoard.ts). Qatorni bosish — o'quvchining tanga profili (eski oyna); «Ekranga
-//   chiqarish» — eski proyektor (top-5, kosmik fon).
+//   rankingBoard.ts). Qatorni bosish — o'quvchining hamyoni (WalletDrawerV2, o'ngdan panel);
+//   «Ekranga chiqarish» — proyektor (ProjectorV2, top-5, kosmik fon).
 
 interface Row {
   pupilId: number;
@@ -322,14 +322,14 @@ export default function RankingV2() {
       )}
 
       {screen && (
-        <Projector
+        <ProjectorV2
           title={scopeName}
           sub={board.period === "month" ? t("{month} reytingi", { month: monthName }) : t("Umumiy reyting")}
           rows={rows.filter((r) => r.points > 0)}
           onClose={() => setScreen(false)}
         />
       )}
-      {open !== null && <ProfileModal pupilId={open} onClose={() => setOpen(null)} toast={toast} onChanged={() => setVersion((v) => v + 1)} />}
+      {open !== null && <WalletDrawerV2 pupilId={open} onClose={() => setOpen(null)} toast={toast} onChanged={() => setVersion((v) => v + 1)} />}
     </Frame>
   );
 }

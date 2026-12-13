@@ -6,7 +6,7 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
-import SalaryReceiptModal from "@/components/finance/SalaryReceiptModal";
+import SalaryReceiptDialogV2 from "@/components/v2/finance/SalaryReceiptDialogV2";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import V2Dialog from "@/components/v2/form/V2Dialog";
 import { useShell } from "@/components/v2/shell/ShellContext";
@@ -447,7 +447,7 @@ export default function SalaryRunsV2() {
       )}
 
       {/* Chek — panel USTIDA (z 120 > 110): yopilsa xodimlar ro'yxatiga qaytiladi. */}
-      {receipt && <SalaryReceiptModal run={receipt.run} item={receipt.item} onClose={() => setReceipt(null)} />}
+      {receipt && <SalaryReceiptDialogV2 run={receipt.run} item={receipt.item} onClose={() => setReceipt(null)} />}
     </PageShell>
   );
 }

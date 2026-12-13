@@ -242,7 +242,7 @@ export default function ArchiveStudentsV2() {
       <div className="rounded-v2-lg border border-v2-border bg-v2-surface-2 px-3 py-2.5">
         <div className="mb-2 flex items-center justify-between gap-3">
           <span className="text-v2-small text-v2-text-2">{t("Ketish sabablari")} · {periodLabel}</span>
-          <Link href="/reports-leave-reasons" className="inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand-text hover:underline">
+          <Link href="/reports/ketish-sabablari" className="inline-flex items-center gap-1 text-v2-small font-semibold text-v2-brand-text hover:underline">
             {t("Hisobotda ko'rish")}
             <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden />
           </Link>

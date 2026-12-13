@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { printReceipt, ReceiptPreviewModal } from "@/components/finance/cashReceipt";
+import { printReceipt } from "@/components/finance/cashReceipt";
+import CashReceiptDialogV2 from "./CashReceiptDialogV2";
 import { useToast } from "@/components/ui/Toast";
 import type { TransactionEntry } from "@/lib/transactionEntries";
 
@@ -56,7 +57,7 @@ export default function ReceiptHost() {
 
   if (!open) return null;
   return (
-    <ReceiptPreviewModal
+    <CashReceiptDialogV2
       entry={open.entry}
       cashboxName={open.cashboxName}
       onClose={() => setOpen(null)}

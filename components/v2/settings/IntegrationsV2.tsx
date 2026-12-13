@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
-import UnassignedPupilModal from "@/components/finance/UnassignedPupilModal";
+import UnassignedPupilDialogV2 from "@/components/v2/finance/UnassignedPupilDialogV2";
 import { secondaryBtn } from "@/components/v2/ui/buttons";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
@@ -13,7 +13,7 @@ import type { IntegrationsStatus } from "@/lib/integrationsStatus";
 // YANGI VERSIYA — SOZLAMALAR → MOLIYA → «INTEGRATSIYALAR» (32-qism, rasm «Integratsiyalar»). Tashqi tizimlar
 // kartalari HAQIQIY holat bilan (Ulangan / Qo'lda / Ulanmagan / Muammo), sanoqlar va «Biriktirilmagan
 // to'lovlar». Server: /api/integrations-status (lib/integrationsStatus.ts). Biriktirish — mavjud oyna
-// (components/finance/UnassignedPupilModal.tsx).
+// (components/v2/finance/UnassignedPupilDialogV2.tsx, 83-qism; eskisi — components/finance/UnassignedPupilModal.tsx).
 
 type Tone = "on" | "manual" | "off" | "warn";
 const TONE: Record<Tone, string> = {
@@ -163,7 +163,7 @@ export default function IntegrationsV2() {
       )}
 
       {assign && (
-        <UnassignedPupilModal
+        <UnassignedPupilDialogV2
           onClose={() => setAssign(false)}
           onChanged={() => setVer((v) => v + 1)}
         />

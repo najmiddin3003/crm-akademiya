@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import { useStudents } from "@/hooks/useStudents";
-import UzbmbView from "@/components/imtihon/UzbmbView";
 import { upsertExam, useGroupExams } from "@/components/imtihon/sarhisobCore";
 import { uzDateIso } from "@/lib/uzTime";
 import { groupExamMonth, type GroupExam } from "@/lib/imtihon";
@@ -13,6 +12,7 @@ import ExamEntryV2 from "./ExamEntryV2";
 import SarhisobListV2 from "./SarhisobListV2";
 import { ImtihonHeader, type ImtihonTab } from "./examBits";
 import UzbmbV2 from "./uzbmb/UzbmbV2";
+import UzbmbLegacyV2 from "./UzbmbV2";
 
 // YANGI VERSIYA — IMTIHON (/imtihon). Manzil:
 //   /imtihon                — Sarhisob ro'yxati (SarhisobListV2; rasmi kelmagan);
@@ -48,7 +48,7 @@ function UzbmbLegacy() {
   return (
     <>
       <ImtihonHeader tab="uzbmb" crumbs={[{ label: "UzBMB", onClick: back }, { label: t("Eski natijalar") }]} />
-      <UzbmbView pupilNames={names} />
+      <UzbmbLegacyV2 pupilNames={names} />
     </>
   );
 }

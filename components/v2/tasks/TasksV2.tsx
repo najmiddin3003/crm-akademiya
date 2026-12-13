@@ -25,14 +25,14 @@ import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu"
 import V2Select from "@/components/v2/ui/V2Select";
 import { primaryBtn, secondaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
 import { ROW_TINT } from "@/components/v2/ui/table";
-import TaskDrawer from "@/components/staff-tasks/TaskDrawer";
-import { TaskTypesManager } from "@/components/staff-tasks/StaffTasksPage";
 import { useStaffFmt } from "@/components/staff-tasks/format";
 import { useStaffTasksData, useStaffTasksDrawer } from "@/components/staff-tasks/useStaffTasksCore";
 import { CARD_FILTERS, EMPTY_FILTERS, cardOn, filterTasks, taskCardStats, toggleCard, useTaskFilterOptions, type TaskFilters } from "@/components/staff-tasks/taskListCore";
 import { DEFAULT_SETTINGS, DUE_OPTIONS, PRIORITIES, STATUSES, isActive, isOpen, type DueFilter, type StaffTask, type StaffTaskViewerInfo } from "@/lib/staffTasks";
 import TaskActionDialogV2 from "./TaskActionDialogV2";
 import TaskFormDialogV2 from "./TaskFormDialogV2";
+import TaskDetailDrawerV2 from "./TaskDetailDrawerV2";
+import TaskTypesDialogV2 from "./TaskTypesDialogV2";
 import { DueCellV2, PriorityBadgeV2, SeenLine, StatusChipV2, TaskAvatar, V2_STATUS_LABEL, titleSubline, useTaskV2Fmt } from "./taskBitsV2";
 
 // YANGI VERSIYA — TOPSHIRIQLAR (rasm «Topshiriqlar · Rahbar», yorug'/qorong'i,
@@ -50,8 +50,8 @@ import { DueCellV2, PriorityBadgeV2, SeenLine, StatusChipV2, TaskAvatar, V2_STAT
 //
 // MA'LUMOT va MANTIQ eski sahifa bilan BITTA: components/staff-tasks/useStaffTasksCore.ts
 // (yuklash, soat, `?open=`/`?new=`), taskListCore.ts (filtr, kartalar), useTaskForm.ts,
-// useTaskAction.ts. Batafsil panel (tarix, muddat chizig'i) hozircha ESKI ko'rinishda
-// (TaskDrawer) — rasmi kelmagan; uning «Tahrirlash»i yangi oynani ochadi. Jarimalar,
+// useTaskAction.ts. Batafsil panel (tarix, muddat chizig'i) — TaskDetailDrawerV2 (78-qism);
+// uning «Tahrirlash»i yangi oynani ochadi, «⋯ → turlar» — TaskTypesDialogV2. Jarimalar,
 // Statistika va Sozlamalar — «⋯» dan, eski sahifa tablarida (`/tasks?tab=…`).
 
 const PAGE = 50;
@@ -510,15 +510,14 @@ export default function TasksV2() {
         )}
       </div>
 
-      {/* Batafsil — eski panel (rasmi kelmagan). «Tahrirlash» → yangi oyna. */}
+      {/* Batafsil panel. «Tahrirlash» → yangi oyna. */}
       {drawer?.mode === "detail" && data && (
-        <TaskDrawer
+        <TaskDetailDrawerV2
           state={drawer}
           listTask={listTask}
           detail={detailFor}
           detailError={detailError}
           branches={data.branches}
-          employees={data.employees}
           settings={data.settings}
           nowMs={nowMs}
           fmt={fmt}
@@ -528,8 +527,6 @@ export default function TasksV2() {
             setDrawer(m);
           }}
           onAction={(task, kind) => setAction({ kind, task })}
-          onCreated={dr.onCreated}
-          onUpdated={dr.onUpdated}
         />
       )}
 
@@ -560,7 +557,7 @@ export default function TasksV2() {
         />
       )}
 
-      {typesOpen && <TaskTypesManager onClose={() => setTypesOpen(false)} />}
+      {typesOpen && <TaskTypesDialogV2 onClose={() => setTypesOpen(false)} />}
     </div>
   );
 }

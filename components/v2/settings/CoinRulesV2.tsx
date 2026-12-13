@@ -6,7 +6,8 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import { gamApi } from "@/components/gamification/api";
-import { DeleteReasonModal, ReasonFormModal, SystemReasonModal, customAmount, sysAmount } from "@/components/gamification/settings/ReasonsTab";
+import { DeleteReasonDialogV2, ReasonFormDialogV2, SystemReasonDialogV2 } from "@/components/v2/settings/CoinReasonDialogsV2";
+import { customAmount, sysAmount } from "@/components/gamification/settings/ReasonsTab";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { ALLOWED_ROLE_LABELS, SYSTEM_REASONS, type CoinReason, type GamRole, type GamSettings, type SystemReasonCode } from "@/lib/gamification/types";
 
@@ -19,8 +20,8 @@ import { ALLOWED_ROLE_LABELS, SYSTEM_REASONS, type CoinReason, type GamRole, typ
 // berganda tanlaydigan ro'yxat (guruh sahifasidagi «Tanga berish» oynasi bilan bir xil
 // tartib): faollik, uy vazifasi bajardi, beriladigan sabablar, uy vazifasi bajarilmadi,
 // ayiriladigan sabablar. Avtomatik tangalar (davomat, seriya, Sarhisob, do'st) — yig'iq
-// bo'limda. Tahrirlash oynalari — eski (components/gamification/settings/ReasonsTab.tsx),
-// o'zgartirish — faqat direktor (server ham tekshiradi).
+// bo'limda. Tahrirlash oynalari — yangi (components/v2/settings/CoinReasonDialogsV2.tsx,
+// 82-qism, 12.12.2026), o'zgartirish — faqat direktor (server ham tekshiradi).
 
 /** Dars qoidalari — rasmdagi nomlar (guruh sahifasidagi tanga oynasi bilan bir xil). */
 const LESSON_LABEL: Partial<Record<SystemReasonCode, string>> = {
@@ -260,9 +261,9 @@ export default function CoinRulesV2() {
         {t("Modul, cheklovlar va darajalar — Tanga tizimi")}
       </Link>
 
-      {/* ── Oynalar (eski) ── */}
+      {/* ── Oynalar (82-qism, ./CoinReasonDialogsV2) ── */}
       {sysEdit && settings && (
-        <SystemReasonModal
+        <SystemReasonDialogV2
           reason={sysEdit}
           settings={settings}
           onClose={() => setSysEdit(null)}
@@ -273,7 +274,7 @@ export default function CoinRulesV2() {
         />
       )}
       {form && settings && (
-        <ReasonFormModal
+        <ReasonFormDialogV2
           reason={form.reason}
           direction={form.direction}
           dailyLimit={settings.dailyDeductionLimit}
@@ -289,7 +290,7 @@ export default function CoinRulesV2() {
         />
       )}
       {del && (
-        <DeleteReasonModal
+        <DeleteReasonDialogV2
           reason={del}
           onClose={() => setDel(null)}
           onDeleted={async () => {

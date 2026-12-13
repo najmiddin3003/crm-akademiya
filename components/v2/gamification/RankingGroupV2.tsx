@@ -5,8 +5,6 @@ import { Crown, Eye, Loader2, MonitorUp } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { gamApi } from "@/components/gamification/api";
-import ProfileModal from "@/components/gamification/profile/ProfileModal";
-import { Projector } from "@/components/gamification/ranking/RankingPage";
 import { Segmented } from "@/components/v2/form/fields";
 import V2Select from "@/components/v2/ui/V2Select";
 import { primaryBtn } from "@/components/v2/ui/buttons";
@@ -14,12 +12,14 @@ import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { Avatar, NoticeBar, PageHead, PageShell, TH } from "@/components/v2/students/lists/listKit";
 import { useGamToastV2 } from "./gamBits";
 import { CoinDot, LevelBadge } from "./levelBits";
+import ProjectorV2 from "./ProjectorV2";
+import WalletDrawerV2 from "./WalletDrawerV2";
 
 // YANGI VERSIYA — GAMIFIKATSIYA → «REYTING · GURUH ICHIDA» (33-qism). Guruh tanlanadi; «Oktabr | Jami»;
 // uchlik (2 · 1 · 3) — reyting tangasi, daraja, bugun, balans; jadvalda top-5 dan keyin ajratgich
 // («qolganlar faqat o'z o'rnini ko'radi»); o'ngda — «Qanday hisoblanadi», o'tgan oy yakuni va guruhning
 // filial musobaqasidagi o'rni. Server: GET /api/gamification/ranking (lib/gamification/rankingView.ts).
-// Qatorni bosish — o'quvchining tanga profili (eski oyna). Filial bo'yicha umumiy ro'yxat (11-qism,
+// Qatorni bosish — o'quvchining hamyoni (WalletDrawerV2); «Ekranga chiqarish» — ProjectorV2. Filial bo'yicha umumiy ro'yxat (11-qism,
 // RankingV2) — `?scope=branch`.
 
 interface RankRowV2 {
@@ -156,7 +156,7 @@ export default function RankingGroupV2({ initialGroupId }: { initialGroupId?: nu
                   options={view.groups.map((x) => ({ value: String(x.id), label: x.label }))}
                 />
               </div>
-              <button type="button" onClick={() => setScreen(true)} disabled={!scored.length} className={`${primaryBtn} disabled:opacity-50`}>
+              <button type="button" onClick={() => setScreen(true)} disabled={!scored.length} className={primaryBtn}>
                 <MonitorUp className="size-4" strokeWidth={1.75} aria-hidden />
                 {t("Ekranga chiqarish")}
               </button>
@@ -361,14 +361,14 @@ export default function RankingGroupV2({ initialGroupId }: { initialGroupId?: nu
       )}
 
       {screen && g && (
-        <Projector
+        <ProjectorV2
           title={g.label}
           sub={view.period === "month" ? t("{month} reytingi", { month: monthLabel }) : t("Umumiy reyting")}
           rows={scored}
           onClose={() => setScreen(false)}
         />
       )}
-      {open !== null && <ProfileModal pupilId={open} onClose={() => setOpen(null)} toast={toast} onChanged={() => setVersion((v) => v + 1)} />}
+      {open !== null && <WalletDrawerV2 pupilId={open} onClose={() => setOpen(null)} toast={toast} onChanged={() => setVersion((v) => v + 1)} />}
     </PageShell>
   );
 }

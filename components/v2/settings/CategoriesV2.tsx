@@ -358,7 +358,7 @@ export default function CategoriesV2() {
                             {canDiscounts ? (
                               <>
                                 {t("Chegirma narxdan keyin, o'quvchi kartasida qo'llanadi —")}{" "}
-                                <Link href="/reports-discounts" className="font-semibold text-v2-brand-text underline-offset-2 hover:underline">
+                                <Link href="/reports/chegirmalar" className="font-semibold text-v2-brand-text underline-offset-2 hover:underline">
                                   {t("Chegirmalar")}
                                 </Link>
                                 .

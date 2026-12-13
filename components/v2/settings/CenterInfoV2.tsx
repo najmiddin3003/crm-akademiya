@@ -5,7 +5,7 @@ import { AtSign, Check, Lock, Printer, ReceiptText, RefreshCw, Send, SquareArrow
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
-import EmployeeToggle from "@/components/employees/EmployeeToggle";
+import V2Switch from "@/components/v2/ui/V2Switch";
 import { printReceipt } from "@/components/finance/cashReceipt";
 import { setReceiptContext } from "@/components/finance/receiptContext";
 import { Field, FieldLabel, TextInput } from "@/components/v2/form/fields";
@@ -232,7 +232,7 @@ export default function CenterInfoV2() {
                     <div className="text-v2-body font-medium text-v2-text">{t("Chekda logotip")}</div>
                     <div className="text-v2-caption text-v2-text-2">{RECEIPT_HAS_LOGO ? t("Yuqorida, markaz nomi ustida") : t("Markaz logotipi kiritilmagan")}</div>
                   </div>
-                  <EmployeeToggle
+                  <V2Switch
                     checked={form.showLogo}
                     disabled={!canEdit || !RECEIPT_HAS_LOGO || saving}
                     title={t("Chekda logotip")}

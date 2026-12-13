@@ -7,16 +7,9 @@ import { useLang, useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import Link from "@/components/ui/Link";
-import Modal from "@/components/ui/Modal";
 import type { DateRange } from "@/components/ui/DateRangePicker";
-import CashboxDividendDrawer from "@/components/finance/CashboxDividendDrawer";
-import CashboxDrawer from "@/components/finance/CashboxDrawer";
-import CashboxInvestmentDrawer from "@/components/finance/CashboxInvestmentDrawer";
-import CashboxTransferDrawer from "@/components/finance/CashboxTransferDrawer";
-import EditHistoryModal from "@/components/finance/EditHistoryModal";
-import HandoverModal from "@/components/finance/HandoverModal";
-import TransactionDetailDrawer from "@/components/finance/TransactionDetailDrawer";
-import { printReceipt, ReceiptPreviewModal } from "@/components/finance/cashReceipt";
+import { printReceipt } from "@/components/finance/cashReceipt";
+import V2Confirm from "@/components/v2/form/V2Confirm";
 import { useCanOpen } from "@/components/v2/shell/ShellContext";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import { rangeLabel } from "@/components/v2/ui/V2DateRange";
@@ -30,6 +23,12 @@ import type { Cashbox } from "@/lib/cashboxes";
 import type { HrEmployee } from "@/lib/hrEmployees";
 import type { TransactionEntry } from "@/lib/transactionEntries";
 import CashboxCardV2 from "./CashboxCardV2";
+import CashboxDialogV2 from "./CashboxDialogV2";
+import { CashboxAdjustDialogV2, MethodTransferDialogV2 } from "./CashboxMoneyDialogsV2";
+import HandoverDialogV2 from "./HandoverDialogV2";
+import CashReceiptDialogV2 from "./CashReceiptDialogV2";
+import EditHistoryDialogV2 from "./EditHistoryDialogV2";
+import TransactionDetailDialogV2 from "./TransactionDetailDialogV2";
 import CashOperationModalV2, { type CashTab } from "./CashOperationModalV2";
 import { onMoneyChanged } from "@/components/v2/shell/v2Events";
 import CashTransactionsV2 from "./CashTransactionsV2";
@@ -46,10 +45,11 @@ import { useHiddenBalances } from "./hiddenBalances";
 //             kartochka bosilsa shu kassaga toraytiriladi.
 //
 // Kirim / Chiqim / Ko'chirish — YANGI «Kassa amali» oynasi (./CashOperationModalV2,
-// 19.10.2026; mantiq eski oynalarniki — components/finance/use*Form.ts). Qolgan
-// amal va oynalar — ESKI sahifadagi (components/finance/*: Dividend, Sarmoya,
-// kassa tahriri, to'lov turlari orasida ko'chirish, kunlik topshiruv,
-// tranzaksiya oynasi, chek). Ma'lumot o'sha API'lardan: GET /api/cashboxes (xodimga faqat
+// 19.10.2026; mantiq eski oynalarniki — components/finance/use*Form.ts). 83-qism (12.12.2026): kassa
+// tahriri (./CashboxDialogV2), Divident / Sarmoya / to'lov turlari orasida ko'chirish
+// (./CashboxMoneyDialogsV2), kunlik topshiruv (./HandoverDialogV2), bosh kassa tasdig'i (V2Confirm), tranzaksiya
+// ma'lumoti (./TransactionDetailDialogV2), tahrirlar tarixi (./EditHistoryDialogV2), chek (./CashReceiptDialogV2) —
+// yangi dizaynda; so'rovlari eski oynalarniki bilan AYNAN bir xil. Ma'lumot o'sha API'lardan: GET /api/cashboxes (xodimga faqat
 // o'z kassasi), /api/transaction-entries. Rasmda bosh kassa ro'yxatda yo'q
 // («Rahbar panelida») — Rahbar paneli hali yo'q, shu bois u shu yerda, eng
 // tepada (design/v2/SAVOLLAR.md, 51–60).
@@ -506,9 +506,8 @@ export default function CashboxesV2() {
         />
       </div>
 
-      {/* Oynalar — hozircha eski ko'rinishda (bo'limma-bo'lim almashadi). */}
       {addOpen && (
-        <CashboxDrawer
+        <CashboxDialogV2
           cashboxes={cashboxes}
           onClose={() => setAddOpen(false)}
           onSaved={(c) => {
@@ -518,7 +517,7 @@ export default function CashboxesV2() {
         />
       )}
       {editTarget && (
-        <CashboxDrawer
+        <CashboxDialogV2
           cashbox={editTarget}
           cashboxes={cashboxes}
           onClose={() => setEditTarget(null)}
@@ -530,7 +529,7 @@ export default function CashboxesV2() {
         />
       )}
       {transferState && (
-        <CashboxTransferDrawer cashbox={transferState.cashbox} initialFrom={transferState.from} onClose={() => setTransferState(null)} onSaved={(c) => afterMoney(c)} />
+        <MethodTransferDialogV2 cashbox={transferState.cashbox} initialFrom={transferState.from} onClose={() => setTransferState(null)} onSaved={(c) => afterMoney(c)} />
       )}
       {(opTarget || presetReady) && (
         <CashOperationModalV2
@@ -553,11 +552,11 @@ export default function CashboxesV2() {
           }}
         />
       )}
-      {handoverOpen && <HandoverModal onClose={() => setHandoverOpen(false)} />}
-      {dividendTarget && <CashboxDividendDrawer cashbox={dividendTarget} onClose={() => setDividendTarget(null)} onSaved={(c) => afterMoney(c)} />}
-      {investmentTarget && <CashboxInvestmentDrawer cashbox={investmentTarget} onClose={() => setInvestmentTarget(null)} onSaved={(c) => afterMoney(c)} />}
+      {handoverOpen && <HandoverDialogV2 onClose={() => setHandoverOpen(false)} />}
+      {dividendTarget && <CashboxAdjustDialogV2 kind="dividend" cashbox={dividendTarget} onClose={() => setDividendTarget(null)} onSaved={(c) => afterMoney(c)} />}
+      {investmentTarget && <CashboxAdjustDialogV2 kind="investment" cashbox={investmentTarget} onClose={() => setInvestmentTarget(null)} onSaved={(c) => afterMoney(c)} />}
       {detailEntry && (
-        <TransactionDetailDrawer
+        <TransactionDetailDialogV2
           entry={detailEntry}
           cashboxName={cashboxes.find((c) => c.id === detailEntry.cashboxId)?.name || ""}
           studentId={detailEntry.studentName ? studentIdByName.get(detailEntry.studentName.trim().toLowerCase()) : undefined}
@@ -575,10 +574,10 @@ export default function CashboxesV2() {
           }}
         />
       )}
-      {historyEntry && <EditHistoryModal entry={historyEntry} onClose={() => setHistoryEntry(null)} />}
+      {historyEntry && <EditHistoryDialogV2 entry={historyEntry} onClose={() => setHistoryEntry(null)} />}
       {returnTarget && <TransferReturnDialogV2 entry={returnTarget} onClose={() => setReturnTarget(null)} onDone={() => afterMoney()} />}
       {receiptEntry && (
-        <ReceiptPreviewModal
+        <CashReceiptDialogV2
           entry={receiptEntry}
           cashboxName={cashboxes.find((c) => c.id === receiptEntry.cashboxId)?.name || ""}
           onClose={() => setReceiptEntry(null)}
@@ -593,22 +592,16 @@ export default function CashboxesV2() {
         />
       )}
       {primaryTarget && (
-        <Modal onClose={() => setPrimaryTarget(null)} locked={settingPrimary} bare size="sm" zIndex={120} panelClassName="p-6">
-          {(modal) => (
-            <>
-              <p className="text-center text-[15px] font-semibold">{t("Bosh kassa qilmoqchimisiz?")}</p>
-              <p className="mt-1 text-center text-[13px] text-muted-foreground">{primaryTarget.name}</p>
-              <div className="mt-5 flex items-center justify-center gap-2">
-                <button onClick={modal.close} disabled={settingPrimary} className="h-9 rounded-lg border border-border bg-card px-6 text-sm font-medium hover:bg-secondary disabled:opacity-60">
-                  {t("Yo'q")}
-                </button>
-                <button onClick={confirmSetPrimary} disabled={settingPrimary} className="h-9 rounded-lg bg-primary px-6 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60">
-                  {settingPrimary ? t("Saqlanmoqda…") : t("Ha")}
-                </button>
-              </div>
-            </>
-          )}
-        </Modal>
+        <V2Confirm
+          tone="brand"
+          title={t("Bosh kassa qilmoqchimisiz?")}
+          body={primaryTarget.name}
+          confirmLabel={settingPrimary ? t("Saqlanmoqda…") : t("Bosh kassa qilish")}
+          onConfirm={() => {
+            if (!settingPrimary) void confirmSetPrimary();
+          }}
+          onCancel={() => setPrimaryTarget(null)}
+        />
       )}
     </div>
   );

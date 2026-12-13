@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeftRight, Check, ChevronDown, CreditCard, History,
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
-import TeacherHandoverModal from "@/components/finance/TeacherHandoverModal";
+import TeacherHandoverDialogV2 from "@/components/v2/finance/TeacherHandoverDialogV2";
 import { payrollTuriLabel, usePayroll, type HisoblashFilter } from "@/components/finance/usePayroll";
 import ActionMenu from "@/components/v2/ui/ActionMenu";
 import ColumnsControl from "@/components/v2/ui/ColumnsControl";
@@ -935,7 +935,7 @@ export default function PayrollV2() {
 
       {modal && <PayoutModalV2 mode={modal} p={p} onClose={() => setModal(null)} />}
       {handoverFor && (
-        <TeacherHandoverModal
+        <TeacherHandoverDialogV2
           teacher={handoverFor}
           month={monthKey}
           monthLabel={monthLabel}

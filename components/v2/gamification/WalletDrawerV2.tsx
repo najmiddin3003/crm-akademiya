@@ -27,10 +27,11 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { gamApi } from "@/components/gamification/api";
 import { withReward } from "@/components/gamification/ui";
-import ReasonModal, { type ReasonDone, type ReasonOption } from "@/components/gamification/lesson/ReasonModal";
-import { GiveModal, ReturnModal, type ReturnTarget } from "@/components/gamification/shop/ShopModals";
-import CancelModal from "@/components/gamification/profile/CancelModal";
-import ReferralModal, { type ReferralDone } from "@/components/gamification/profile/ReferralModal";
+import type { ReasonDone, ReasonOption } from "@/components/gamification/lesson/ReasonModal";
+import type { ReturnTarget } from "@/components/gamification/shop/ShopModals";
+import type { ReferralDone } from "@/components/gamification/profile/ReferralModal";
+import { CancelDialogV2, ReasonDialogV2, ReferralDialogV2 } from "./WalletDialogsV2";
+import { GiveDialogShopV2, ReturnDialogV2 } from "./ShopDialogsV2";
 import type { WishItem } from "@/components/gamification/profile/ShopSections";
 import V2Dialog from "@/components/v2/form/V2Dialog";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -49,7 +50,7 @@ import { CoinDot, LevelBadge } from "./levelBits";
 //   GET /api/gamification/students/:id/shop          — istaklar va xaridlar
 //   GET /api/gamification/students/:id/transactions  — tarix (?filter=&offset=)
 //   GET/POST /api/gamification/students/:id/access-token — havola
-// Amal oynalari — eski (ReasonModal, ReferralModal, GiveModal, ReturnModal, CancelModal).
+// Amal oynalari — ./WalletDialogsV2.tsx va ./ShopDialogsV2.tsx (75-qism).
 
 type Toast = (text: string, opts?: { error?: boolean; undo?: () => Promise<void> | void }) => void;
 
@@ -527,7 +528,7 @@ export default function WalletDrawerV2({
       </V2Dialog>
 
       {p && sub?.kind === "reason" && (
-        <ReasonModal
+        <ReasonDialogV2
           target={{
             pupilId,
             name: p.pupil.name,
@@ -553,7 +554,7 @@ export default function WalletDrawerV2({
         />
       )}
       {p && sub?.kind === "referral" && (
-        <ReferralModal
+        <ReferralDialogV2
           pupilId={pupilId}
           pupilName={p.pupil.name}
           bonus={p.referralBonus}
@@ -565,7 +566,7 @@ export default function WalletDrawerV2({
         />
       )}
       {p && sub?.kind === "give" && (
-        <GiveModal
+        <GiveDialogShopV2
           item={{ id: sub.item.itemId, title: sub.item.title, priceCoins: sub.item.price, audience: sub.item.audience, kind: sub.item.kind, imageUrl: sub.item.imageUrl, emoji: sub.item.emoji }}
           branchId={null}
           preselect={pupilId}
@@ -577,7 +578,7 @@ export default function WalletDrawerV2({
         />
       )}
       {sub?.kind === "return" && (
-        <ReturnModal
+        <ReturnDialogV2
           order={sub.order}
           onClose={() => setSub(null)}
           onDone={() => {
@@ -587,7 +588,7 @@ export default function WalletDrawerV2({
         />
       )}
       {sub?.kind === "cancel" && (
-        <CancelModal
+        <CancelDialogV2
           txId={sub.txId}
           onClose={() => setSub(null)}
           onDone={() => {

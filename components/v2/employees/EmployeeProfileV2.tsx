@@ -7,9 +7,8 @@ import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatPhoneDisplay } from "@/components/auth/PhoneField";
-import AddEmployeeModal from "@/components/employees/AddEmployeeModal";
+import EmployeeFormDialogV2 from "@/components/v2/employees/EmployeeFormDialogV2";
 import type { ArchiveMode } from "@/components/employees/EmployeeArchiveModal";
-import EmployeeSalaryConfigModal from "@/components/employees/EmployeeSalaryConfigModal";
 import type { HrEmployeeFull } from "@/components/employees/employeeExtras";
 import { employeeRoleLabel, useRoleNames } from "@/components/employees/useRoleNames";
 import CashOperationModalV2 from "@/components/v2/finance/CashOperationModalV2";
@@ -30,6 +29,7 @@ import EmployeeWorkTimeCard from "./EmployeeWorkTimeCard";
 import EmployeeArchiveDialogV2 from "./EmployeeArchiveDialogV2";
 import EmployeePasswordDialogV2 from "./EmployeePasswordDialogV2";
 import { EmployeePlastikDialogV2, EmployeeTaxDialogV2 } from "./EmployeeTaxPlastikDialogsV2";
+import EmployeeSalaryConfigDialogV2 from "./EmployeeSalaryConfigDialogV2";
 
 // YANGI VERSIYA — XODIM PROFILI (rasm «Xodim profili», yorug'/qorong'i, 20.10.2026):
 //
@@ -347,7 +347,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
 
       {/* Oynalar — eski (Kassa amali — yangi). */}
       {editOpen && (
-        <AddEmployeeModal
+        <EmployeeFormDialogV2
           employee={emp}
           onClose={() => setEditOpen(false)}
           onSaved={(updated) => {
@@ -357,7 +357,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
         />
       )}
       {salaryOpen && (
-        <EmployeeSalaryConfigModal
+        <EmployeeSalaryConfigDialogV2
           employee={emp}
           onClose={() => setSalaryOpen(false)}
           onSaved={(updated) => {

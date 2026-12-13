@@ -308,7 +308,7 @@ function Revenue({ d }: { d: RevenuePayload }) {
             ))}
           </ul>
           <div className="border-t border-v2-border px-5 py-3">
-            <Link href="/reports-unpaid" className="text-v2-small font-semibold text-v2-brand">
+            <Link href="/reports/qarzdorlar" className="text-v2-small font-semibold text-v2-brand">
               {t("Qarzdorlar · {n}", { n: k.debtors })} →
             </Link>
           </div>

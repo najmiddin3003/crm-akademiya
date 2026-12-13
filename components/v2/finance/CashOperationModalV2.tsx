@@ -9,8 +9,6 @@ import { useT } from "@/components/shared/Language";
 import { useKirimForm } from "@/components/finance/useKirimForm";
 import { useChiqimForm } from "@/components/finance/useChiqimForm";
 import { useTransferToForm } from "@/components/finance/useTransferToForm";
-import EmployeeSalaryModal from "@/components/finance/EmployeeSalaryModal";
-import StudentGroupsModal from "@/components/finance/StudentGroupsModal";
 import { useCanOpen } from "@/components/v2/shell/ShellContext";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import V2Dialog from "@/components/v2/form/V2Dialog";
@@ -30,6 +28,7 @@ import { dropCashboxes, loadCashboxes, peekCashboxes } from "./cashboxesCache";
 import { useHiddenBalances } from "./hiddenBalances";
 import { preferStudentType } from "./kirimPrefs";
 import { openReceipt } from "./ReceiptHost";
+import { EmployeeSalaryDialogV2, StudentGroupsDialogV2 } from "./CashInfoDialogsV2";
 import PaymentSplitField, { SplitToggle } from "./PaymentSplitField";
 import MonthSplitField, { MonthModeToggle } from "./MonthSplitField";
 
@@ -986,10 +985,10 @@ function ChiqimTab({ cashbox, register, report, onDone, presetAvansFor }: TabPro
       </Field>
 
       {c.salaryOpen && c.selectedEmployee && (
-        <EmployeeSalaryModal payroll={c.selectedPayroll} period={c.period} employeeName={c.selectedEmployee.name} onClose={() => c.setSalaryOpen(false)} />
+        <EmployeeSalaryDialogV2 payroll={c.selectedPayroll} period={c.period} employeeName={c.selectedEmployee.name} onClose={() => c.setSalaryOpen(false)} />
       )}
       {c.groupsOpen && c.selectedStudent && (
-        <StudentGroupsModal pupilId={c.selectedStudent.id} studentName={c.selectedStudent.name} balance={c.studentBalance} onClose={() => c.setGroupsOpen(false)} />
+        <StudentGroupsDialogV2 pupilId={c.selectedStudent.id} studentName={c.selectedStudent.name} balance={c.studentBalance} onClose={() => c.setGroupsOpen(false)} />
       )}
     </div>
   );

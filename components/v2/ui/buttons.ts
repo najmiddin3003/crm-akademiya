@@ -11,7 +11,7 @@ export const secondaryBtn = `${secondaryBase} border-v2-border-strong px-3`;
 export const secondaryIcon = `${secondaryBase} border-v2-border-strong w-9 justify-center`;
 /** Sahifaning asosiy amali («+ Guruh qo'shish»). */
 export const primaryBtn =
-  "inline-flex h-9 shrink-0 items-center gap-2 rounded-v2-md bg-v2-brand px-4 text-v2-body font-semibold text-v2-on-brand transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:shadow-v2-focus";
+  "inline-flex h-9 shrink-0 items-center gap-2 rounded-v2-md bg-v2-brand px-4 text-v2-body font-semibold text-v2-on-brand transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:shadow-v2-focus disabled:opacity-60";
 
 /**
  * Oyna ochadigan tugma («Ustunlar»): ochiq paytida brend chegara + fokus
