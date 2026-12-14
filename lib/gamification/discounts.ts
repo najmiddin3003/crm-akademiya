@@ -2,6 +2,7 @@ import type { Db } from "mongodb";
 import { monthlyPriceFor } from "@/lib/debtors";
 import { groupLabel, type Group } from "@/lib/groups";
 import { MONTHS } from "@/lib/i18n";
+import { TUITION_ONLY } from "@/lib/transactionEntries";
 import { uzDateIso } from "@/lib/uzTime";
 import { GAM, gamDb } from "./db";
 import type { CoinTransaction } from "./types";
@@ -158,14 +159,15 @@ function matchesPayment(d: Pick<TuitionDiscount, "pupilId" | "teacherName">, g: 
 /**
  * Xarid paytida (TZ 4.16.5): o'quvchining shu oy uchun, shu ustozga
  * yozilgan (bekor qilinmagan) kirimi allaqachon bormi — bor bo'lsa
- * chegirmani qo'llab bo'lmaydi.
+ * chegirmani qo'llab bo'lmaydi. Faqat KURS to'lovi: yotoqxona kabi kursga
+ * kirmaydigan to'lov (`nonTuition`) shu oy kursi to'langanini bildirmaydi.
  */
 export async function paymentExistsFor(db: Db, p: { pupilId: number; pupilName: string }, month: string, teacher: string): Promise<boolean> {
   const name = p.pupilName.trim();
   const owner = name ? { $or: [{ pupilId: p.pupilId }, { pupilId: { $exists: false }, studentName: nameExact(name) }] } : { pupilId: p.pupilId };
   const n = await db.collection("transaction_entries").countDocuments(
     {
-      $and: [owner, { txType: "payIn", status: { $ne: "cancelled" } }, { $or: monthMatch(month) }, ...(teacher.trim() ? [{ teacherName: nameExact(teacher) }] : [])],
+      $and: [owner, { txType: "payIn", status: { $ne: "cancelled" } }, TUITION_ONLY, { $or: monthMatch(month) }, ...(teacher.trim() ? [{ teacherName: nameExact(teacher) }] : [])],
     },
     { limit: 1 },
   );

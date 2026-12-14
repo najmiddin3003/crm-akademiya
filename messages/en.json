@@ -12024,5 +12024,10 @@
   "Xabar ketmadi": "The message was not sent",
   "Oldingi xabar hali yuborilmoqda": "The previous message is still being sent",
   "Botga kirgan xodim yo'q": "No staff are signed in to the bot",
-  "Tasdiqlanmagan": "Not confirmed"
+  "Tasdiqlanmagan": "Not confirmed",
+  "kursga kirmaydi": "not part of the course",
+  "Boshqa to'lov": "Other payment",
+  "{types} kursga kirmaydi — «Jami» ga qo'shilmagan": "{types} is not part of the course — not included in «Total»",
+  "kursga kirmaydigan {sum} qo'shilmagan": "{sum} outside the course not included",
+  "{type} — kursga kirmaydi": "{type} — not part of the course"
 }

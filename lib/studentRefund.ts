@@ -1,5 +1,5 @@
 import type { Db, Filter } from "mongodb";
-import type { TransactionEntry } from "@/lib/transactionEntries";
+import { TUITION_ONLY, type TransactionEntry } from "@/lib/transactionEntries";
 import type { TransactionType } from "@/lib/transactionTypes";
 import { txTarget } from "@/lib/txTarget";
 import { findTeacherOfPupil, findTeacherOfStudent } from "@/lib/teacherOfStudent";
@@ -30,20 +30,32 @@ import { nameEq, pupilEntryMatch, type EntryFilter, type PupilRef } from "@/lib/
 // turadi va yozilgan paytdagi ma'noni saqlaydi.
 
 /**
- * O'quvchining TO'LAGAN puli (balansi) ni tashkil qiluvchi yozuvlar —
- * Mongo `$match`/`find` sharti. Ishorali yig'indi olinadi: to'lov musbat,
- * qaytarim manfiy.
- *
- * `studentName` bo'sh yozuvlar tashlanadi (ismsiz kirim o'quvchi to'lovi
- * emas); bekor qilinganlar ham. Har chaqiruvda YANGI obyekt qaytadi —
- * chaqiruvchi ustiga o'z shartini qo'shishi mumkin (masalan oy).
+ * O'quvchiga TEGISHLI hamma yozuv — kurs to'lovi, kursga kirmaydigan to'lov
+ * (yotoqxona, imtihon — `nonTuition`) va unga qaytarilgan pul; bekor
+ * qilinganlarsiz. BALANS EMAS: «bu o'quvchining to'lovi bormi» degan savol
+ * uchun (masalan kartani o'chirishni to'sish — lib/pupilDeleteGuard.ts).
  */
-export function studentBalanceMatch(): Filter<TransactionEntry> {
+export function studentOwnedMatch(): Filter<TransactionEntry> {
   return {
     $or: [{ txType: "payIn" }, { txType: "payOut", studentRefund: true }],
     status: { $ne: "cancelled" },
     studentName: { $nin: ["", null] },
   } as Filter<TransactionEntry>;
+}
+
+/**
+ * O'quvchining KURS uchun TO'LAGAN puli (balansi) ni tashkil qiluvchi
+ * yozuvlar — Mongo `$match`/`find` sharti. Ishorali yig'indi olinadi:
+ * to'lov musbat, qaytarim manfiy.
+ *
+ * `studentName` bo'sh yozuvlar tashlanadi (ismsiz kirim o'quvchi to'lovi
+ * emas); bekor qilinganlar ham. KURSGA KIRMAYDIGAN to'lov (`nonTuition`:
+ * yotoqxona, imtihon — lib/transactionEntries.ts izohi) ham tashlanadi: u
+ * kurs qarzini kamaytirmaydi. Har chaqiruvda YANGI obyekt qaytadi —
+ * chaqiruvchi ustiga o'z shartini qo'shishi mumkin (masalan oy).
+ */
+export function studentBalanceMatch(): Filter<TransactionEntry> {
+  return { ...studentOwnedMatch(), ...TUITION_ONLY } as Filter<TransactionEntry>;
 }
 
 /**

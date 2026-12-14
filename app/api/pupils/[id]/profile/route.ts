@@ -35,7 +35,9 @@ import {
 //     ProfileMonth). Yig'ilayotgan (gathering) guruh sanalmaydi — darslari boshlanmagan;
 //   • to'lovlari — o'quvchining kirimlari va unga qaytarimlar (lib/pupilEntries.ts →
 //     pupilEntryMatch: pupilId, belgilanmagan eskilari ism bo'yicha), bekor
-//     qilinganlari ham (ko'rsatish uchun, hisobga kirmaydi); kassa nomi bilan;
+//     qilinganlari ham (ko'rsatish uchun, hisobga kirmaydi); kassa nomi bilan.
+//     Kursga kirmaydigan to'lov (yotoqxona — `nonTuition`) ham keladi: tarixda
+//     ko'rinadi, qarz hisobiga klient kiritmaydi (profileLedger.ts → isCourseEntry);
 //   • davomat belgilari (oxirgi ~7 oy) va har biriga kim belgilagani
 //     (attendance_history dagi oxirgi yozuv);
 //   • tanga (gamifikatsiya hamyoni), eski tizim arxividagi to'lovlar soni.
@@ -123,7 +125,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         {
           projection: {
             _id: 0, id: 1, date: 1, time: 1, amount: 1, discountSom: 1, txType: 1, txName: 1, paymentType: 1,
-            paymentMethodKey: 1, periodMonth: 1, teacherName: 1, cashboxId: 1, status: 1, studentRefund: 1, note: 1,
+            paymentMethodKey: 1, periodMonth: 1, teacherName: 1, cashboxId: 1, status: 1, studentRefund: 1, nonTuition: 1, note: 1,
           },
         },
       )
@@ -254,6 +256,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     cashboxName: cashboxName.get(Number(e.cashboxId)) ?? "",
     status: str(e.status),
     studentRefund: e.studentRefund === true,
+    nonTuition: e.nonTuition === true,
     note: str(e.note),
   }));
 

@@ -3,6 +3,7 @@ import { branchInCondition } from "@/lib/branchScope";
 import { createdIso, reachedStep, type LeadLike } from "@/lib/financeAnalytics";
 import { GROUP_MEMBERSHIPS } from "@/lib/groupMembership";
 import { holatOf } from "@/lib/leadHolat";
+import { TUITION_ONLY } from "@/lib/transactionEntries";
 
 // HISOBOTLAR (35-qism) — LIDLAR ASOSIDAGI IKKI HISOBOT.
 //
@@ -65,7 +66,8 @@ async function loadLeads(db: Db, branchIds: number[], from: string, to: string):
   });
   const pupilIds = inRange.map((o) => Number(o.pupilId)).filter((x) => Number.isFinite(x) && x > 0);
   const paid = pupilIds.length
-    ? await db.collection("transaction_entries").distinct("pupilId", { txType: "payIn", status: { $ne: "cancelled" }, pupilId: { $in: pupilIds } })
+    ? // «To'ladi» bosqichi — KURS to'lovi; yotoqxona kabi kursga kirmaydigan to'lov (`nonTuition`) sanalmaydi.
+      await db.collection("transaction_entries").distinct("pupilId", { txType: "payIn", status: { $ne: "cancelled" }, ...TUITION_ONLY, pupilId: { $in: pupilIds } })
     : [];
   const paidPupils = new Set(paid.map(Number));
   const leads: LeadRow[] = inRange.map((o) => {

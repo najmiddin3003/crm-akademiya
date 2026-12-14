@@ -375,12 +375,15 @@ function PaymentFlags({ p }: { p: CabinetPayment }) {
   const { t } = useT();
   if (p.cancelled) return <Pill tone="neutral">{t("Bekor qilingan")}</Pill>;
   if (p.refund) return <Pill tone="warning">{t("Qaytarildi")}</Pill>;
+  // Kursga kirmaydigan to'lov (yotoqxona) — «Jami» ga qo'shilmaydi, turi bilan belgilanadi.
+  if (p.otherType) return <Pill tone="neutral">{p.otherType}</Pill>;
   return null;
 }
 
 function amountCls(p: CabinetPayment): string {
   if (p.cancelled) return "text-v2-text-3 line-through";
   if (p.refund || p.amount < 0) return "text-v2-warning";
+  if (p.otherType) return "text-v2-text-2";
   return "text-v2-text";
 }
 
@@ -393,7 +396,16 @@ function History({ cab, studentName }: { cab: StudentCabinet; studentName: strin
   const thisYear = cab.today.slice(0, 4);
   const monthOf = (ym: string) => (ym.slice(0, 4) !== thisYear ? `${f.monthName(ym)} ${ym.slice(0, 4)}` : f.monthName(ym));
   const more = Math.max(0, paymentsTotal - payments.length);
-  const totalNote = paid.since && paid.count > 0 ? `${since(paid.since.slice(0, 7))} · ${t("{n} ta to'lov", { n: paid.count })}` : "";
+  // «Jami» — kurs to'lovlari (`paid`, qarz hisobi bilan bir xil). Ro'yxatdagi kursga kirmaydigan
+  // to'lov (yotoqxona) unga qo'shilmagan — izohda ochiq aytiladi, aks holda qatorlar yig'indisi
+  // «Jami» ga to'g'ri kelmay qoladi.
+  const otherTypes = [...new Set(payments.filter((p) => p.otherType && !p.cancelled).map((p) => p.otherType))];
+  const totalNote = [
+    paid.since && paid.count > 0 ? `${since(paid.since.slice(0, 7))} · ${t("{n} ta to'lov", { n: paid.count })}` : "",
+    otherTypes.length > 0 ? t("{types} kursga kirmaydi — «Jami» ga qo'shilmagan", { types: otherTypes.join(", ") }) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const discountNote = (p: CabinetPayment) =>
     p.discount > 0 ? <div className="mt-0.5 text-v2-caption font-normal text-v2-text-3">{t("+ {sum} chegirma (tanga)", { sum: fmtSom(p.discount) })}</div> : null;
 

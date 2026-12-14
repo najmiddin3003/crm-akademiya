@@ -318,6 +318,18 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
     && !!(studentName || "").trim()
     && (await isStudentRefundCategory(db, category || ""));
 
+  // KURS (DARS) TO'LOVI EMAS — kirim turi o'qituvchiga tegishli bo'lmasa
+  // ("Yotoqxona", "Imtihon to'lovi": "Mijoz" da faqat "O'quvchilar"; markazning
+  // asosiy o'quvchi to'lovi turi hech qachon emas — lib/txTarget.ts →
+  // kirimPaysTeacher). Bunday kirim:
+  //   • ustoz oyligiga tushmaydi (pastda `salaryTarget` bo'sh qoladi);
+  //   • o'quvchining KURS balansi va qarziga qo'shilmaydi — yozuvga
+  //     `nonTuition` bayrog'i qo'yiladi (lib/transactionEntries.ts izohi);
+  //   • tanga chegirmasi qo'llanmaydi — chegirma kurs to'lovi uchun.
+  // Uchala qaror BITTA qoidadan: ustozga tushmagan pul kursniki ham emas.
+  // Tur pul kassaga yozilishidan OLDIN aniqlanadi (qaytarim bilan bir xil).
+  const nonTuition = mode === "kirim" && !(await kirimTypePaysTeacher(db, category || ""));
+
   // YOZUVNING O'QUVCHISI — `pupils.id`. Ism EMAS (lib/pupilEntries.ts):
   // bazada 545 ta ism takrorlanadi va ismdoshlar bir-birining to'lovini
   // ko'rardi.
@@ -427,7 +439,7 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
     salaryTarget = isEmployeePayoutCategory(category)
       ? (studentName || "").trim()
       : (teacherName || "").trim();
-  } else if (mode === "kirim" && (await kirimTypePaysTeacher(db, category || ""))) {
+  } else if (mode === "kirim" && !nonTuition) {
     // Ustoz o'quvchining GURUHIDAN topiladi — a'zolik `studentIds` da ID
     // bo'yicha yuritiladi, shuning uchun o'quvchi aniqlangan bo'lsa
     // ismdoshning ustozi tushib qolmaydi. Aniqlanmagan bo'lsa eskicha
@@ -450,7 +462,7 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
   // sababli to'xtamasin (chegirma faol qoladi, keyingi to'lovga yoki oy
   // oxirida tanga qaytishiga).
   let discount: ClaimedDiscount | null = null;
-  if (mode === "kirim" && pupil) {
+  if (mode === "kirim" && pupil && !nonTuition) {
     try {
       discount = await claimDiscountForPayment(db, { pupilId: pupil.id, month: period ?? entryDate.slice(0, 7), teacherName: salaryTarget });
     } catch (e) {
@@ -513,6 +525,10 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
     // bayroq bo'yicha ayiradi (lib/transactionEntries.ts izohi). Oddiy
     // chiqimda maydon umuman yozilmaydi.
     ...(studentRefund ? { studentRefund: true } : {}),
+    // Kursga kirmaydigan to'lov (yotoqxona, imtihon) — balans va qarz shu
+    // bayroq bo'yicha uni tashlaydi (yuqoridagi `nonTuition` izohi). Kurs
+    // to'lovida maydon umuman yozilmaydi.
+    ...(nonTuition ? { nonTuition: true } : {}),
     // Qayerdan kiritilgani — faqat bot yozadi (lib/transactionEntries.ts).
     ...(input.origin ? { origin: input.origin } : {}),
     // Qo'llangan chegirma (yuqoridagi izoh) — faqat bo'lsa yoziladi.

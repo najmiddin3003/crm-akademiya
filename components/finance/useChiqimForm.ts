@@ -335,12 +335,15 @@ export function useChiqimForm({
   useEffect(() => {
     if (refundPupilId === null) return;
     let cancelled = false;
-    fetch(`/api/transaction-entries?pupilId=${refundPupilId}&txType=payIn&excludeCancelled=1&limit=1&slim=1`)
+    // Oxirgi 10 tadan USTOZI BOR birinchisi: yotoqxona kabi kursga kirmaydigan to'lovda ustoz
+    // yozilmaydi (lib/cashboxAdjust.ts) — server ham shunday qidiradi (lib/studentRefund.ts →
+    // refundTeacherOf).
+    fetch(`/api/transaction-entries?pupilId=${refundPupilId}&txType=payIn&excludeCancelled=1&limit=10&slim=1`)
       .then((r) => r.json())
       .catch(() => null)
       .then((d) => {
         if (cancelled || !d?.ok) return;
-        const last = (d.entries as TransactionEntry[])[0];
+        const last = (d.entries as TransactionEntry[]).find((e) => String(e.teacherName ?? "").trim());
         // Foydalanuvchi shu orada o'zi tanlagan bo'lsa — uniki qoladi.
         setRefundTeacher((cur) => cur || String(last?.teacherName ?? "").trim());
       });

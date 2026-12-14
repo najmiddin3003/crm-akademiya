@@ -56,15 +56,19 @@ export async function findTeacherOfPupil(db: Db, pupilId: number): Promise<strin
 
 /**
  * Kirim turi (NOM bo'yicha, jurnal ham nom bilan ishlaydi) o'qituvchi
- * oyligiga tushadimi — qoidasi lib/txTarget.ts → kirimPaysTeacher.
+ * oyligiga tushadimi — qoidasi lib/txTarget.ts → kirimPaysTeacher. Markazning
+ * hamma kirim turlari o'qiladi: asosiy o'quvchi to'lovi turi har doim kurs
+ * to'lovi (o'sha yerdagi HIMOYA izohi).
  */
 export async function kirimTypePaysTeacher(db: Db, category: string): Promise<boolean> {
   const name = String(category ?? "").trim();
   if (!name) return true;
-  const type = await db
+  const types = await db
     .collection<TransactionType>("transaction_types")
-    .findOne({ name, mainType: "kirim" }, { projection: { _id: 0, name: 1, customerType: 1 } });
-  return kirimPaysTeacher(type);
+    .find({ mainType: "kirim" }, { projection: { _id: 0, id: 1, name: 1, customerType: 1 } })
+    .sort({ id: 1 })
+    .toArray();
+  return kirimPaysTeacher(types.find((t) => t.name === name) ?? null, types);
 }
 
 /** Kategoriya xodimning o'z oyligiga tegishlimi ("Hodimga avans"/"oylik"). */

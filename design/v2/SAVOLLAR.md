@@ -5113,7 +5113,33 @@ Haqiqiy OpenAI modeli bilan sinalmadi — javob sifati (filtrni to'g'ri qo'llash
   kurs, sozlanmagan va nomsizdan; kassaga hammasi tushdi.
 - *Savol:* ikkinchi markazda «Yotoqxona» turining «Mijoz»i — faqat «O'quvchilar» belgilanganmi (bo'sh bo'lsa tuzatish
   ishlamaydi)? Yotoqxona to'lovi o'quvchining kurs balansiga ham qo'shiladi (qarzdorlar ro'yxatida kurs uchun
-  to'lagandek ko'rinadi) — buni ham ajratish kerakmi?
+  to'lagandek ko'rinadi) — buni ham ajratish kerakmi? *Javob (14.12): «Ha, ajrat» — 884.*
+
+**884. Yotoqxona to'lovi kurs balansiga qo'shilmasin** — bajarildi; savol
+140-qism (14.12.2026). Egasi 883 savoliga «Ha, ajrat» dedi.
+- Qoida 883 bilan bitta: ustozga tushmaydigan kirim turi (yotoqxona, imtihon — «Mijoz»da faqat «O'quvchilar»)
+  kursga ham kirmaydi. Server yozuvga `nonTuition` belgisini qo'yadi (lib/cashboxAdjust.ts). Kurs to'lovida belgi
+  yo'q — yozilib bo'lgan hamma yozuv kurs to'lovi bo'lib qoladi.
+- Qo'shilmaydi: o'quvchining kurs balansi va qarzi (qarzdorlar, profildagi «Klient hisobi»), kabinet va botdagi
+  «Jami to'langan», to'lov eslatmasi, qaytarim chegarasi, referal (+1), sotuv rejasi, lidlar hisobotidagi «To'ladi».
+  Tanga chegirmasi yotoqxonaga qo'llanmaydi (kirim oynasi, bot va AI ham uni ko'rsatmaydi).
+- Ko'rinadi: kabinet, bot, profil va eski web'dagi to'lovlar ro'yxatida tur nomi bilan — «Yotoqxona — kursga
+  kirmaydi». Kassa tushumi, kirim hisobotlari va o'quvchi kartasini o'chirishni to'sish o'zgarmaydi (pul kassada).
+- HIMOYA (883 ga ham): markazning asosiy o'quvchi to'lovi turi — «To'lov qabul qilish» oynasi o'zi tanlaydigani
+  («O'quvchilar» + «Xodim» belgilangan birinchisi, bo'lmasa «O'quvchilar» birinchisi) — har doim kurs to'lovi
+  (lib/txTarget.ts → mainStudentKirimType). Kurs turida «Xodim» belgilanmagan markazda busiz HAMMA kurs to'lovi
+  ustozsiz va balansdan tashqari yozilib ketardi.
+- Qaytarim oynasi ustozni o'quvchining oxirgi ustozli to'lovidan oladi (yotoqxonada ustoz yo'q).
+- Lokal sinov: alohida vaqtincha bazada 39 tekshiruv — yotoqxona va kurs kirimi, balans, qaytarim chegarasi,
+  qarzdorlar, eslatma, tanga, bot, kabinet, profil, kassa, himoya (Xodimsiz kurs turi).
+- *Savollar:*
+  1. Yotoqxona pulini qaytarish: «O'quvchiga pul qaytarildi» kabi «O'quvchilar» belgilangan chiqim turi kurs
+     balansidan ayiradi (balans yetmasa to'xtatadi). Yotoqxona qaytarimi uchun «Mijoz»i «Boshqa» bo'lgan alohida
+     chiqim turi ochilsinmi (o'quvchi ismi izohga yoziladi)?
+  2. Ikkinchi markazdagi oldingi yotoqxona yozuvi yangi kod chiqqach bekor qilinib, qayta kiritiladi — shunda
+     ustozdan ham, kurs balansidan ham chiqadi.
+  3. Ikkala markazda Sozlamalar → Tranzaksiya turi: kurs to'lovida «O'quvchilar» + «Xodim», yotoqxona va
+     imtihonda — faqat «O'quvchilar» belgilanganini tekshirish.
 
 ## Reja
 

@@ -1,5 +1,6 @@
 import type { Db } from "mongodb";
 import { pupilEntryMatch } from "@/lib/pupilEntries";
+import { TUITION_ONLY } from "@/lib/transactionEntries";
 import { pupilFullName, pupilStatusOf, type Pupil } from "@/lib/pupilsData";
 import { BOT_USERS } from "@/lib/studentBot/users";
 import { uzNow } from "@/lib/uzTime";
@@ -36,6 +37,11 @@ export function currentPeriodMonth(now: Date = uzNow()): string {
  * XATO TOMONI ATAYLAB SHUNDAY: to'lagan odamga "to'lovingiz yo'q" deb
  * yozish uni haqorat qiladi va markazga qo'ng'iroq qildiradi; eslatmani
  * o'tkazib yuborish esa shunchaki bitta eslatma kam bo'lishi.
+ *
+ * FAQAT KURS TO'LOVI sanaladi: yotoqxona kabi kursga kirmaydigan to'lov
+ * (`nonTuition`, lib/transactionEntries.ts) shu oy kursi to'langanini
+ * bildirmaydi — aks holda yotoqxonaga to'lagan o'quvchi kurs eslatmasini
+ * olmay qolardi.
  */
 export async function hasPaidForMonth(db: Db, pupil: Pupil, month: string): Promise<boolean> {
   const name = pupilFullName(pupil).trim();
@@ -44,6 +50,7 @@ export async function hasPaidForMonth(db: Db, pupil: Pupil, month: string): Prom
     $and: [
       pupilEntryMatch({ id: pupil.id, name }),
       { txType: "payIn", periodMonth: month, status: { $ne: "cancelled" } },
+      TUITION_ONLY,
     ],
   });
   return n > 0;

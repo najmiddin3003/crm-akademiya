@@ -153,13 +153,46 @@ export function txTarget(
  * yoki nom yuborilmagan — "O'quvchi to'ladi") yoki "Mijoz" to'ldirilmagan
  * (oyna ikkala tanlovni ham ko'rsatadi). Bu holatlarda ustozni tushirib
  * qoldirish — oylikni jimgina kamaytirish, u ortiqcha hisobdan qimmatroq.
+ *
+ * HIMOYA (140-qism): markazning ASOSIY o'quvchi to'lovi turi
+ * (`mainStudentKirimType` — «To'lov qabul qilish» oynasi o'zi tanlaydigani)
+ * har doim kurs to'lovi. Kurs turida «Xodim» belgilanmagan markazda (faqat
+ * «O'quvchilar») busiz HAMMA kurs to'lovi ustozsiz va kurs balansidan tashqari
+ * yozilib ketardi. Shu bois `kirimTypes` — markazning kirim turlari — majburiy.
+ *
+ * Shu qoida kirimni kursga kirmaydigan (`nonTuition`) qiladi ham:
+ * lib/cashboxAdjust.ts, lib/transactionEntries.ts.
  */
 export function kirimPaysTeacher(
-  type: { name?: string; customerType?: CustomerTypeField } | null | undefined,
+  type: { id?: number; name?: string; customerType?: CustomerTypeField } | null | undefined,
+  kirimTypes: readonly KirimTypeLike[],
 ): boolean {
   if (!type) return true;
   const a = txAudience(type);
-  return a.unset || a.employee;
+  if (a.unset || a.employee) return true;
+  const main = mainStudentKirimType(kirimTypes);
+  return !!main && (type.id !== undefined ? main.id === type.id : main.name === type.name);
+}
+
+type KirimTypeLike = { id: number; name?: string; customerType?: CustomerTypeField };
+
+/**
+ * Markazning ASOSIY o'quvchi to'lovi (kurs to'lovi) turi: «Mijoz»da O'quvchi +
+ * Xodim belgilangan birinchisi, bo'lmasa O'quvchi belgilangan birinchisi
+ * (uchinchi shaxssiz). Tartib — id bo'yicha (Sozlamalardagi «Kirim» tabi).
+ * Topilmasa — `undefined`.
+ *
+ * «To'lov qabul qilish» oynasi shu turni o'zi tanlaydi
+ * (components/v2/finance/kirimPrefs.ts) — `kirimPaysTeacher` ham shuni kurs
+ * to'lovi deb biladi, ikkalasi bir-biridan ajralmaydi.
+ */
+export function mainStudentKirimType<T extends KirimTypeLike>(types: readonly T[]): T | undefined {
+  const sorted = [...types].sort((x, y) => x.id - y.id);
+  const aud = (t: T) => txAudience(t);
+  return (
+    sorted.find((t) => aud(t).student && aud(t).employee && !aud(t).thirdParty) ??
+    sorted.find((t) => aud(t).student && !aud(t).thirdParty)
+  );
 }
 
 /** Tanlov maydonining sarlavhasi. */

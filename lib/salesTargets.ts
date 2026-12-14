@@ -2,6 +2,7 @@ import type { Db } from "mongodb";
 import { branchInCondition, type BranchScope } from "@/lib/branchScope";
 import { scopedEmployeeFilter } from "@/lib/employeeBranches";
 import { createdIso } from "@/lib/financeAnalytics";
+import { TUITION_ONLY } from "@/lib/transactionEntries";
 import { uzDateIso } from "@/lib/uzTime";
 
 // SAVDO PLANI (36-qism, rasmlar «Savdo plani», «Rejani sozlash»).
@@ -53,7 +54,8 @@ async function actuals(db: Db, branchIds: number[], month: string) {
   const firsts = pupilIds.length
     ? await db
         .collection("transaction_entries")
-        .aggregate([{ $match: { txType: "payIn", status: { $nin: ["cancelled", "waiting"] }, pupilId: { $in: pupilIds } } }, { $group: { _id: "$pupilId", first: { $min: "$date" } } }])
+        // Birinchi KURS to'lovi — yotoqxona kabi kursga kirmaydigan to'lov (`nonTuition`) sotuv emas.
+        .aggregate([{ $match: { txType: "payIn", status: { $nin: ["cancelled", "waiting"] }, ...TUITION_ONLY, pupilId: { $in: pupilIds } } }, { $group: { _id: "$pupilId", first: { $min: "$date" } } }])
         .toArray()
     : [];
   const firstBy = new Map(firsts.map((f) => [Number(f._id), String(f.first)]));

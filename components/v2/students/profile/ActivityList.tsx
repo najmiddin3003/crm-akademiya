@@ -52,7 +52,9 @@ export function activityText(x: ActivityItem, data: PupilProfilePayload, t: TFn,
           ? t("{course}, {month} uchun", { course: g.course, month: fmt.monthLower(head.periodMonth) })
           : t("{month} uchun", { month: fmt.monthName(head.periodMonth) })
         : "";
-      const sub = [forMonth, head?.paymentType ? t(head.paymentType) : "", head?.cashboxName ?? "", head?.status === "waiting" ? t("kutilmoqda") : ""]
+      // Kursga kirmaydigan to'lov (yotoqxona) — turi birinchi: qarzga nega ta'sir qilmaganini ko'rsatadi.
+      const other = head?.nonTuition ? t("{type} — kursga kirmaydi", { type: head.txName || t("Boshqa to'lov") }) : "";
+      const sub = [other, forMonth, head?.paymentType ? t(head.paymentType) : "", head?.cashboxName ?? "", head?.status === "waiting" ? t("kutilmoqda") : ""]
         .filter(Boolean)
         .join(" · ");
       return { title, sub };

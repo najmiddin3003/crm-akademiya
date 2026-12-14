@@ -1,5 +1,5 @@
 import type { Db } from "mongodb";
-import { studentBalanceMatch } from "@/lib/studentRefund";
+import { studentOwnedMatch } from "@/lib/studentRefund";
 import { nameEq, pupilNameOfDoc, type EntryFilter, type PupilRef } from "@/lib/pupilEntries";
 
 // TO'LOVI BOR O'QUVCHI O'CHIRILMAYDI (11.10.2026).
@@ -19,9 +19,11 @@ export const PAYMENTS_BLOCK_DELETE =
 /**
  * Karta o'chirilsa HECH QAYERDA ko'rinmay qoladigan to'lovlar soni.
  *
- * Sanaladigan to'plam — balansniki (lib/studentRefund.ts →
- * studentBalanceMatch: to'lovlar va o'quvchiga qaytarim, bekor
- * qilinganlarsiz), bog'lanish qoidasi lib/pupilEntries.ts dan:
+ * Sanaladigan to'plam — o'quvchiga tegishli HAMMA yozuv (lib/studentRefund.ts
+ * → studentOwnedMatch: kurs to'lovi, yotoqxona kabi kursga kirmaydigan
+ * to'lov va o'quvchiga qaytarim, bekor qilinganlarsiz). Balansdan kengroq:
+ * yotoqxona to'lovi kurs balansiga kirmaydi, lekin karta o'chsa u ham
+ * yetim qoladi. Bog'lanish qoidasi lib/pupilEntries.ts dan:
  *   • `pupilId` shu karta bo'lgan yozuvlar — karta ketsa, ular yetim;
  *   • `pupilId` siz ESKI yozuvlar ism bo'yicha — faqat shu ismli BOSHQA
  *     karta bo'lmasa. Bo'lsa, to'lov o'sha kartada ko'rinishda qoladi,
@@ -31,7 +33,7 @@ export const PAYMENTS_BLOCK_DELETE =
  */
 export async function paymentsOrphanedBy(db: Db, ref: PupilRef): Promise<number> {
   const entries = db.collection("transaction_entries");
-  const base = studentBalanceMatch() as EntryFilter;
+  const base = studentOwnedMatch() as EntryFilter;
   const linked = await entries.countDocuments({ $and: [base, { pupilId: ref.id }] });
   const name = String(ref.name ?? "").trim();
   if (linked > 0 || !name) return linked;

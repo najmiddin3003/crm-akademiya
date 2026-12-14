@@ -15,7 +15,7 @@ import { receiptBranchOf } from "@/lib/managementBranches";
 import { pupilEntryMatch } from "@/lib/pupilEntries";
 import { pupilFullName, type Pupil } from "@/lib/pupilsData";
 import { cleanReceiptProfile } from "@/lib/receiptProfile";
-import { entryPaidAmount, isStudentRefundEntry, type TransactionEntry } from "@/lib/transactionEntries";
+import { entryPaidAmount, isStudentRefundEntry, isTuitionEntry, type TransactionEntry } from "@/lib/transactionEntries";
 import { uzDateIso, uzTimeHm } from "@/lib/uzTime";
 import type {
   CabinetAttendance,
@@ -386,7 +386,7 @@ export async function buildStudentCabinet(db: Db, pupil: Pupil, now: Date = new 
     db
       .collection("transaction_entries")
       .find(ownList, {
-        projection: { _id: 0, id: 1, date: 1, time: 1, amount: 1, discountSom: 1, paymentType: 1, periodMonth: 1, cashboxId: 1, status: 1, txType: 1, studentRefund: 1 },
+        projection: { _id: 0, id: 1, date: 1, time: 1, amount: 1, discountSom: 1, paymentType: 1, periodMonth: 1, cashboxId: 1, status: 1, txType: 1, txName: 1, studentRefund: 1, nonTuition: 1 },
       })
       .sort({ date: -1, time: -1, id: -1 })
       .limit(PAYMENTS_LIMIT)
@@ -682,6 +682,9 @@ export async function buildStudentCabinet(db: Db, pupil: Pupil, now: Date = new 
     cashbox: cashboxName.get(Number(e.cashboxId)) ?? "",
     cancelled: e.status === "cancelled",
     refund: isStudentRefundEntry(e),
+    // Kursga kirmaydigan to'lov (yotoqxona) — tarixda turadi, lekin `paid`
+    // (yuqorida, computeDebtors qoidasi) uni qo'shmaydi; ekran shu nom bilan belgilaydi.
+    otherType: isTuitionEntry(e) ? "" : String(e.txName ?? "").trim() || "Boshqa to'lov",
   }));
 
   const coins = await coinsP;

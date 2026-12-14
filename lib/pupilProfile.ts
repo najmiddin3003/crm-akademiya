@@ -77,6 +77,12 @@ export interface ProfileEntry {
   /** "" | "waiting" | "cancelled". */
   status: string;
   studentRefund: boolean;
+  /**
+   * KURSGA KIRMAYDIGAN to'lov (yotoqxona, imtihon — lib/transactionEntries.ts →
+   * nonTuition): tarixda ko'rinadi, qarz/balans hisobiga va guruhga bog'lanmaydi
+   * (components/v2/students/profile/profileLedger.ts → isCourseEntry).
+   */
+  nonTuition: boolean;
   note: string;
 }
 

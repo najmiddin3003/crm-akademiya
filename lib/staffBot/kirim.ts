@@ -134,7 +134,8 @@ async function showNote(ctx: FlowCtx, d: KirimDraft, cashbox: BotCashbox): Promi
  * Qo'llash qoidasi yadroda (lib/cashboxAdjust.ts); bu yerda faqat ko'rinish.
  */
 async function discountHint(ctx: FlowCtx, d: KirimDraft): Promise<V.KirimDiscountHint | null> {
-  if (d.studentId === undefined) return null;
+  // Kursga kirmaydigan tur ("Yotoqxona") — yadro chegirmani qo'llamaydi (nonTuition).
+  if (d.studentId === undefined || d.payTeacher === false) return null;
   const p = await pendingDiscountFor(ctx.db, d.studentId, d.periodMonth || uzDateIso().slice(0, 7)).catch(() => null);
   if (!p) return null;
   const teacher = (d.teacherName ?? "").trim().toLowerCase();
@@ -252,7 +253,7 @@ export async function kirimCallback(ctx: FlowCtx, data: string): Promise<Callbac
       typeId: type.id,
       typeName: type.name,
       askStudent,
-      payTeacher: kirimPaysTeacher(type),
+      payTeacher: kirimPaysTeacher(type, types),
       // "Uchinchi shaxs" turida oy so'ralmaydi (web ham `periodMonth`
       // yubormaydi).
       askMonth: !a.thirdParty,

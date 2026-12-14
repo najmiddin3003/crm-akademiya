@@ -1,5 +1,6 @@
 import type { Db, Document } from "mongodb";
 import { HOLATLAR, holatOf, type HolatSource } from "@/lib/leadHolat";
+import { TUITION_ONLY } from "@/lib/transactionEntries";
 import { uzDateIso } from "@/lib/uzTime";
 import type { GamActor } from "./actor";
 import { toTxActor } from "./attendance";
@@ -83,7 +84,8 @@ export async function referralLeads(db: Db, actor: GamActor, pupilId: number): P
     else if (holat !== "guruh") state = "not_in_group";
     else {
       const lp = await leadPupilId(db, o);
-      const paid = lp !== null && (await db.collection("transaction_entries").countDocuments({ pupilId: lp, txType: "payIn", status: { $ne: "cancelled" } }, { limit: 1 })) > 0;
+      // Faqat KURS to'lovi — yotoqxona kabi kursga kirmaydigan to'lov (`nonTuition`) sanalmaydi.
+      const paid = lp !== null && (await db.collection("transaction_entries").countDocuments({ pupilId: lp, txType: "payIn", status: { $ne: "cancelled" }, ...TUITION_ONLY }, { limit: 1 })) > 0;
       state = paid ? "ok" : "no_payment";
     }
     leads.push({

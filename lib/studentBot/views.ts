@@ -330,7 +330,9 @@ export function paymentsView(pupil: Pupil, view: PaymentsView): string {
   for (const r of view.rows) {
     // Qaytarim qatori MANFIY summa bilan chiqadi va alohida yorliq oladi —
     // o'quvchi "−320 000" ni ko'rib nima ekanini shu yerning o'zida bilsin.
-    const tail = [r.refund && "QAYTARILDI", r.method && esc(r.method), r.cancelled && "BEKOR QILINGAN"]
+    // Kursga kirmaydigan to'lov (yotoqxona) — turi bilan: «Jami to'langan» ga
+    // nega qo'shilmaganini o'quvchi shu yerning o'zida ko'rsin.
+    const tail = [r.refund && "QAYTARILDI", r.otherType && `${esc(r.otherType)} — kursga kirmaydi`, r.method && esc(r.method), r.cancelled && "BEKOR QILINGAN"]
       .filter(Boolean)
       .join(", ");
     const amount = r.cancelled ? `<s>${fmtUZS(r.amount)}</s>` : `<b>${fmtUZS(r.amount)}</b>`;

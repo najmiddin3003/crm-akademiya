@@ -53,10 +53,15 @@ function hmOf(s: string): string {
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
 }
 
-/** Bir qatorga qo'shiladigan to'lovlar: bir kun, bir oy uchun, bir tur, bir kassa, bir holat. */
+/**
+ * Bir qatorga qo'shiladigan to'lovlar: bir kun, bir oy uchun, bir tur, bir kassa, bir holat.
+ * Kursga kirmaydigan to'lov (yotoqxona) kurs to'lovi bilan bir qatorga qo'shilmaydi.
+ */
 const sameBatch = (a: ProfileEntry, b: ProfileEntry) =>
   a.txType === "payIn" &&
   b.txType === "payIn" &&
+  a.nonTuition === b.nonTuition &&
+  (!a.nonTuition || a.txName === b.txName) &&
   a.status !== "cancelled" &&
   a.status === b.status &&
   a.date === b.date &&

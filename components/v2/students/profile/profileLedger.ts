@@ -29,11 +29,18 @@ import {
 // hisoblanmaydi va unga yozilgan to'lov ham qarzga qarshi qo'yilmaydi (nimaga
 // qarshi — noma'lum); aks holda to'lov «oldindan to'langan» bo'lib ko'rinardi.
 // Bunday holat `incomplete` — sahifa «hisob to'liq emas» deb ochiq aytadi.
+//
+// KURSGA KIRMAYDIGAN TO'LOV (yotoqxona, imtihon — `nonTuition`, lib/transactionEntries.ts):
+// tarixda ko'rinadi, lekin hech bir guruhga bog'lanmaydi va qarz/to'langan hisobiga
+// kirmaydi (`isCourseEntry`) — Qarzdorlar hisoboti va kabinet bilan bir xil qoida.
 
 const norm = (s: string) => (s || "").trim().toLowerCase();
 
 /** Hisobga kiradigan yozuv — bekor qilinmagan. */
 export const isActiveEntry = (e: ProfileEntry) => e.status !== "cancelled";
+
+/** KURS hisobiga kiradigan yozuv — bekor qilinmagan va kursga kirmaydigan to'lov emas (yuqoridagi izoh). */
+export const isCourseEntry = (e: ProfileEntry) => isActiveEntry(e) && !e.nonTuition;
 
 /** Hisob yuritiladigan guruhlar — oylari bor yoki hozir a'zo. */
 function billableGroups(groups: ProfileGroup[]): ProfileGroup[] {
@@ -46,6 +53,8 @@ function billableGroups(groups: ProfileGroup[]): ProfileGroup[] {
  * bo'lgan YAGONA guruh; o'quvchining bitta guruhi bo'lsa — o'sha. Aniqlab bo'lmasa — null.
  */
 export function entryGroupId(e: ProfileEntry, groups: ProfileGroup[]): number | null {
+  // Kursga kirmaydigan to'lov hech qaysi guruhniki emas — yagona guruhga ham bog'lanmaydi.
+  if (e.nonTuition) return null;
   const list = billableGroups(groups);
   if (list.length === 1) return list[0].id;
   const t = norm(e.teacherName);
@@ -126,7 +135,7 @@ export interface Ledger {
 export function buildLedger(groups: ProfileGroup[], entries: ProfileEntry[], asOf: string): Ledger {
   const curMonth = asOf.slice(0, 7);
   const nextMonth = shiftMonthKey(curMonth, 1);
-  const active = entries.filter(isActiveEntry);
+  const active = entries.filter(isCourseEntry);
   const billable = billableGroups(groups);
 
   // To'langan — guruh × oy (bog'lanmaganlari `0` kalitida).

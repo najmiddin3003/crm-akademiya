@@ -8,7 +8,7 @@ import { fmtSum } from "@/components/v2/employees/employeeBits";
 import { methodDot } from "@/components/v2/form/fields";
 import { FAN_DOT, fanOf } from "@/components/v2/ui/fan";
 import type { ProfileEntry } from "@/lib/pupilProfile";
-import { entryGroupId, isActiveEntry, type MonthCell } from "./profileLedger";
+import { entryGroupId, isActiveEntry, isCourseEntry, type MonthCell } from "./profileLedger";
 import { DebtKpi, IncompleteNote } from "./profileKpis";
 import { Card, EmptyBlock, KpiCell, KpiStrip, PayStateIcon, SegTabs, groupTitle, linkBtn } from "./profileBits";
 import type { TabProps } from "./profileTypes";
@@ -307,8 +307,11 @@ function HistoryTable({ data, fmt, onReceipt, onLegacy, since }: TabProps & { si
   const options = [{ value: "all", label: t("Hammasi") }, ...gids.map((id) => ({ value: String(id), label: groupById.get(id)?.course || groupById.get(id)?.label || `#${id}` }))];
   const filter = options.some((o) => o.value === gf) ? gf : "all";
   const list = filter === "all" ? withGroup : withGroup.filter((x) => String(x.gid) === filter);
-  const active = list.filter((x) => isActiveEntry(x.e));
+  // «Jami» — kurs to'lovlari (qarz hisobi bilan bir xil). Kursga kirmaydigan to'lov (yotoqxona)
+  // ro'yxatda turadi, summasi izohda alohida aytiladi.
+  const active = list.filter((x) => isCourseEntry(x.e));
   const total = active.reduce((s, x) => s + x.e.amount, 0);
+  const otherSum = list.filter((x) => isActiveEntry(x.e) && x.e.nonTuition).reduce((s, x) => s + x.e.amount, 0);
   const curYear = data.asOf.slice(0, 4);
 
   const row = ({ e, gid }: { e: ProfileEntry; gid: number | null }) => {
@@ -353,7 +356,13 @@ function HistoryTable({ data, fmt, onReceipt, onLegacy, since }: TabProps & { si
           {pm.slice(0, 4) !== curYear && <span className="text-v2-text-3"> {pm.slice(0, 4)}</span>}
         </td>
         <td className="px-3 py-2">
-          {g ? (
+          {e.nonTuition ? (
+            // Kursga kirmaydigan to'lov (yotoqxona) — guruh o'rnida turi; qarzga va «Jami» ga kirmaydi.
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-v2-text-2">{e.txName || t("Boshqa to'lov")}</span>
+              <span className="shrink-0 rounded-v2-full bg-v2-surface-2 px-1.5 py-px text-v2-caption text-v2-text-3">{t("kursga kirmaydi")}</span>
+            </span>
+          ) : g ? (
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <span className={`size-2 shrink-0 rounded-full ${FAN_DOT[fanOf(g.course)]}`} aria-hidden />
               <span className="truncate">{groupTitle(g)}</span>
@@ -403,7 +412,13 @@ function HistoryTable({ data, fmt, onReceipt, onLegacy, since }: TabProps & { si
                 </th>
                 <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-v2-text">{fmtSum(total)}</td>
                 <td colSpan={4} className="px-3 py-2.5 text-v2-caption text-v2-text-2">
-                  {[filter === "all" ? since : "", t("{n} ta to'lov", { n: active.filter((x) => x.e.txType === "payIn").length })].filter(Boolean).join(" · ")}
+                  {[
+                    filter === "all" ? since : "",
+                    t("{n} ta to'lov", { n: active.filter((x) => x.e.txType === "payIn").length }),
+                    otherSum > 0 ? t("kursga kirmaydigan {sum} qo'shilmagan", { sum: fmtSum(otherSum) }) : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </td>
               </tr>
             </tfoot>

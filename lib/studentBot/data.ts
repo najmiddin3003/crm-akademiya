@@ -7,7 +7,7 @@ import type { MonthlyExam, UzbmbExam } from "@/lib/imtihon";
 import type { NewsItem } from "@/lib/news";
 import { pupilEntryMatch } from "@/lib/pupilEntries";
 import { pupilFullName, type Pupil } from "@/lib/pupilsData";
-import { ENTRY_PAID_EXPR, isStudentRefundEntry, type TransactionEntry } from "@/lib/transactionEntries";
+import { ENTRY_PAID_EXPR, isStudentRefundEntry, isTuitionEntry, type TransactionEntry } from "@/lib/transactionEntries";
 import { uzNow } from "@/lib/uzTime";
 
 // O'quvchilar boti KO'RSATADIGAN ma'lumot. FAQAT O'QISH — bu fayldagi
@@ -30,10 +30,16 @@ function escapeRegex(s: string): string {
 /** Yig'indi uchun: bekor qilingan yozuv 0 sifatida qo'shiladi. */
 const notCancelled = { $cond: [{ $eq: ["$status", "cancelled"] }, 0, "$amount"] };
 /**
- * Jonli to'lovlar yig'indisi: naqd + tanga evaziga chegirma — CRM balansi
- * bilan bir xil qoida (lib/transactionEntries.ts → discountSom).
+ * Jonli to'lovlar yig'indisi («Jami to'langan»): naqd + tanga evaziga
+ * chegirma, bekor qilinganlarsiz — CRM balansi bilan bir xil qoida
+ * (lib/transactionEntries.ts → discountSom; lib/studentRefund.ts →
+ * studentBalanceMatch). Faqat KURS to'lovlari: yotoqxona kabi kursga
+ * kirmaydigan to'lov (`nonTuition`) ro'yxatda ko'rinadi, yig'indiga
+ * qo'shilmaydi.
  */
-const notCancelledPaid = { $cond: [{ $eq: ["$status", "cancelled"] }, 0, ENTRY_PAID_EXPR] };
+const tuitionPaid = {
+  $cond: [{ $or: [{ $eq: ["$status", "cancelled"] }, { $eq: ["$nonTuition", true] }] }, 0, ENTRY_PAID_EXPR],
+};
 
 /** O'quvchining to'liq hujjati — parol xeshlarisiz. */
 export async function loadPupil(db: Db, pupilId: number): Promise<Pupil | null> {
@@ -120,15 +126,22 @@ export interface PaymentRow {
   refund: boolean;
   /** Shu to'lovga qo'llangan tanga evaziga chegirma (so'm), bo'lmasa 0. */
   discount: number;
+  /**
+   * KURSGA KIRMAYDIGAN to'lov (yotoqxona, imtihon — `nonTuition`) bo'lsa
+   * kirim turining nomi, kurs to'lovida "". Bunday qator «Jami to'langan»
+   * ga qo'shilmaydi — bot uni shu nom bilan belgilaydi.
+   */
+  otherType: string;
 }
 
 export interface PaymentsView {
   /** KO'RSATISH uchun oxirgi yozuvlar — `limit` bilan kesilgan. */
   rows: PaymentRow[];
   /**
-   * Bekor qilinmagan JONLI to'lovlar yig'indisi MINUS o'quvchiga
+   * Bekor qilinmagan JONLI kurs to'lovlari yig'indisi MINUS o'quvchiga
    * qaytarilgani — CRM'dagi "Balans" bilan bir xil qoida
-   * (lib/studentRefund.ts → studentBalanceMatch).
+   * (lib/studentRefund.ts → studentBalanceMatch). Kursga kirmaydigan
+   * to'lov (yotoqxona) `rows` da bor, bu yerda yo'q.
    */
   liveTotal: number;
   /** Arxiv yig'indisi (edutizim davri). */
@@ -192,7 +205,7 @@ export async function loadPayments(
     name
       ? (db
           .collection("transaction_entries")
-          .find(liveMatch, { projection: { _id: 0, date: 1, amount: 1, discountSom: 1, paymentType: 1, status: 1, txType: 1, studentRefund: 1 } })
+          .find(liveMatch, { projection: { _id: 0, date: 1, amount: 1, discountSom: 1, paymentType: 1, status: 1, txType: 1, txName: 1, studentRefund: 1, nonTuition: 1 } })
           .sort({ date: -1 })
           .limit(limit)
           .toArray() as unknown as Promise<TransactionEntry[]>)
@@ -221,7 +234,7 @@ export async function loadPayments(
     name
       ? db.collection("transaction_entries").aggregate([
           { $match: liveMatch },
-          { $group: { _id: null, total: { $sum: notCancelledPaid }, n: { $sum: 1 } } },
+          { $group: { _id: null, total: { $sum: tuitionPaid }, n: { $sum: 1 } } },
         ]).toArray()
       : Promise.resolve([]),
     includeArchive
@@ -241,6 +254,7 @@ export async function loadPayments(
       archive: false,
       refund: isStudentRefundEntry(e),
       discount: Number(e.discountSom) || 0,
+      otherType: isTuitionEntry(e) ? "" : String(e.txName ?? "").trim() || "Boshqa to'lov",
     })),
     ...legacy.map((e) => ({
       date: String(e.date ?? ""),
@@ -250,6 +264,7 @@ export async function loadPayments(
       archive: true,
       refund: false,
       discount: 0,
+      otherType: "",
     })),
   ]
     .sort((a, b) => b.date.localeCompare(a.date))

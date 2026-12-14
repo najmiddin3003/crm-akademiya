@@ -164,6 +164,12 @@ export interface CabinetPayment {
   cancelled: boolean;
   /** O'quvchiga pul qaytarilgan yozuv. */
   refund: boolean;
+  /**
+   * KURSGA KIRMAYDIGAN to'lov (yotoqxona, imtihon — `nonTuition`,
+   * lib/transactionEntries.ts) bo'lsa kirim turining nomi, kurs to'lovida "".
+   * Bunday to'lov `CabinetPaid.total` ga va qarz hisobiga kirmaydi.
+   */
+  otherType: string;
 }
 
 export interface CabinetPaid {

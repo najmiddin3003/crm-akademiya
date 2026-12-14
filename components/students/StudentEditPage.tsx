@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useEduCategoryNames } from "@/hooks/useEduCategories";
 import type { Pupil } from "@/lib/pupilsData";
 import type { Order } from "@/lib/ordersData";
-import { entryPaidAmount, isStudentRefundEntry, type TransactionEntry } from "@/lib/transactionEntries";
+import { entryPaidAmount, isStudentRefundEntry, isTuitionEntry, type TransactionEntry } from "@/lib/transactionEntries";
 import type { LegacyEntry } from "@/lib/legacyEntries";
 import TahrirlashTabButton from "@/components/shared/TahrirlashTabButton";
 import ParolTabButton from "@/components/shared/ParolTabButton";
@@ -194,8 +194,12 @@ export default function StudentEditPage({ order, initialTab }: { order: Order; i
   //
   // Tanga evaziga chegirma (gamifikatsiya) ham to'langan hisoblanadi —
   // /api/students/balances bilan bir xil qoida (`entryPaidAmount`).
+  //
+  // Kursga kirmaydigan to'lov (yotoqxona, imtihon — `nonTuition`) jadvalda
+  // turi bilan ko'rinadi, lekin balansga qo'shilmaydi — /api/students/balances
+  // (lib/studentRefund.ts → studentBalanceMatch) bilan bir xil.
   const balans = entries
-    .filter((e) => e.status !== "cancelled")
+    .filter((e) => e.status !== "cancelled" && isTuitionEntry(e))
     .reduce((s, e) => s + entryPaidAmount(e), 0);
   // Qolgan darslar va to'lanishi kerak bo'lgan summa uchun tizimda hali
   // dars/majburiyat hisobi yo'q — soxta 0 o'rniga "—" ko'rsatamiz.

@@ -246,6 +246,29 @@ export interface TransactionEntry {
    */
   studentRefund?: boolean;
   /**
+   * KURS (DARS) TO'LOVI EMAS — o'quvchi to'lagan, lekin kursga tegishli
+   * bo'lmagan kirim: "Yotoqxona", "Imtihon to'lovi" kabi.
+   *
+   * `true` bo'lsa yozuv o'quvchining to'lovlari ro'yxatida turadi (chek,
+   * tarix), lekin KURS hisobiga kirmaydi:
+   *   • o'quvchi balansi va qarzi (lib/studentRefund.ts →
+   *     studentBalanceMatch) — qo'shilmaydi;
+   *   • kabinet va botdagi «Jami to'langan», to'lov eslatmasi
+   *     (lib/studentBot/dues.ts) — qo'shilmaydi;
+   *   • «to'lagan o'quvchi» sanaladigan joylar (referal, sotuv rejasi,
+   *     lidlar hisoboti, tanga chegirmasi) — sanalmaydi.
+   * Kassa tushumi va kirim hisobotlariga ta'siri YO'Q — pul kassaga tushgan.
+   *
+   * QAYSI YOZUVDA `true`: kirim turining "Mijoz" katakchalarida "Xodim" yo'q,
+   * "Mijoz" to'ldirilgan va tur markazning ASOSIY o'quvchi to'lovi turi
+   * bo'lmasa (lib/txTarget.ts → kirimPaysTeacher — o'qituvchi oyligiga
+   * tushmaydigan tur bilan AYNAN bir qoida). Server o'zi
+   * qo'yadi (lib/cashboxAdjust.ts), oyna yoki bot yubormaydi. Kurs to'lovida
+   * maydon umuman yozilmaydi — shu bois bu maydon qo'shilishidan (14.12.2026)
+   * oldingi hamma yozuv kurs to'lovi bo'lib qoladi.
+   */
+  nonTuition?: boolean;
+  /**
    * Yozuv QAYERDAN kiritilgani.
    *
    * Maydon YO'Q — web (CRM sahifasi), ya'ni bugungacha bo'lgan hamma
@@ -316,3 +339,18 @@ export function isStudentRefundEntry(
 ): boolean {
   return !!e && e.txType === "payOut" && e.studentRefund === true;
 }
+
+/**
+ * Yozuv KURS hisobiga kiradimi — `nonTuition` bayrog'i yo'q (yuqoridagi
+ * izoh). Klient va server uchun bir xil qoida.
+ */
+export function isTuitionEntry(e: Pick<TransactionEntry, "nonTuition"> | null | undefined): boolean {
+  return !!e && e.nonTuition !== true;
+}
+
+/**
+ * Xuddi shu qoida Mongo sharti uchun: «o'quvchi to'ladimi» degan so'rovga
+ * `$and` bilan qo'shiladi (`{ $and: [{ txType: "payIn", … }, TUITION_ONLY] }`).
+ * `$ne: true` — maydon yo'q ESKI yozuvlarni ham tutadi.
+ */
+export const TUITION_ONLY = { nonTuition: { $ne: true } } as const;

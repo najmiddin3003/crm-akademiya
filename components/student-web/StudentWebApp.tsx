@@ -406,6 +406,8 @@ export default function StudentWebApp() {
                         <div className="text-[13px] font-semibold">{dmy(r.date)}</div>
                         <div className="truncate text-[12px] text-muted-foreground">
                           {t(r.method)}
+                          {/* Kursga kirmaydigan to'lov (yotoqxona) — «Jami to'lov» ga qo'shilmagan. */}
+                          {r.otherType ? ` · ${r.otherType} — ${t("kursga kirmaydi")}` : ""}
                         </div>
                       </div>
                       <span

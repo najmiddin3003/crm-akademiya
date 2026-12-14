@@ -8,7 +8,7 @@ import { groupNumber } from "@/components/ui/MoneyInput";
 import { useTeachers } from "@/hooks/useTeachers";
 import type { StudentRow } from "@/lib/studentsData";
 import type { TransactionType } from "@/lib/transactionTypes";
-import { txAudience } from "@/lib/txTarget";
+import { kirimPaysTeacher, txAudience } from "@/lib/txTarget";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
 import { type Cashbox } from "@/lib/cashboxes";
 import { useT } from "@/components/shared/Language";
@@ -624,7 +624,9 @@ export function useKirimForm({
     selectedStudent,
     selectedBalance,
     studentName,
-    pendingDisc,
+    // Tanga chegirmasi faqat KURS to'loviga qo'llanadi (lib/cashboxAdjust.ts → nonTuition):
+    // "Yotoqxona" kabi turda server uni qo'llamaydi — kassir ogohlantirishni ko'rmasin.
+    pendingDisc: kirimPaysTeacher(selectedType, categories) ? pendingDisc : null,
     setPendingDisc,
     discPupilId,
     discKey,

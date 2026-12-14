@@ -5,6 +5,7 @@ import { GROUP_MEMBERSHIPS } from "@/lib/groupMembership";
 import { groupLabel } from "@/lib/groups";
 import { holatOf, type HolatSource } from "@/lib/leadHolat";
 import { pupilFullName } from "@/lib/pupilsData";
+import { TUITION_ONLY } from "@/lib/transactionEntries";
 import { uzDateIso, uzTimeHm } from "@/lib/uzTime";
 import {
   DEFAULT_REF_SETTINGS,
@@ -107,7 +108,9 @@ export async function loadReferrals(db: Db, allowed: number[]): Promise<Referral
   const pays = pupilIds.length
     ? await db
         .collection("transaction_entries")
-        .find({ txType: "payIn", status: { $ne: "cancelled" }, pupilId: { $in: pupilIds } }, { projection: { _id: 0, pupilId: 1, date: 1, amount: 1, discountSom: 1 } })
+        // Faqat KURS to'lovi (+1 referal — kursning oylik narxiga yetgan kun): yotoqxona kabi
+        // kursga kirmaydigan to'lov (`nonTuition`, lib/transactionEntries.ts) qo'shilmaydi.
+        .find({ txType: "payIn", status: { $ne: "cancelled" }, ...TUITION_ONLY, pupilId: { $in: pupilIds } }, { projection: { _id: 0, pupilId: 1, date: 1, amount: 1, discountSom: 1 } })
         .sort({ date: 1 })
         .toArray()
     : [];
