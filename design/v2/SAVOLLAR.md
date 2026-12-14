@@ -4757,6 +4757,29 @@ tuzatish qo'lda kiritildi. Skript boshida ogohlantirish yozildi.
 - Administrator ish stolida lid holatini o'zgartirish «Lidlar» ruxsatini so'raydi.
 - Eski versiya olib tashlanganda `/api/reports/*` eski sahifa kalitlarini yo'qotmasligi kerak.
 
+**863. Ruxsatlar generatori hisobotlarni tushunadi, xarita qayta yaratildi** — qilindi
+120-qism (14.12.2026). 862 dagi ochiq savol yopildi. Generator endi hisobot komponentlarini `ReportView` va
+`lib/reportsCatalog.ts` dan o'qiydi va har birini o'z hisobotining ruxsatiga bog'laydi. Katalog sahifasi —
+barcha hisobot ruxsatlari birlashmasiga. Katalog va `ReportView` mos kelmasa, skript to'xtaydi. Xarita
+21.11.2026 dan beri birinchi marta skriptdan qayta yaratildi. Farqi qator-baqator ko'rildi:
+- **Hisobotlar toraymadi.** `/api/reports/summary` hisobot ruxsati bor har bir xodimga ochiq — raqamlarni route
+  o'zi ruxsat bo'yicha kesadi.
+- **Avval hammaga ochiq bo'lgan 9 ta route endi o'z sahifasiga bog'landi:** davomat ogohlantirishi, o'quv
+  jurnali, dastur, yuklama, imtihon havolasi, dars kuzatuvi, reklama hisoboti va manbalari, vaqtinchalik
+  xodim ish vaqti. Ular xaritada yo'q edi, shuning uchun tizimga kirgan har kim chaqira olardi.
+- **Sahifa kodi ishlatadigan, lekin xaritada yo'q route'lar qo'shildi:** kassa sozlamalari (Sozlamalar →
+  Moliya), ega kassasidagi tuzatish va ko'chirish, «Blok testlar» turlari va kurslari, CV kurs tanlovi, guruh
+  o'quvchilari va vazifalari sahifalari.
+- **Keraksiz kengayish to'xtatildi (MANUAL):** kassa yozuvlari, bonus va jarima, o'qituvchilar va adminlar
+  samaradorligi — avvalgi kesimda qoldi. «Akademik sozlamalar» faqat UzBMB sozlamasini oladi: `useUbConfig`
+  va `fmtNum` `ubConfig.ts` ga ajratildi. Aks holda unga UzBMB testlari va guruh o'quvchilari ham ochilardi.
+- **Chek sarlavhasi** (`/api/center-profile`) — hammaga. Uni o'zgartirish route ichida faqat adminga.
+- **Toraydi:** `/settings-profile` kaliti 10 ta sozlama route'idan olib tashlandi (geymifikatsiya sozlamalari,
+  lid sozlamalari, ro'yxatlar, filiallar). `/settings-leads` kaliti esa `/api/edu-categories` dan olib tashlandi.
+  Bu sahifalar ularni endi chaqirmaydi.
+Sinov: hisobot ruxsatli vaqtinchalik xodimlar. O'z hisobotlari API'si 200, boshqasiniki 403. Ruxsati yo'q
+hisobot sahifasi katalogga qaytaradi. «Kirim va chiqim» va «Imtihon fanlari» brauzerda 403siz ochildi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

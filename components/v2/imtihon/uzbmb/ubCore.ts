@@ -6,10 +6,15 @@ import type { Lang } from "@/lib/i18n";
 import type { Pupil } from "@/lib/pupilsData";
 import { blockSubjects, r1, sameSubject, type UbCells, type UbConfig, type UbResult, type UbScheme, type UbTest, type UbTestRow } from "@/lib/uzbmb";
 import type { UbHistoryRow, UbTestData } from "@/lib/uzbmbServer";
+import { fmtNum, useUbConfig } from "./ubConfig";
 
 // YANGI VERSIYA — IMTIHON → UZBMB: umumiy hook'lar va formatlash (12-qism, 25.10.2026).
 // Ma'lumot: /api/imtihon/uzbmb/config (ball tuzilishi, fanlar), /tests (filial testlari),
 // /tests/:id (natijalar + taqqoslash), guruh o'quvchilari — /api/groups/:id/students.
+
+// `fmtNum` va `useUbConfig` — ./ubConfig.ts da (120-qism): «Akademik sozlamalar» ham ularni oladi va bu faylning
+// qolgan route'lariga (testlar, o'quvchilar) ruxsat olib qolmasin (scripts/gen-api-permissions.mjs).
+export { fmtNum, useUbConfig };
 
 export type Dir = { b1s: string; b2s: string };
 export const NO_DIR: Dir = { b1s: "", b2s: "" };
@@ -17,12 +22,6 @@ export const NO_DIR: Dir = { b1s: "", b2s: "" };
 /** Ball: bitta kasr, o'zbekchada vergul («74,4»), inglizchada nuqta. */
 export function fmtBall(v: number, lang: Lang): string {
   const s = r1(v).toFixed(1);
-  return lang === "en" ? s : s.replace(".", ",");
-}
-
-/** Maksimal ball / koeffitsiyent: butun bo'lsa kasrsiz («189», «93»), aks holda «3,1». */
-export function fmtNum(v: number, lang: Lang): string {
-  const s = Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
   return lang === "en" ? s : s.replace(".", ",");
 }
 
@@ -154,34 +153,6 @@ export function autoDirection(opts: { group: Group | null; saved: UbResult[]; la
 }
 
 /* ── Hook'lar ───────────────────────────────────────────────────────────── */
-
-export function useUbConfig() {
-  const [state, setState] = useState<{ config: UbConfig; canEdit: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/imtihon/uzbmb/config")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!alive) return;
-        if (d.ok) {
-          setState({ config: d.config as UbConfig, canEdit: Boolean(d.canEdit) });
-          setError(null);
-        } else setError(String(d.error || "Sozlama yuklanmadi"));
-      })
-      .catch(() => alive && setError("Serverga ulanib bo'lmadi"));
-    return () => {
-      alive = false;
-    };
-  }, [version]);
-  const reload = useCallback(() => {
-    setError(null);
-    setVersion((v) => v + 1);
-  }, []);
-  const setConfig = useCallback((config: UbConfig) => setState((s) => (s ? { ...s, config } : { config, canEdit: false })), []);
-  return { config: state?.config ?? null, canEdit: state?.canEdit ?? false, error, reload, setConfig };
-}
 
 export function useUbTests() {
   const [state, setState] = useState<{ tests: UbTestRow[]; legacyCount: number } | null>(null);

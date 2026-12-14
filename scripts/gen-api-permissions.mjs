@@ -15,13 +15,13 @@
 // QO'LDA sozlanadigan uchta ro'yxat pastda (PUBLIC, SHARED_EXTRA, MANUAL) —
 // ular statik tahlil bila olmaydigan qarorlar.
 //
-// DIQQAT (119-qism, 14.12.2026): skript build'da ISHLAMAYDI va xarita oxirgi
-// marta 21.11.2026 dan beri QO'LDA yangilanib kelmoqda. Hozir qayta ishga
-// tushirilsa, natija TORAYADI: yangi hisobotlar (`/reports/[slug]`) ruxsatni
-// ishlash paytida `lib/reportsCatalog.ts` dan oladi, skript buni ko'rmaydi —
-// `/api/reports/*` route'lari eski sahifa kalitlarini (`/finance-cashflow`,
-// `/reports-funnel`, …) yo'qotib, faqat `/reports` ni oladi, uni esa hech bir
-// rol ushlamaydi. Chiqgan `git diff` ni qator-baqator ko'rmay commit QILMANG.
+// DIQQAT: skript build'da ISHLAMAYDI — xarita faqat shu skript ishga
+// tushirilganda yangilanadi. 21.11.2026 dan 14.12.2026 gacha xarita qo'lda
+// yuritildi; 120-qismda skript hisobotlarni (`lib/reportsCatalog.ts`) va
+// bo'lim ruxsatli oynalarni tushunadigan qilinib, xarita undan qayta yaratildi.
+// Har safar chiqgan `git diff` ni qator-baqator ko'ring: TORAYGAN route
+// kimgadir kerak bo'lib qolishi, KENGAYGAN route esa umumiy komponent orqali
+// keraksiz ochilib ketishi mumkin (ikkalasi ham MANUAL bilan qotiriladi).
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -181,6 +181,10 @@ const SHARED_EXTRA = [
   // Qoralamani tasdiqlash/bekor qilish — amalning o'z ruxsati (lid: /orders-list,
   // kassa: /finance-cash + kassa egaligi) route ichida qayta tekshiriladi.
   "/api/ai/actions/[id]",
+  // Chek sarlavhasi — markaz nomi, manzili, chek sozlamasi (components/finance/receiptContext.ts, 120-qism).
+  // Chek kassadan, o'quvchi kartasidan, ega kassasidan va buyruqlar oynasidan ochiladi; bo'lim ruxsatiga
+  // bog'lansa, boshqa joydan ochilgan chek manzilsiz chiqardi. O'zgartirish (PUT) route ichida faqat admin.
+  "/api/center-profile",
 ];
 
 /**
@@ -198,6 +202,18 @@ const MANUAL = {
   // Ko'chirmani rad etish (119-qism) — hozir hech bir sahifa chaqirmaydi (rahbar «Qaytarish» — transfer-return).
   // Sahifasiz route generatorda «sessiya yetarli» bo'lib qolardi; kesim avvalgidek — Kassa.
   "/api/transaction-entries/[id]/transfer-reject": ["/finance-cash"],
+  // Kassa yozuvlari (120-qism) — GET ro'yxat va POST yangi yozuv, PUL. Import izi uni yana ikki joyga ochib
+  // yuborardi: «Markaz ma'lumotlari» chek namunasi uchun cashReceipt.tsx ni oladi (bo'lingan to'lov qismlarini
+  // o'qiydigan funksiya ham o'sha faylda), «Ega kassasi» esa chek oynasi orqali. Kesim avvalgidek + Ega kassasi.
+  "/api/transaction-entries": ["/finance-cash", "/finance-transactions", "/management-xodimlar", "/owner-cash", "/students-list"],
+  // Bonus va jarima oynasi bitta (components/v2/finance/finAwardDialogV2.tsx) — import izi Bonuslar
+  // sahifasiga jarima, Jarimalar sahifasiga bonus yozishni ham ochardi (120-qism). Kesim avvalgidek.
+  "/api/bonuses": ["/finance-bonus", "/finance-cashflow", "/management-xodimlar"],
+  "/api/penalties": ["/finance-cashflow", "/finance-penalty", "/management-xodimlar"],
+  // «O'qituvchilar» va «Adminlar samaradorligi» bitta komponent (SamaradorlikReport, `mode`) — import izi
+  // ikkala hisobot ruxsatini ikkala route'ga berardi (120-qism). Har biri — o'z hisobotiga.
+  "/api/reports/teachers": ["/reports-teachers-perf"],
+  "/api/reports/admins": ["/reports-admins-perf"],
   "/api/employees": ["/management-xodimlar"],
   "/api/employees/[id]": ["/management-xodimlar"],
   "/api/employees/[id]/password": ["/management-xodimlar"],
@@ -340,8 +356,67 @@ const SECTION_GATED = {
 const SHELL_SKIP = ["components/v2/finance/ReceiptHost.tsx"];
 const SECTION_GATED_ABS = new Map(Object.entries(SECTION_GATED).map(([f, keys]) => [path.join(ROOT, f), keys]));
 const SHELL_SKIP_ABS = new Set(SHELL_SKIP.map((f) => path.join(ROOT, f)));
-for (const f of [...SECTION_GATED_ABS.keys(), ...SHELL_SKIP_ABS]) {
-  if (!fs.existsSync(f)) throw new Error(`SECTION_GATED / SHELL_SKIP: fayl yo'q — ${path.relative(ROOT, f)}`);
+
+/**
+ * HISOBOTLAR (120-qism). Yangi hisobotlar bitta `/reports/[slug]` sahifasida turadi. Kim qaysi hisobotni
+ * ochishini ishlash paytida `lib/reportsCatalog.ts` (`perms`) hal qiladi.
+ *
+ * NIMA NOTO'G'RI EDI: import izi hamma hisobot komponentini «/reports» ga bog'lardi. `/reports` esa har doim
+ * ochiq sahifa — uni hech bir rol ro'yxatida ushlamaydi, proxy esa kalitni aniq solishtiradi. Natijada qayta
+ * generatsiyada `/api/reports/*` eski sahifa kalitlarini (`/finance-cashflow`, `/reports-funnel`, …) yo'qotib,
+ * faqat adminga qolardi — rahbar bo'lmagan xodimga hisobot ochilib, ichi bo'sh chiqardi.
+ *
+ * Endi:
+ *   • har bir hisobot komponenti (`ReportView` dagi `case "slug": return <X`) — o'z hisobotining `perms` iga;
+ *   • katalog sahifasining o'zi (`/reports`) — barcha hisobotlar `perms` lari birlashmasiga. Katalog kartalari
+ *     ochiladigan hisobotlargagina chiqadi, `/api/reports/summary` esa raqamlarni o'zi ruxsat bo'yicha kesadi;
+ *   • hisobot ichida O'Z ruxsati bilan ochiladigan oynalar (REPORT_INNER_SKIP) hisobot ruxsatiga qo'shilmaydi.
+ * Katalog va `ReportView` bir-biriga mos kelmasa, skript to'xtaydi.
+ */
+const REPORT_VIEW = "components/v2/reports/ReportView.tsx";
+const REPORT_CATALOG = "lib/reportsCatalog.ts";
+const REPORT_INNER_SKIP = [
+  // «Qarzdorlar»dagi SMS tugmasi `canSms` (SMS sahifalari) bilan chiqadi — app/(app)/reports/[slug]/page.tsx.
+  "components/v2/students/SmsDialogV2.tsx",
+];
+const REPORT_INNER_SKIP_ABS = new Set(REPORT_INNER_SKIP.map((f) => path.join(ROOT, f)));
+
+function reportSections() {
+  const cat = read(path.join(ROOT, REPORT_CATALOG));
+  const from = cat.indexOf("export const REPORTS"), to = cat.indexOf("export interface ReportLink");
+  if (from < 0 || to < from) throw new Error(`${REPORT_CATALOG}: REPORTS ro'yxati topilmadi`);
+  const permsOf = new Map();
+  for (const m of cat.slice(from, to).matchAll(/slug:\s*"([^"]+)"[\s\S]*?perms:\s*\[([^\]]*)\]/g)) {
+    permsOf.set(m[1], [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+  }
+  const viewFile = path.join(ROOT, REPORT_VIEW);
+  const view = read(viewFile);
+  const fileOf = new Map([...view.matchAll(/import\s+(\w+)[^;]*?from\s+["']([^"']+)["']/g)].map((m) => [m[1], resolveImport(m[2], viewFile)]));
+  const files = new Map();
+  const seen = new Set();
+  for (const [, slug, comp] of view.matchAll(/case\s+"([^"]+)":\s*return\s+<(\w+)/g)) {
+    const perms = permsOf.get(slug), file = fileOf.get(comp);
+    if (!perms?.length || !file) throw new Error(`${REPORT_VIEW}: «${slug}» (${comp}) katalogda yoki importlarda yo'q`);
+    seen.add(slug);
+    if (!files.has(file)) files.set(file, new Set());
+    for (const p of perms) files.get(file).add(p);
+  }
+  const missing = [...permsOf.keys()].filter((s) => !seen.has(s));
+  if (missing.length) throw new Error(`${REPORT_VIEW} da yo'q hisobotlar: ${missing.join(", ")}`);
+  return { files, all: [...new Set([...permsOf.values()].flat())].sort() };
+}
+const REPORTS = reportSections();
+for (const [file, keys] of REPORTS.files) {
+  if (SECTION_GATED_ABS.has(file)) throw new Error(`Hisobot SECTION_GATED da ham bor: ${path.relative(ROOT, file)}`);
+  SECTION_GATED_ABS.set(file, [...keys].sort());
+}
+/** Bo'lim ruxsatli fayl ichida, o'z ruxsati bilan ochiladigan va shu bo'limga qo'shilmaydigan fayllar. */
+const SECTION_SKIP = new Map([...REPORTS.files.keys()].map((f) => [f, REPORT_INNER_SKIP_ABS]));
+/** Segment nomi o'rniga beriladigan kalitlar (`/reports` hech kimda yo'q — yuqoriga qarang). */
+const SEGMENT_KEYS = { "/reports": REPORTS.all };
+
+for (const f of [...SECTION_GATED_ABS.keys(), ...SHELL_SKIP_ABS, ...REPORT_INNER_SKIP_ABS]) {
+  if (!fs.existsSync(f)) throw new Error(`SECTION_GATED / SHELL_SKIP / REPORT_INNER_SKIP: fayl yo'q — ${path.relative(ROOT, f)}`);
 }
 
 function collect(entry, seen = new Set(), refs = new Set(), skip = null) {
@@ -368,7 +443,7 @@ for (const p of walk(appDir).filter((x) => /page\.tsx?$/.test(x))) {
 }
 // Bo'lim ruxsati bilan ochiladigan oynalar — o'z bo'limlariga (yuqoridagi SECTION_GATED).
 for (const [file, keys] of SECTION_GATED_ABS) {
-  const refs = collect(file);
+  const refs = collect(file, new Set(), new Set(), SECTION_SKIP.get(file) ?? null);
   for (const k of keys) {
     if (!bySegment.has(k)) bySegment.set(k, new Set());
     for (const r of refs) bySegment.get(k).add(r);
@@ -429,7 +504,7 @@ for (const route of apiRoutes) {
   const pages = [...bySegment].filter(([, refs]) => [...refs].some((r) => matches(route, r))).map(([s]) => s);
   if (pages.length === 0) { shared.push(route); continue; }
 
-  const keys = [...new Set(pages.map((s) => ROUTE_ALIASES[s] ?? s))];
+  const keys = [...new Set(pages.flatMap((s) => SEGMENT_KEYS[s] ?? [ROUTE_ALIASES[s] ?? s]))];
   // Ro'yxatda HAR DOIM ochiq sahifa bo'lsa, bu API'ni hamma ishlatadi.
   if (keys.some((k) => ALWAYS_ALLOWED.has(k))) { shared.push(route); continue; }
   gated[route] = keys.sort();

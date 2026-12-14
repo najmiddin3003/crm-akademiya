@@ -11,7 +11,7 @@ import { Field, TextInput, fieldCls } from "@/components/v2/form/fields";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import V2Checkbox from "@/components/v2/ui/V2Checkbox";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
-import { fmtNum, useUbConfig } from "@/components/v2/imtihon/uzbmb/ubCore";
+import { fmtNum, useUbConfig } from "@/components/v2/imtihon/uzbmb/ubConfig";
 import { UB_K_MAX, UB_K_MIN, UB_NAME_MAX, UB_Q_MAX, sameSubject, schemeMax, type UbConfig, type UbPart, type UbScheme, type UbSubject } from "@/lib/uzbmb";
 
 // YANGI VERSIYA — SOZLAMALAR → O'QUV → «IMTIHON FANLARI» (rasm «Sozlamalar · Imtihon fanlari»,
