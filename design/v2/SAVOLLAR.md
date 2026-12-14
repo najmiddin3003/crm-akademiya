@@ -4583,7 +4583,7 @@ Endi u o'z oynasini ochadi. Oynadagi ma'lumot eski sahifa bilan bir xil manbadan
 Eski sahifadagi «Manbalar ro'yxati» tugmasi oynaga qo'yilmadi: ro'yxatni «Manbalar» sahifasining o'zi
 boshqaradi. Eski sahifa `?view=old` bilan ochilaveradi, lekin yangi dizayndan unga havola qolmadi.
 
-**839. «Shartnoma biriktirish» — «Shartnoma ko'rinishi» oynasi** — qilindi
+**839. «Shartnoma biriktirish» — «Shartnoma ko'rinishi» oynasi** — qilindi (savoli 876 da yopildi)
 101-qism. Bu o'quvchi kartasidagi oxirgi eski tab edi (835-banddagi taxmin shu bilan yopildi). Endi
 «⋯ → Shartnoma ko'rinishi» oynasi bor, eski havola (`?tab=shartnoma-biriktirish`) ham uni ochadi.
 - Andoza tanlanadi, matni shu o'quvchining ma'lumoti bilan to'ldiriladi. Andoza bitta bo'lsa, o'zi tanlanadi.
@@ -4979,6 +4979,23 @@ Sinov (lokal; vaqtincha moderator va o'qituvchi hisoblari, moderator roliga vaqt
 hammasi tiklandi): faqat «Guruhlar» ruxsati bilan — 11 ro'yxatning hammasiga yozish 403 (ilgari qo'shish o'tardi);
 «O'quv» ruxsati qo'shilgach — sabablar, mashg'ulotlar, baholash darajalari ochildi, qolganlari 403; cheklovsiz
 o'qituvchi va direktor — avvalgidek. Xarita o'zgarmadi.
+
+**876. «Shartnoma ko'rinishi» oynasida «Chop etish»** — qilindi (839 savoli javobi)
+132-qism (14.12.2026). Egasi «Chop etish» tugmasini va bo'sh maydonda qo'lda yozish chizig'ini tanladi.
+- O'quvchi kartasi → «⋯ → Shartnoma ko'rinishi» oynasi pastida «Chop etish» tugmasi. U brauzerning chop etish
+  oynasini ochadi: printer yoki «PDF sifatida saqlash» tanlanadi (hisobotlardagidek; loyihada PDF kutubxonasi yo'q).
+  PDF faylining nomi — «andoza nomi — o'quvchi».
+- Qog'ozga faqat andoza matni tushadi: A4, oq varaq, qora matn (Times New Roman, 12 pt), jadvallar qora chiziqli.
+  Sarlavha, sana yoki markaz nomi qo'shilmaydi — ular andozaning o'zida bo'ladi.
+- O'quvchi kartasida bo'sh maydon qog'ozda «______________» bo'lib chiqadi (qo'lda yoziladi). Oynadagi sariq
+  «To'ldirilmagan: …» ogohlantirishi o'z joyida. Bazada umuman yo'q tokenlar avvalgidek «—».
+- Andoza tanlanmagan yoki matni bo'sh bo'lsa tugma o'chiq.
+- Andozada rasm (logotip, muhr) bo'lsa, chop etish uni yuklanguncha kutadi (ko'pi bilan 3 s). Bu umumiy chop etish
+  yordamchisida (`reportExport.ts → printHtml`); rasmsiz hisobotlar avvalgidek darrov ochiladi.
+Sinov (admin, lokal; vaqtincha andoza, keyin o'chirildi): qog'ozga ketgan HTML tekshirildi — qiymatlar to'ldirildi,
+5 ta bo'sh maydon chiziq, «Kategoriya» «—», andozadagi qizil rang olib tashlandi; uchta rasm (ichki, sayt, yo'q
+fayl) kutildi va chop etish ~1 s da ochildi. Haqiqiy printer va PDF fayl sinalmadi (brauzer oynasi avtomatik
+sinovda ochilmaydi).
 
 ## Reja
 

@@ -173,7 +173,11 @@ export function buildPrintHtml(doc: ExportDoc, o: PrintOptions): string {
   </body></html>`;
 }
 
-/** Chop etish oynasi (PDF sifatida saqlash shu yerdan). */
+/**
+ * Chop etish oynasi (PDF sifatida saqlash shu yerdan). Hujjatda rasm bo'lsa (shartnoma andozasidagi logotip,
+ * 132-qism) — yuklanishini kutadi (ko'pi bilan 3 s), aks holda qog'ozga bo'sh joy tushardi. Rasmsiz hujjat
+ * (hisobotlar) — darrov, avvalgidek.
+ */
 export function printHtml(html: string): void {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
@@ -187,7 +191,30 @@ export function printHtml(html: string): void {
   d.open();
   d.write(html);
   d.close();
-  frame.contentWindow?.focus();
-  frame.contentWindow?.print();
-  window.setTimeout(() => frame.remove(), 1500);
+  const go = () => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+    window.setTimeout(() => frame.remove(), 1500);
+  };
+  const pending = Array.from(d.images).filter((img) => !img.complete);
+  if (!pending.length) {
+    go();
+    return;
+  }
+  let left = pending.length;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    go();
+  };
+  for (const img of pending) {
+    const one = () => {
+      left -= 1;
+      if (left <= 0) finish();
+    };
+    img.addEventListener("load", one, { once: true });
+    img.addEventListener("error", one, { once: true });
+  }
+  window.setTimeout(finish, 3000);
 }

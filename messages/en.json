@@ -11917,6 +11917,7 @@
   "To'ldirilmagan:": "Not filled in:",
   "Andoza matni yozilmagan.": "The template has no text.",
   "— o'quvchi kartasida to'ldirilmagan maydon": "— field not filled in on the student card",
+  "«Chop etish» brauzer oynasini ochadi: printer yoki «PDF sifatida saqlash» tanlanadi.": "«Print» opens the browser dialog: choose a printer or «Save as PDF».",
   "O'quvchi kartasidagi «Shartnoma ko'rinishi» shu matnlardan tanlaydi — belgilangan maydonlar o'quvchi ma'lumoti bilan to'ldiriladi": "“Contract preview” on the student card picks from these texts — marked fields are filled in with the student's data",
   "«{n}» andozasi o'chiriladi va o'quvchi kartasidagi «Shartnoma ko'rinishi» tanlovidan yo'qoladi.": "Template “{n}” will be deleted and will disappear from “Contract preview” on the student card.",
   "Boshqa umumiy sozlamalar:": "Other general settings:",

@@ -1,14 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FileSignature, Info, Pencil, RefreshCw } from "lucide-react";
+import { FileSignature, Info, Pencil, Printer, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import V2Dialog from "@/components/v2/form/V2Dialog";
 import { Field } from "@/components/v2/form/fields";
 import V2Select from "@/components/v2/ui/V2Select";
-import { secondaryBtn } from "@/components/v2/ui/buttons";
-import { CONTRACT_PROSE_CLS, CONTRACT_TPL_MISSING_CLS, CONTRACT_TPL_TOKEN_RE, contractTplPreviewHtml } from "@/components/v2/academic/contractHtml";
+import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
+import { printHtml } from "@/components/v2/reports/reportExport";
+import {
+  CONTRACT_PRINT_BLANK,
+  CONTRACT_PROSE_CLS,
+  CONTRACT_TPL_MISSING_CLS,
+  CONTRACT_TPL_TOKEN_RE,
+  contractPrintDoc,
+  contractTplPreviewHtml,
+} from "@/components/v2/academic/contractHtml";
 import { CONTRACT_FIELDS } from "@/constants/contracts";
 import type { Contract } from "@/lib/contracts";
 import type { PupilProfilePayload } from "@/lib/pupilProfile";
@@ -25,6 +33,10 @@ import type { PupilProfilePayload } from "@/lib/pupilProfile";
 // biriktirilgan andozani saqlaydigan maydon yo'q — eski tab ham shunday edi va buni ochiq aytardi.
 // Bazada umuman yo'q tokenlar (kategoriya ID, so'rov ID, takliflar soni, teg ID lari, oferta) — eskisidagidek
 // «—». Andoza HTML'i xavfsiz ko'rinishga keltiriladi (../../academic/contractHtml.ts).
+//
+// CHOP ETISH (839 javobi, 132-qism): «Chop etish» brauzerning chop etish oynasini ochadi — printer yoki «PDF
+// sifatida saqlash» (loyihada PDF kutubxonasi yo'q, hisobotlardagidek — reportExport.ts → printHtml). Qog'ozga
+// faqat andoza matni tushadi: A4, oq-qora; to'ldirilmagan maydon o'rnida qo'lda yozish uchun chiziq.
 
 type Pupil = PupilProfilePayload["pupil"];
 
@@ -99,6 +111,11 @@ export default function ContractPreviewDialogV2({ pupil, name, onEdit, onClose }
   const fill = useMemo(() => fillOf(pupil), [pupil]);
   const template = templates?.find((c) => String(c.id) === templateId) ?? null;
   const html = useMemo(() => (template ? contractTplPreviewHtml(template.content, labels, fill) : ""), [template, labels, fill]);
+  const print = () => {
+    if (!template) return;
+    const body = contractTplPreviewHtml(template.content, labels, fill, { print: true });
+    if (body.trim()) printHtml(contractPrintDoc(body, `${t(template.title)} — ${name}`));
+  };
   /** Andozada ishlatilgan, lekin o'quvchi kartasida bo'sh maydonlar. */
   const missing = useMemo(() => {
     if (!template) return [];
@@ -113,9 +130,15 @@ export default function ContractPreviewDialogV2({ pupil, name, onEdit, onClose }
       onClose={onClose}
       width={760}
       footer={(api) => (
-        <button type="button" onClick={api.close} className={secondaryBtn}>
-          {t("Yopish")}
-        </button>
+        <>
+          <button type="button" onClick={api.close} className={secondaryBtn}>
+            {t("Yopish")}
+          </button>
+          <button type="button" onClick={print} disabled={!html.trim()} className={primaryBtn}>
+            <Printer className="size-4" strokeWidth={1.75} aria-hidden />
+            {t("Chop etish")}
+          </button>
+        </>
       )}
     >
       {error && !templates ? (
@@ -195,7 +218,10 @@ export default function ContractPreviewDialogV2({ pupil, name, onEdit, onClose }
               )}
               <p className="text-v2-caption text-v2-text-3">
                 <span className={CONTRACT_TPL_MISSING_CLS}>{t("Ism")}</span> {t("— o'quvchi kartasida to'ldirilmagan maydon")}
+                {" · "}
+                {t("qog'ozda")} «{CONTRACT_PRINT_BLANK}»
               </p>
+              <p className="text-v2-caption text-v2-text-3">{t("«Chop etish» brauzer oynasini ochadi: printer yoki «PDF sifatida saqlash» tanlanadi.")}</p>
             </>
           )}
         </div>
