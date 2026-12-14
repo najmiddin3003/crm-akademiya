@@ -5062,6 +5062,17 @@ xodimi vaqtincha qo'shilib, keyin o'chirildi):
 - Kichik oyna va telefon o'lchami: sahifa kengaymadi, model nomi to'liq ko'rinadi. Ctrl K sahifa qidiruvi ishlaydi.
 Haqiqiy OpenAI modeli bilan sinalmadi — javob sifati (filtrni to'g'ri qo'llashi) prodda ko'riladi.
 
+**880. Telegram sahifalarini telefondan sinash; o'quvchilar boti** — savol
+136-qism (14.12.2026). Egasi «Hozir prodda, telefondan» yo'lini tanladi.
+- Bot tugmalari faqat prod saytini ochadi (`PUBLIC_SITE_URL`), sinov domeniga ulanmaydi. Prodda Telegram
+  sahifalari yangi versiyada ochiladi. 125-qismdan keyin faqat 134-qism («Guruhlar va jadval») ularga tegadi.
+- Telefondan sinash ro'yxati: `design/v2/TELEGRAM-SINOV.md`. Xodimlar botidagi «Profilim», bugungi dars
+  davomati, «Davomatni boshlash» xabari, «Topshiriqlar», «Kassam» va «Ishga keldim» kiradi. Bazaga yozadigan
+  qadamlar belgilangan, kassa amallari kirmaydi.
+- Savol: @tizimli_akademiya_bot ga 17.10.2026 dan ManyChat ulangan. Botning xabarlari CRM'ga kelmaydi, shuning
+  uchun «🌐 Shaxsiy kabinet» va «🏆 Mening sahifam» tugmalari o'quvchilarga chiqmaydi. ManyChat menyusida shu
+  sahifalarga tugma bormi? Bo'lmasa, o'quvchi kabinetiga Telegram'dan qanday kiriladi?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)
