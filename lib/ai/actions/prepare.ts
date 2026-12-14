@@ -26,7 +26,7 @@ import { refundTeacherOf } from "@/lib/studentRefund";
 import { isEmployeePayoutCategory } from "@/lib/teacherOfStudent";
 import type { TransactionType } from "@/lib/transactionTypes";
 import { loadPendingOut } from "@/lib/transferPending";
-import { txAudience, txTarget } from "@/lib/txTarget";
+import { kirimPaysTeacher, txAudience, txTarget } from "@/lib/txTarget";
 import { uzStamp } from "@/lib/uzTime";
 import { authorNameOf, taskViewerOf, type AiContext } from "../context";
 import { maskPhone } from "../mask";
@@ -388,6 +388,8 @@ export async function prepareKirim(ctx: AiContext, args: ToolArgs): Promise<Prep
     pupil = r.value;
     // Ustoz ID bo'yicha topilgan guruhdan — yadro ism bo'yicha qidirsa ismdoshlar aralashardi (bot bilan bir xil).
     group = await pupilGroupInfo(ctx.db, pupil.id);
+    // Yotoqxona / imtihon kabi turda ustoz yozilmaydi va ko'rsatilmaydi (yadro ham yozmaydi).
+    if (!kirimPaysTeacher(type.value)) group = { ...group, teacher: "" };
   }
 
   const amount = requiredAmount(args);
@@ -437,7 +439,7 @@ export async function prepareKirim(ctx: AiContext, args: ToolArgs): Promise<Prep
         { key: "type", value: type.value.name },
         ...(pupil ? [{ key: "pupil" as const, value: pupil.phone ? `${pupil.name} · ${formatPhone(pupil.phone)}` : pupil.name }] : []),
         ...(group.groupLabel ? [{ key: "group" as const, value: group.groupLabel }] : []),
-        ...(pupil ? [{ key: "teacher" as const, value: group.teacher || "—" }] : []),
+        ...(pupil && kirimPaysTeacher(type.value) ? [{ key: "teacher" as const, value: group.teacher || "—" }] : []),
         { key: "amount", value: fmtSum(amount.value) },
         { key: "method", value: method.value.name },
         ...(periodMonth ? [{ key: "month" as const, value: periodMonth }] : []),

@@ -1,5 +1,7 @@
 import type { Db } from "mongodb";
 import type { Group } from "@/lib/groups";
+import { kirimPaysTeacher } from "@/lib/txTarget";
+import type { TransactionType } from "@/lib/transactionTypes";
 
 // To'lov qaysi o'qituvchining oyligiga tegishli ekanini aniqlash.
 //
@@ -50,6 +52,19 @@ export async function findTeacherOfPupil(db: Db, pupilId: number): Promise<strin
   // O'qituvchisi ko'rsatilgan birinchi guruh.
   const group = groups.find((g) => String(g.teacher ?? "").trim() !== "");
   return group ? String(group.teacher).trim() : null;
+}
+
+/**
+ * Kirim turi (NOM bo'yicha, jurnal ham nom bilan ishlaydi) o'qituvchi
+ * oyligiga tushadimi — qoidasi lib/txTarget.ts → kirimPaysTeacher.
+ */
+export async function kirimTypePaysTeacher(db: Db, category: string): Promise<boolean> {
+  const name = String(category ?? "").trim();
+  if (!name) return true;
+  const type = await db
+    .collection<TransactionType>("transaction_types")
+    .findOne({ name, mainType: "kirim" }, { projection: { _id: 0, name: 1, customerType: 1 } });
+  return kirimPaysTeacher(type);
 }
 
 /** Kategoriya xodimning o'z oyligiga tegishlimi ("Hodimga avans"/"oylik"). */

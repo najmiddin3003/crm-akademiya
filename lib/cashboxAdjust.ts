@@ -6,7 +6,7 @@ import { logEntry, logTransaction, nowTime, todayIso } from "@/lib/transactionLo
 import { flushSoon } from "@/lib/sync/dispatch";
 import { buildPayrollRows, loadLastPureCloseMonth } from "@/lib/payrollSources";
 import { isMonthKey, payrollCashLeg, payrollMonthKey, payrollPayout, payrollPeriod, payrollPeriodOf, payrollPlastikLeg } from "@/lib/salary";
-import { findTeacherOfPupil, findTeacherOfStudent, isEmployeePayoutCategory } from "@/lib/teacherOfStudent";
+import { findTeacherOfPupil, findTeacherOfStudent, isEmployeePayoutCategory, kirimTypePaysTeacher } from "@/lib/teacherOfStudent";
 import { isStudentRefundCategory, refundTeacherOf } from "@/lib/studentRefund";
 import { studentPaidBalance, studentPaidBalanceByName } from "@/lib/pupilsDb";
 import { resolvePupilRef } from "@/lib/pupilEntries";
@@ -410,7 +410,10 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
   //   • chiqim + o'quvchiga pul qaytarildi → o'quvchining ustozi (uning
   //     tushumidan ayriladi, yuqoridagi `refundTeacher`)
   //   • kirim → oynada tanlangan o'qituvchi, tanlanmagan bo'lsa
-  //     o'quvchining guruhidagi ustoz
+  //     o'quvchining guruhidagi ustoz — FAQAT o'qituvchiga tegishli turda
+  //     (lib/txTarget.ts → kirimPaysTeacher). "Yotoqxona", "Imtihon
+  //     to'lovi" kabi turlarda yuborilgan ustoz ham YOZILMAYDI: bot va eski
+  //     mijozlar guruh ustozini o'zi qo'shib yuboradi.
   // Topilmasa bo'sh qoladi — taxmin qilinmaydi.
   let salaryTarget = "";
   if (studentRefund) {
@@ -424,7 +427,7 @@ export async function applyCashboxAdjust(db: Db, input: AdjustInput, deps: Adjus
     salaryTarget = isEmployeePayoutCategory(category)
       ? (studentName || "").trim()
       : (teacherName || "").trim();
-  } else if (mode === "kirim") {
+  } else if (mode === "kirim" && (await kirimTypePaysTeacher(db, category || ""))) {
     // Ustoz o'quvchining GURUHIDAN topiladi — a'zolik `studentIds` da ID
     // bo'yicha yuritiladi, shuning uchun o'quvchi aniqlangan bo'lsa
     // ismdoshning ustozi tushib qolmaydi. Aniqlanmagan bo'lsa eskicha

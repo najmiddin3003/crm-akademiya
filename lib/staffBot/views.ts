@@ -226,8 +226,10 @@ function kirimHeader(d: KirimDraft, cashbox: BotCashbox): string {
   if (d.studentName) {
     lines.push(`O'quvchi: <b>${esc(d.studentName)}</b>${d.studentPhone ? ` · ${esc(formatPhone(d.studentPhone))}` : ""}`);
     const g = d.groupLabel ? esc(d.groupLabel) : "guruhsiz";
-    const t = d.teacherName ? `ustoz ${esc(d.teacherName)}` : "ustoz topilmadi";
-    lines.push(`Guruh: ${g} · ${t}`);
+    // O'qituvchiga tegishli bo'lmagan turda (yotoqxona, imtihon) ustoz aytilmaydi —
+    // "ustoz topilmadi" kassirni ustoz qidirishga undardi.
+    if (d.payTeacher === false) lines.push(`Guruh: ${g}`);
+    else lines.push(`Guruh: ${g} · ${d.teacherName ? `ustoz ${esc(d.teacherName)}` : "ustoz topilmadi"}`);
   }
   if (d.amount) lines.push(`Summa: <b>${so(d.amount)}</b>`);
   if (d.methodName) lines.push(`To'lov turi: <b>${esc(d.methodName)}</b>`);

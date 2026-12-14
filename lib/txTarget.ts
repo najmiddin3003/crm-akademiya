@@ -135,6 +135,33 @@ export function txTarget(
   return null;
 }
 
+/**
+ * Kirim turi O'QITUVCHINING FOIZLI OYLIGIGA tushadimi.
+ *
+ * Foizli oylik `teacherName` bo'yicha yig'iladi (lib/payrollSources.ts →
+ * loadCollectedByTeacher). Kirim oynasi o'qituvchi tanlovini faqat "Xodim"
+ * katakchasi bor (yoki "Mijoz" umuman to'ldirilmagan) turda ko'rsatadi —
+ * qolgan turlarda ("Imtihon to'lovi", "Yotoqxona" — faqat "O'quvchilar")
+ * pulni o'quvchi to'laydi, lekin u DARS uchun emas.
+ *
+ * NIMA NOTO'G'RI EDI (14.12.2026, ikkinchi markaz): yadro, bot va AI
+ * yordamchi o'qituvchi bo'sh kelsa o'quvchining guruhidagi ustozni o'zi
+ * topib yozardi — oyna o'qituvchini so'ramagan turda ham. Natijada
+ * yotoqxona to'lovidan ustozga foiz hisoblandi.
+ *
+ * `true` — eski yo'l saqlanadi: tur topilmadi (o'chirilgan, qayta nomlangan
+ * yoki nom yuborilmagan — "O'quvchi to'ladi") yoki "Mijoz" to'ldirilmagan
+ * (oyna ikkala tanlovni ham ko'rsatadi). Bu holatlarda ustozni tushirib
+ * qoldirish — oylikni jimgina kamaytirish, u ortiqcha hisobdan qimmatroq.
+ */
+export function kirimPaysTeacher(
+  type: { name?: string; customerType?: CustomerTypeField } | null | undefined,
+): boolean {
+  if (!type) return true;
+  const a = txAudience(type);
+  return a.unset || a.employee;
+}
+
 /** Tanlov maydonining sarlavhasi. */
 export function txTargetLabel(target: TxTarget): string {
   return target === "employee" ? "Xodimni tanlang" : "O'quvchini tanlang";

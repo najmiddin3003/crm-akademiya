@@ -5098,6 +5098,23 @@ Haqiqiy OpenAI modeli bilan sinalmadi — javob sifati (filtrni to'g'ri qo'llash
 - *Savol:* o'tish kuni qaysi sana? Ikkinchi markazning o'z xodimlar boti bormi (bot xabarini u yerdan ham
   yuborish kerakmi)?
 
+**883. Yotoqxona to'lovi o'qituvchi oyligiga tushmasin** — bajarildi; savol
+139-qism (14.12.2026). Ikkinchi markazda yotoqxona to'lovidan o'quvchining ustoziga foizli oylik hisoblandi.
+- Sabab: kirimda ustoz bo'sh kelsa yadro (lib/cashboxAdjust.ts) o'quvchining guruhidagi ustozni o'zi yozardi —
+  tur o'qituvchini so'ramasa ham. Bot va AI yordamchi ham guruh ustozini qo'shib yuborardi.
+- Endi qoida turning «Mijoz» katakchalaridan (lib/txTarget.ts → kirimPaysTeacher): ustoz faqat «Xodim» belgilangan
+  turda yoziladi. Faqat «O'quvchilar» (yotoqxona, imtihon), «Boshqa», «Uchinchi shaxs» — ustozsiz. «Mijoz» umuman
+  to'ldirilmagan turda va tur topilmasa — eskicha (ustozni tushirib qoldirish oylikni jimgina kamaytirardi).
+- Faqat yangi yozuvlarga ta'sir qiladi. Yozilib bo'lgan yotoqxona to'lovi — yangi kod chiqqach bekor qilib, qayta
+  kiritiladi.
+- Asosiy markazda «Imtihon to'lovi» (faqat «O'quvchilar») ham endi ustozga tushmaydi; tushishi kerak bo'lsa —
+  turda «Xodim» belgilanadi.
+- Lokal sinov: alohida vaqtincha bazada kurs / yotoqxona / sozlanmagan tur / nomsiz kirim → ustoz tushumi faqat
+  kurs, sozlanmagan va nomsizdan; kassaga hammasi tushdi.
+- *Savol:* ikkinchi markazda «Yotoqxona» turining «Mijoz»i — faqat «O'quvchilar» belgilanganmi (bo'sh bo'lsa tuzatish
+  ishlamaydi)? Yotoqxona to'lovi o'quvchining kurs balansiga ham qo'shiladi (qarzdorlar ro'yxatida kurs uchun
+  to'lagandek ko'rinadi) — buni ham ajratish kerakmi?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

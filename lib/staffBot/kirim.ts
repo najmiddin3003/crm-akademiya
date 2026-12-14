@@ -1,7 +1,7 @@
 import { applyCashboxAdjust } from "@/lib/cashboxAdjust";
 import { pendingDiscountFor } from "@/lib/gamification/discounts";
 import { studentPaidBalance, studentPaidBalanceByName } from "@/lib/pupilsDb";
-import { txAudience } from "@/lib/txTarget";
+import { kirimPaysTeacher, txAudience } from "@/lib/txTarget";
 import { uzDateIso } from "@/lib/uzTime";
 import { noteMonthConflict } from "@/lib/noteMonth";
 import type { BotCashbox } from "@/lib/staffBot/auth";
@@ -252,6 +252,7 @@ export async function kirimCallback(ctx: FlowCtx, data: string): Promise<Callbac
       typeId: type.id,
       typeName: type.name,
       askStudent,
+      payTeacher: kirimPaysTeacher(type),
       // "Uchinchi shaxs" turida oy so'ralmaydi (web ham `periodMonth`
       // yubormaydi).
       askMonth: !a.thirdParty,
@@ -275,7 +276,8 @@ export async function kirimCallback(ctx: FlowCtx, data: string): Promise<Callbac
       studentName: hit.name,
       studentPhone: hit.phone,
       groupLabel: info.groupLabel,
-      teacherName: info.teacher,
+      // Yotoqxona / imtihon kabi turda ustoz yozilmaydi (yadro ham yozmaydi).
+      teacherName: d.payTeacher === false ? "" : info.teacher,
       step: "amount",
     };
     await advance(ctx, next);

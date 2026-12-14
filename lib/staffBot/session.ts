@@ -41,6 +41,11 @@ export interface KirimDraft {
   studentName?: string;
   studentPhone?: string;
   groupLabel?: string;
+  /**
+   * Tur o'qituvchi oyligiga tushadimi (lib/txTarget.ts → kirimPaysTeacher).
+   * `false` bo'lsa ustoz yozilmaydi; maydon yo'q eski qoralamada — eskicha.
+   */
+  payTeacher?: boolean;
   /** O'quvchining guruhidagi ustoz — tasdiq kartasida ko'rinadi va yozuvga shu ketadi. */
   teacherName?: string;
   amount?: number;
