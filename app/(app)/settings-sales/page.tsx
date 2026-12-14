@@ -1,3 +1,5 @@
+import { redirectMovedSettingsTab } from "@/lib/settingsMovedTabs";
+import AutoSmsV2 from "@/components/v2/settings/AutoSmsV2";
 import SettingsSectionPage from "@/components/settings/SettingsSectionPage";
 import SettingsFrameV2 from "@/components/v2/settings/SettingsFrameV2";
 import SurveySettingsV2 from "@/components/v2/settings/SurveySettingsV2";
@@ -7,12 +9,38 @@ import { currentUiVersion } from "@/lib/uiVersionServer";
 // 13.11.2026: havola va QR, «Sahifa ochiq», savollar ro'yxatlari, telefon ko'rinishi).
 // Boshqa tablar va `&view=old` (rad sabablari bilan to'liq eski Lidlar tabi) — eski
 // «Sotuv va marketing» sozlamalari, o'zgarmadi.
+// 104-qism (13.12.2026): `?tab=auto-sms` — «Avto SMS» yangi dizaynda (components/v2/settings/AutoSmsV2.tsx).
+// 103-qism: qolgan eski tablar (tabsiz — birinchisi) yangi versiyada o'z sahifasiga yo'naltiriladi
+// (lib/settingsMovedTabs.ts): belgi/hashtag/maydonlar va `leads&view=old` → Lid sozlamalari, «O'quvchilar turlari»
+// (hech kim o'qimaydi) → O'quvchi toifalari, bot eslatmalari → Avtomatik xabarlar, SMS qurilmalar.
+// Ocha olmaydigan xodimga va `?classic=1` da — eski sahifa.
+const MOVED: Record<string, string> = {
+  "color-list": "/settings-leads?tab=teglar",
+  hashtag: "/settings-leads?tab=teglar",
+  field: "/settings-leads?tab=maydonlar",
+  "leads-old": "/settings-leads",
+  category: "/edu-category?tab=oquvchi",
+  "bot-notes": "/sales-auto-messages?tab=lessons",
+  "sms-device": "/settings-sms-devices",
+};
+
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { tab, view } = await searchParams;
+  const { tab, view, classic } = await searchParams;
+  const c = typeof classic === "string" ? classic : undefined;
+  if (typeof tab !== "string" || tab !== "leads" || view === "old") {
+    await redirectMovedSettingsTab(tab === "leads" ? "leads-old" : typeof tab === "string" ? tab : "color-list", MOVED, c);
+  }
   if (tab === "leads" && view !== "old" && (await currentUiVersion()) === "v2") {
     return (
       <SettingsFrameV2 current="/settings-sales?tab=leads">
         <SurveySettingsV2 />
+      </SettingsFrameV2>
+    );
+  }
+  if (tab === "auto-sms" && c !== "1" && (await currentUiVersion()) === "v2") {
+    return (
+      <SettingsFrameV2 current="/settings-sales?tab=auto-sms">
+        <AutoSmsV2 />
       </SettingsFrameV2>
     );
   }

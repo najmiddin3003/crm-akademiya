@@ -4620,6 +4620,75 @@ Bu tablarni butunlay olib tashlaymizmi?
   - do'kondagi to'lovga chegirma berish;
   - onlayn kurs yaratish.
 
+### 103–114-qismlar — Sozlamalar eski tablari, Avto SMS, ball ro'yxati, xodim tablari, ommaviy sahifalar (13.12.2026)
+
+**842. Eski sozlama tablaridan yangi sahifalarga yo'naltirish** — qilindi; taxmin
+103-qism. Yangi dizaynda eski sozlama tabi ochilsa (`/settings-general?tab=…`, `settings-academic`, `settings-sales`,
+`settings-finance`, `settings-gamification`), o'sha ish turgan yangi sahifaga o'tkaziladi. Masalan: «Bayramlar» →
+«Ish kunlari va bayramlar», «Hashtag»/«Rang» → «Lid sozlamalari → Teglar», «KPI/KVI» → «Bonus sozlamalari»,
+«Sovg'alar» → «Do'kon». Qoidalar `lib/settingsMovedTabs.ts` da.
+- Faqat foydalanuvchi yangi sahifani ocha olsa yo'naltiriladi (admin yoki rolida o'sha bo'lim bor). Aks holda eski tab ochiladi.
+- `&classic=1` bilan eski tab har doim ochiladi.
+- *Taxmin:* «Funksionallik», «Chek» va «Foydalanuvchi filtrlari» tablarini hech qaysi kod o'qimaydi (840), shuning uchun
+  ular «Funksiyalar» va «Markaz ma'lumotlari» sahifalariga yo'naltirildi. Eski tab `classic=1` bilan ochiladi. 840 shu bilan yopiladi.
+- Admin bo'lmagan foydalanuvchi bilan brauzerda sinalmadi.
+
+**843. «Avto SMS»** — qilindi; savol
+104-qism. Sozlamalar → Umumiy → «Avto SMS» (`/settings-sales?tab=auto-sms`). Sozlama eskisidagi kalit va shaklda
+saqlanadi. O'zgaruvchilar kursor turgan joyga qo'yiladi.
+Sahifada ochiq yozilgan: bu sozlamani hozir hech qaysi kod o'qimaydi, ya'ni SMS avtomatik ketmaydi (eskisida ham shunday edi).
+*Savol:* avtomatik yuborishni ishga tushiramizmi yoki bo'limni yashiramizmi?
+
+**844. Eski ball ro'yxati yangi dizaynda** — qilindi; taxmin
+105-qism. «Baholash qo'shish»dan keyin endi eski sahifaga emas, `/seasonal-assessment?view=ball` ga qaytiladi.
+U yerda oylik ballar ro'yxati, tahrir, o'chirish va Excel/CSV bor. «Sana» ustuni «Oy» deb nomlandi.
+*Taxmin (819):* eski ball tizimi qoladi va ikkala ro'yxat yonma-yon turadi. Olib tashlash qarori hali sizda.
+
+**845. «Tablarni sozlash» yangi profilda** — qilindi
+106-qism. Xodim profili → «⋯» → «Tablarni sozlash». Belgini bosish darhol saqlanadi, kamida bitta tab ochiq qoladi.
+Eski profil bilan bitta sozlama: yangisida yo'q tablarning holati o'zgarmaydi. Eskisidagidek sahifani ko'ra
+oladigan har kimga ochiq. 832 shu bilan yopiladi.
+
+**846. Telegram Mini App «Profilim» yangi dizaynda** — qilindi; savol
+107-qism. Xodimlar botidagi «👤 Profilim» endi yangi profilni faqat ko'rish rejimida chizadi. Hamma so'rov avvalgidek
+`/api/xodim/data` orqali va faqat u ruxsat bergan manzillarga ketadi.
+- Bu rejimda tahrir, avans, topshiriq, parol, «Eslatma» tabi, Face ID va «Xodimlar» havolalari yo'q.
+- «Guruhlar va jadval» va «Topshiriqlar» kartalari ham yo'q, chunki ularning manbasi Mini App ruxsat ro'yxatida emas.
+  Bugungi darslar tepadagi kartada bor.
+- Telegram ichida sinalmadi (initData kerak). Faqat kod va CRM'dagi profil tekshirildi.
+*Savol:* Mini App'da guruhlar jadvali kerakmi? Kerak bo'lsa, `/api/xodim/data` ga xodimning o'z guruhlari qo'shiladi.
+
+**847. «Tezlik sinovi» (/tezlik)** — qilindi
+108-qism. O'lchash mantiqi eskisidek.
+
+**848. «Face ID sinovi» (/xodim/yuz-sinov)** — qilindi; taxmin
+109-qism. Sahifa yangi dizaynda. Kamera oynasining ichki ko'rinishi (FaceCapture) eskicha qoldi.
+U «Ishga keldim» va faollashtirishda ham ishlatiladi, shuning uchun alohida qilinadi.
+
+**849. Akkauntni faollashtirish (/activate)** — qilindi; taxmin
+110-qism. Bosqichlar va so'rovlar eskisidek. Tasdiqlash kodi endi bitta maydon (telefon SMS kodni o'zi qo'yadi).
+Eskisida chetda qolib ketgan «Kassalar» rasmi olib tashlandi.
+
+**850. Ommaviy imtihon natijalari (/natijalar)** — qilindi
+111-qism. Guruh va markaz havolalari (`/natijalar/<kalit>`, `/natijalar/markaz/<kalit>`) ham yangi dizaynda.
+
+**851. «Bepul sinov darsi» so'rovnomasi (/sorovnoma)** — qilindi; taxmin
+112-qism. Savollar va yuboriladigan ma'lumot eskisidek. Animatsiya va avtomatik aylantirish olib tashlandi.
+Daraja shkalasi oddiy surgich bo'ldi.
+
+**852. O'quvchining shaxsiy sahifasi (/me/…, Mini App)** — qilindi; taxmin
+113-qism. O'yin sahifasi yangi dizaynda, mavzu (yorug'/qorong'i) eskisidek saqlanadi.
+Xabarnomadagi «Bekor qilish» tugmasi yo'q.
+
+**853. «Ishga keldim» (/xodim/keldim)** — qilindi
+114-qism. Telegram tekshiruvi, joylashuv va yuz bosqichlari eskisidek.
+
+**854. Ommaviy sahifalar hamma uchun almashadi** — taxmin; savol
+108–114-qismlardagi sahifalar CRM tashqarisida (login yo'q). Ular `uiSwitchEnabled()` bo'lgan joyda hamma uchun yangi
+dizaynda ochiladi. Prod'da bu 17.10.2026 dan yoqiq, ya'ni `main` ga chiqqach hamma tashrif buyuruvchi yangisini ko'radi.
+Eskisi `?classic=1` bilan ochiladi. Hammasi lokal sinovda telefon kengligida (375px) gorizontal siljishsiz ochildi.
+*Savol:* telefonda ko'rib chiqqach, eskilarini qachon olib tashlaymiz?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

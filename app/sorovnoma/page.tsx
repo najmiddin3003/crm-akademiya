@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import "@fontsource-variable/manrope/wght.css";
 import "@fontsource-variable/ibm-plex-sans/wght.css";
 import SurveyPage from "@/components/leads/SurveyPage";
+import SurveyPageV2 from "@/components/v2/public/SurveyPageV2";
+import { uiSwitchEnabled } from "@/lib/uiVersionServer";
 import { findActiveLink } from "@/lib/campaignLinks";
 import { ensureIndexes } from "@/lib/mongodb";
 import { loadSurveyConfig } from "@/lib/surveyServer";
@@ -38,11 +40,11 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ c?: string }>;
+  searchParams: Promise<{ c?: string; classic?: string }>;
 }) {
   await connection();
   const db = await ensureIndexes();
-  const { c } = await searchParams;
+  const { c, classic } = await searchParams;
   const [loaded, open, link] = await Promise.all([
     loadSurveyConfig(db),
     loadSurveyOpen(db),
@@ -58,6 +60,10 @@ export default async function Page({
   // «Sahifa ochiq» o'chirilgan (lib/surveyOpen.ts) — yo'nalishsiz konfiguratsiya:
   // SurveyPage o'zining «So'rovnoma vaqtincha yopiq» holatini ko'rsatadi.
   const config = open ? loaded : { ...loaded, yonalishlar: [] };
+  // YANGI VERSIYA (13.12.2026, 112-qism): components/v2/public/SurveyPageV2.tsx. Ommaviy sahifada
+  // CRM cookie'si yo'q — versiya almashtirgich YOQILGAN serverda hammaga yangisi (/ariza kabi);
+  // `?classic=1` — eski so'rovnoma (zaxira yo'l).
+  if (classic !== "1" && uiSwitchEnabled()) return <SurveyPageV2 config={config} campaign={campaign} />;
   return (
     <div className="srv">
       <SurveyPage config={config} campaign={campaign} />

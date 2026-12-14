@@ -7,6 +7,8 @@ import { parseCenterResultsKey } from "@/lib/groupResultsLink";
 import { loadCenterRanking } from "@/lib/publicResults";
 import { imMonthLabel } from "@/lib/imtihon";
 import PublicResultsPage from "@/components/imtihon/PublicResultsPage";
+import PublicResultsPageV2 from "@/components/v2/public/PublicResultsPageV2";
+import { uiSwitchEnabled } from "@/lib/uiVersionServer";
 
 // MARKAZ REYTINGI — OCHIQ HAVOLA (01.11.2026, foydalanuvchi: «reytingni ulashish ishlasin,
 // markaz bo'yicha reytingni ulashish») — /natijalar/markaz/<filial id>-<qismlar>-<imzo>: filialning oylik
@@ -16,6 +18,9 @@ import PublicResultsPage from "@/components/imtihon/PublicResultsPage";
 // o'sha oyda natija yo'q — eng oxirgisi), `?fan=` — qaysi fan (serverda kesiladi).
 // Kirish TALAB QILINMAYDI (proxy.ts → PUBLIC_PATHS, "/natijalar" prefiksi). Imzo mos kelmasa —
 // «havola topilmadi» (lib/groupResultsLink.ts → parseCenterResultsKey).
+// YANGI VERSIYA (13.12.2026, 111-qism): telefon birinchi dizayn — components/v2/public/PublicResultsPageV2.tsx.
+// Kirgan foydalanuvchida CRM cookie'si yo'q, shuning uchun versiya almashtirgich YOQILGAN serverda
+// (uiSwitchEnabled) hammaga yangisi; `?classic=1` — eski sahifa (zaxira yo'l).
 
 type Params = Promise<{ kalit: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -54,18 +59,19 @@ export async function generateMetadata({ params, searchParams }: { params: Param
 }
 
 export default async function Page({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  const key = parseCenterResultsKey((await params).kalit);
-  if (!key) return <PublicResultsPage view="badlink" kind="center" />;
-
   const sp = await searchParams;
+  const View = sp.classic !== "1" && uiSwitchEnabled() ? PublicResultsPageV2 : PublicResultsPage;
+  const key = parseCenterResultsKey((await params).kalit);
+  if (!key) return <View view="badlink" kind="center" />;
+
   let data;
   try {
     data = await load(key.branchId, key.mask, askedMonth(sp.oy), askedCourse(sp.fan));
   } catch (e) {
     // Baza yiqilsa — sahifa ochiladi, «yuklab bo'lmadi» va «Qayta urinish» bilan.
     console.error("[natijalar/markaz]", { branchId: key.branchId }, e);
-    return <PublicResultsPage view="error" />;
+    return <View view="error" />;
   }
-  if (!data) return <PublicResultsPage view="badlink" kind="center" />;
-  return <PublicResultsPage view="center" data={data} />;
+  if (!data) return <View view="badlink" kind="center" />;
+  return <View view="center" data={data} />;
 }

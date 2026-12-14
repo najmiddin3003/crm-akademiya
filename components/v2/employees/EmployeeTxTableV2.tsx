@@ -13,7 +13,7 @@ import { payrollPeriod, payrollTax, type EmployeePayroll } from "@/lib/salary";
 import type { SalaryLedgerRow } from "@/lib/salaryLedger";
 import type { TeacherStudent } from "@/lib/teacherRoster";
 import type { TransactionEntry } from "@/lib/transactionEntries";
-import { DetailHead, EmptyBox, EntryDate, PersonCell, ROW, TD, TH, TxStatusBadge } from "./employeeDetailKit";
+import { DetailHead, EmptyBox, EntryDate, PersonCell, ROW, TD, TH, TxStatusBadge, siteGetJson, type ProfileGetJson } from "./employeeDetailKit";
 
 // YANGI VERSIYA — XODIM PROFILI → «Batafsil» → «Tranzaksiyalar tarixi» va «O'quvchilar to'lovlari»
 // (92-qism, rasmsiz — Moliya → Tranzaksiyalar jadvali qolipida).
@@ -57,6 +57,7 @@ export default function EmployeeTxTableV2({
   own,
   txTypeNames,
   payRow,
+  getJson = siteGetJson,
 }: {
   mode: TxMode;
   /** Xodim ismi (chetlari kesilgan) — so'rovlar shu bo'yicha. */
@@ -72,6 +73,8 @@ export default function EmployeeTxTableV2({
   txTypeNames: string[];
   /** Oylik qatori — «Qoldiq» va «Qolgan oylik» farqi izohi uchun. */
   payRow: EmployeePayroll | null;
+  /** So'rov funksiyasi (Telegram «Profilim» — /api/xodim/data orqali); berilmasa — oddiy fetch. BARQAROR bo'lishi shart. */
+  getJson?: ProfileGetJson;
 }) {
   const { t, months } = useT();
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
@@ -109,8 +112,7 @@ export default function EmployeeTxTableV2({
   useEffect(() => {
     const seq = ++seqRef.current;
     const key = `${query}|${retry}`;
-    fetch(`/api/transaction-entries?${query}`)
-      .then((r) => r.json())
+    getJson(`/api/transaction-entries?${query}`)
       .then((d) => {
         if (seq !== seqRef.current) return;
         if (!d?.ok) throw new Error(d?.error || "yuklab bo'lmadi");
@@ -126,7 +128,7 @@ export default function EmployeeTxTableV2({
         setError(true);
         setLoadedKey(key);
       });
-  }, [query, retry]);
+  }, [query, retry, getJson]);
 
   const loading = loadedKey !== reqKey;
   const firstLoad = loadedKey === null;

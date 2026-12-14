@@ -1,3 +1,4 @@
+import { redirectMovedSettingsTab } from "@/lib/settingsMovedTabs";
 import SettingsSectionPage from "@/components/settings/SettingsSectionPage";
 import CoinRulesV2 from "@/components/v2/settings/CoinRulesV2";
 import CoinSystemV2 from "@/components/v2/settings/CoinSystemV2";
@@ -9,9 +10,11 @@ import { currentUiVersion } from "@/lib/uiVersionServer";
 //   • `?tab=general` (yoki tabsiz) — «Tanga tizimi» (33-qism, CoinSystemV2.tsx);
 //   • `?tab=reasons` — «Tanga sabablari» (11-qism, 33-qismda yangilandi — CoinRulesV2.tsx).
 //   • `?tab=branches` — «Sovg'a byudjeti» (88-qism, GiftBudgetV2.tsx).
-// Qolgan tab (`gifts`) va `?classic=1` — eski sahifa.
+//   • 103-qism (13.12.2026): `?tab=gifts` (sovg'alar katalogi) → Do'kon (/gamification-shop) — u yerda yangi dizaynda.
+// `?classic=1` va Do'konni ocha olmaydigan xodim — eski sahifa.
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; classic?: string }> }) {
   const { tab, classic } = await searchParams;
+  if (tab === "gifts") await redirectMovedSettingsTab(tab, { gifts: "/gamification-shop" }, classic);
   if (classic !== "1" && (await currentUiVersion()) === "v2") {
     if (tab === "branches") {
       return (

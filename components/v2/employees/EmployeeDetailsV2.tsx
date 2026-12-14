@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import type { UnpaidRow } from "@/components/employees/EmployeeProfileTabs";
-import { EMPLOYEE_PROFILE_TABS_KEY } from "@/components/employees/employeeExtras";
 import { useTransactionTypes } from "@/hooks/useTransactionTypes";
 import type { Bonus } from "@/lib/bonuses";
 import type { EmployeeNote } from "@/lib/employeeNotes";
@@ -17,7 +16,7 @@ import type { SalaryLedgerRow } from "@/lib/salaryLedger";
 import type { TeacherStudent } from "@/lib/teacherRoster";
 import type { TransactionEntry } from "@/lib/transactionEntries";
 import type { TurnstileIoRecord } from "@/lib/turnstileIo";
-import { DetailSkeleton, EmptyBox } from "./employeeDetailKit";
+import { DetailSkeleton, EmptyBox, siteGetJson, type ProfileGetJson } from "./employeeDetailKit";
 import EmployeeTxTableV2 from "./EmployeeTxTableV2";
 import {
   BalanceTabV2,
@@ -42,7 +41,13 @@ import {
 //
 // Tab `?tab=` da (eski havolalar `?tab=transactions` … shu id'lar bilan ishlaydi; replaceState).
 // «Tablarni sozlash» da admin yashirgan tablar (`settings` «management.employee-profile-tabs»)
-// bu yerda ham ko'rinmaydi; sozlashning o'zi hozircha eski profilda (SAVOLLAR 832).
+// bu yerda ham ko'rinmaydi. Sozlash endi yangi profilda ham bor (106-qism, 13.12.2026,
+// ./EmployeeTabsConfigDialogV2.tsx): yashirilganlar to'plamini profil (EmployeeProfileV2) ushlaydi
+// va `hidden` prop'i bilan beradi — saqlangach tablar darhol yangilanadi.
+//
+// TELEGRAM «PROFILIM» (107-qism): `readOnly` + `getJson` berilsa — hamma so'rov shu funksiya orqali
+// (/api/xodim/data), «Eslatma» tabi (yozish ham, o'qish ham) yo'q, tranzaksiya turlari katalogi so'ralmaydi.
+// Berilmasa — hozirgidek oddiy fetch.
 //
 // MA'LUMOT: eski profil 15 so'rovni birdaniga yuborardi; bu yerda har tab faqat O'Z manbasini, birinchi
 // ochilganda so'raydi (keyin xotirada). Manzillar va ajratish eski profil bilan bir xil. Pul ko'rsatadigan
@@ -63,6 +68,12 @@ const TABS = [
   { id: "notes", label: "Eslatma" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
+/** «Tablarni sozlash» oynasi shu ro'yxatni ko'rsatadi. */
+export const EMPLOYEE_DETAIL_TABS: readonly { id: string; label: string }[] = TABS;
+/** Ko'rish rejimida (Telegram) berilmaydigan tablar — eski profildagi READONLY_HIDDEN_TABS ning yangi profilda bori. */
+const READONLY_HIDDEN: readonly string[] = ["notes"];
+/** Mini App'da tranzaksiya turlari katalogi yuklanmaydi — filtr yozuvlardagi nomlardan. */
+const NO_TX_TYPES: string[] = [];
 const isTab = (v: string | null): v is TabId => TABS.some((x) => x.id === v);
 
 type Res = "own" | "cash" | "roster" | "bonuses" | "penalties" | "unpaid" | "unfinished" | "turnstile" | "orders" | "notes" | "summary" | "ledger" | "facets" | "payOptions";
@@ -175,21 +186,42 @@ function parseRes(r: Res, d: any, lcName: string): ResData[Res] | undefined {
   }
 }
 
-export default function EmployeeDetailsV2({
-  employeeId,
-  name: rawName,
-  turi,
-  payRow,
-}: {
+interface DetailsProps {
   employeeId: number;
   name: string;
   turi: string | undefined;
   /** Oylik qatori (profil allaqachon yuklagan) — «Qoldiq» izohi uchun. */
   payRow: EmployeePayroll | null;
-}) {
+  /** Admin yashirgan tab id'lari (profil yuklaydi va «Tablarni sozlash» dan yangilaydi). */
+  hidden: ReadonlySet<string>;
+  /** Faqat ko'rish (Telegram «Profilim»): yozuvchi amallar va «Eslatma» tabi yo'q. */
+  readOnly?: boolean;
+  /** So'rov funksiyasi; berilmasa — oddiy fetch. BARQAROR bo'lishi shart. */
+  getJson?: ProfileGetJson;
+}
+
+export default function EmployeeDetailsV2(props: DetailsProps) {
+  return props.readOnly ? <DetailsBody {...props} txTypeNames={NO_TX_TYPES} /> : <SiteDetails {...props} />;
+}
+
+/** Saytda tranzaksiya turlari katalogi bor; Mini App'da yo'q (u manzil ruxsat ro'yxatida emas). */
+function SiteDetails(props: DetailsProps) {
+  const { names } = useTransactionTypes();
+  return <DetailsBody {...props} txTypeNames={names} />;
+}
+
+function DetailsBody({
+  employeeId,
+  name: rawName,
+  turi,
+  payRow,
+  hidden,
+  readOnly = false,
+  getJson = siteGetJson,
+  txTypeNames,
+}: DetailsProps & { txTypeNames: string[] }) {
   const { t } = useT();
   const { showError, showSuccess } = useToast();
-  const { names: txTypeNames } = useTransactionTypes();
   const sp = useSearchParams();
   const name = rawName.trim();
   const lcName = name.toLowerCase();
@@ -200,29 +232,14 @@ export default function EmployeeDetailsV2({
     const v = sp.get("tab");
     return isTab(v) ? v : "transactions";
   });
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [store, setStore] = useState<Store>({});
   const inflight = useRef(new Set<Res>());
 
-  // Admin «Tablarni sozlash» da yashirganlari (eski profil bilan bitta sozlama).
-  useEffect(() => {
-    let off = false;
-    fetch(`/api/settings?key=${encodeURIComponent(EMPLOYEE_PROFILE_TABS_KEY)}`)
-      .then((r) => r.json())
-      .then((d) => {
-        const h = (d?.values as { hidden?: unknown } | null)?.hidden;
-        if (!off && d?.ok && Array.isArray(h)) setHidden(new Set(h.map(String)));
-      })
-      .catch(() => {});
-    return () => {
-      off = true;
-    };
-  }, []);
-
   const shown = useMemo(() => {
-    const list = TABS.filter((x) => !hidden.has(x.id));
-    return list.length > 0 ? list : [...TABS];
-  }, [hidden]);
+    const open = readOnly ? TABS.filter((x) => !READONLY_HIDDEN.includes(x.id)) : TABS;
+    const list = open.filter((x) => !hidden.has(x.id));
+    return list.length > 0 ? list : [...open];
+  }, [hidden, readOnly]);
   const active: TabId = shown.some((x) => x.id === tab) ? tab : shown[0].id;
 
   // Ochilgan tabning manbalari — hali so'ralmagan/kelmaganlari.
@@ -231,16 +248,13 @@ export default function EmployeeDetailsV2({
     for (const r of TAB_RES[active]) {
       if (store[r] !== undefined || inflight.current.has(r)) continue;
       inflight.current.add(r);
-      fetch(resUrl(r, employeeId, q, payKey))
-        .then((res) => res.json())
-        .catch(() => null)
-        .then((d) => {
-          inflight.current.delete(r);
-          const v = parseRes(r, d, lcName);
-          setStore((s) => ({ ...s, [r]: v === undefined ? "error" : v }));
-        });
+      getJson(resUrl(r, employeeId, q, payKey)).then((d) => {
+        inflight.current.delete(r);
+        const v = parseRes(r, d, lcName);
+        setStore((s) => ({ ...s, [r]: v === undefined ? "error" : v }));
+      });
     }
-  }, [active, store, name, lcName, employeeId, payKey]);
+  }, [active, store, name, lcName, employeeId, payKey, getJson]);
 
   const goTab = useCallback((next: TabId) => {
     setTab(next);
@@ -319,6 +333,7 @@ export default function EmployeeDetailsV2({
         own={get("own") ?? []}
         txTypeNames={txTypeNames}
         payRow={payRow}
+        getJson={getJson}
       />
     );
   } else if (failed.length > 0) {

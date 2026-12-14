@@ -33,6 +33,8 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
       { label: "Xonalar", href: "/groups-rooms" },
       { label: "Ish kunlari va bayramlar", href: "/settings-holidays", adminOnly: true },
       { label: "Bildirishnomalar", href: "/settings-notifications", adminOnly: true },
+      // 104-qism: «Avto SMS» (eski «Sotuv va marketing» tabi) — bo'lim ruxsati bilan, eskisidek.
+      { label: "Avto SMS", href: "/settings-sales?tab=auto-sms" },
       { label: "Ommaviy oferta", href: "/settings-oferta", adminOnly: true },
     ],
   },

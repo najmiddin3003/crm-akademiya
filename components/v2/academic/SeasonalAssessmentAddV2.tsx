@@ -20,7 +20,7 @@ import type { Pupil } from "@/lib/pupilsData";
 // o'zgarmagan; versiya app/(app)/seasonal-assessment/add/page.tsx da serverda tanlanadi.
 // Bu — eski `seasonal_assessments` (oyiga bitta ball + izoh). Yangi versiyadagi «Mavsumiy baholash» sahifasi
 // boshqa tizim (`season_grades`, mezonli 1–5 — SeasonGradesV2); eski ball yozuvlari ro'yxati faqat
-// /seasonal-assessment?classic=1 da ko'rinadi, shuning uchun qaytish va saqlangandan keyingi o'tish o'sha yerga.
+// /seasonal-assessment?view=ball da ko'rinadi (105-qismdan yangi dizaynda), shuning uchun qaytish va saqlangandan keyingi o'tish o'sha yerga.
 // Saqlangan (eskisidek): bosqichma-bosqich — avval oy (1–12), keyin kurs va guruh (guruhlar tanlangan kursga
 // cheklanadi), guruh tanlangach uning o'quvchilari (/api/groups/:id/students) — har biriga ball va izoh;
 // «Saqlash» faqat oy, kurs, guruh tanlangan va kamida bitta ball yozilganda faol; ball yozilganlar bitta
@@ -33,7 +33,7 @@ interface Draft {
   izoh: string;
 }
 
-const BACK = "/seasonal-assessment?classic=1";
+const BACK = "/seasonal-assessment?view=ball";
 
 function pupilName(p: Pupil): string {
   return `${p.firstName} ${p.lastName || ""}`.trim();

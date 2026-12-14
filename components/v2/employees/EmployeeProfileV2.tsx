@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArchiveRestore, ChevronRight, CreditCard, History, KeyRound, ListChecks, MoreHorizontal, Pencil, Percent, Phone, Settings2, Wallet } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronRight, CreditCard, History, KeyRound, ListChecks, MoreHorizontal, Pencil, Percent, Phone, Settings2, SlidersHorizontal, Wallet } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { formatPhoneDisplay } from "@/components/auth/PhoneField";
 import EmployeeFormDialogV2 from "@/components/v2/employees/EmployeeFormDialogV2";
 import type { ArchiveMode } from "@/components/employees/EmployeeArchiveModal";
-import type { HrEmployeeFull } from "@/components/employees/employeeExtras";
+import { EMPLOYEE_PROFILE_TABS_KEY, type HrEmployeeFull } from "@/components/employees/employeeExtras";
 import { employeeRoleLabel, useRoleNames } from "@/components/employees/useRoleNames";
 import CashOperationModalV2 from "@/components/v2/finance/CashOperationModalV2";
 import { useCanOpen, useShell } from "@/components/v2/shell/ShellContext";
@@ -27,7 +27,9 @@ import EmployeeTasksCard from "./EmployeeTasksCard";
 import EmployeeFaceCard from "./EmployeeFaceCard";
 import EmployeeWorkTimeCard from "./EmployeeWorkTimeCard";
 import EmployeeArchiveDialogV2 from "./EmployeeArchiveDialogV2";
-import EmployeeDetailsV2 from "./EmployeeDetailsV2";
+import EmployeeDetailsV2, { EMPLOYEE_DETAIL_TABS } from "./EmployeeDetailsV2";
+import { siteGetJson, type ProfileGetJson } from "./employeeDetailKit";
+import EmployeeTabsConfigDialogV2 from "./EmployeeTabsConfigDialogV2";
 import EmployeePasswordDialogV2 from "./EmployeePasswordDialogV2";
 import { EmployeePlastikDialogV2, EmployeeTaxDialogV2 } from "./EmployeeTaxPlastikDialogsV2";
 import EmployeeSalaryConfigDialogV2 from "./EmployeeSalaryConfigDialogV2";
@@ -49,6 +51,18 @@ import EmployeeSalaryConfigDialogV2 from "./EmployeeSalaryConfigDialogV2";
 // ro'yxatdagi bog'lanish), /api/salary-runs/employees-payroll?branch=pool, /api/staff-tasks.
 // Oynalar — yangi dizaynda. Eski profil — «⋯ → Eski ko'rinishda ochish» (`?classic=1`).
 // Taxminlar: design/v2/SAVOLLAR.md 126–133, 830–832.
+//
+// «⋯ → Tablarni sozlash» (106-qism, 13.12.2026): «Batafsil» tablarini yashirish/ko'rsatish
+// (./EmployeeTabsConfigDialogV2.tsx). Eskisidagidek sahifani ko'ra oladigan HAR KIMGA ochiq.
+// Yashirilganlar to'plamini shu yerda ushlaymiz va EmployeeDetailsV2 ga beramiz — saqlangach tablar darhol yangilanadi.
+//
+// TELEGRAM «PROFILIM» (107-qism, 13.12.2026, ./StaffProfileTgV2.tsx): `readOnly` + `getJson` bilan shu profilning
+// O'ZI chiziladi. Hamma so'rov `getJson` orqali (/api/xodim/data) va FAQAT u ruxsat bergan manzillarga:
+// /api/hr-employees/:id, …/students, …/salary-ledger, /api/salary-runs/employees-payroll, /api/settings (tab kaliti)
+// va «Batafsil» tablarining manbalari. Ruxsat ro'yxatida yo'q manbali kartalar (Guruhlar va jadval — /api/groups,
+// Topshiriqlar — /api/staff-tasks, Face ID) va rollar ro'yxati (/api/roles) bu rejimda yo'q. Yozuvchi amallarning
+// hammasi (tahrir, arxiv, parol, oylik sozlash, tablarni sozlash, avans, topshiriq) va «Xodimlar» havolalari ham yo'q.
+// Ikkalasi berilmasa — hozirgidek oddiy fetch.
 
 interface Account {
   exists: boolean;
@@ -56,14 +70,33 @@ interface Account {
   hasPassword: boolean;
 }
 
-export default function EmployeeProfileV2({ id }: { id: number }) {
+interface ProfileProps {
+  id: number;
+  /** Faqat ko'rish (Telegram «Profilim»): o'zgartiruvchi amallar, havolalar va ruxsatsiz manbali kartalar yo'q. */
+  readOnly?: boolean;
+  /** So'rov funksiyasi; berilmasa — oddiy fetch. BARQAROR bo'lishi shart. */
+  getJson?: ProfileGetJson;
+}
+
+const NO_ROLE_NAMES = new Map<number, string>();
+
+export default function EmployeeProfileV2(props: ProfileProps) {
+  return props.readOnly ? <ProfileBody {...props} roleNames={NO_ROLE_NAMES} /> : <SiteProfile {...props} />;
+}
+
+/** Saytda rol nomlari (/api/roles) bor; Mini App'da yo'q — u manzil xodim ruxsat ro'yxatida emas. */
+function SiteProfile(props: ProfileProps) {
+  const roleNames = useRoleNames();
+  return <ProfileBody {...props} roleNames={roleNames} />;
+}
+
+function ProfileBody({ id, readOnly = false, getJson = siteGetJson, roleNames }: ProfileProps & { roleNames: Map<number, string> }) {
   const { t } = useT();
   const branch = useBranch();
   const { permissions, isAdmin } = useShell();
   const canCash = useCanOpen("/finance-cash");
   const canPayroll = useCanOpen("/finance-payroll");
   const canAssign = hasSectionPermission("/tasks", permissions);
-  const roleNames = useRoleNames();
   const { showSuccess, showError } = useToast();
   const period = useMemo(() => payrollPeriod(), []);
 
@@ -82,12 +115,18 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [archiveMode, setArchiveMode] = useState<ArchiveMode | null>(null);
   const [avansOpen, setAvansOpen] = useState(false);
+  const [tabsOpen, setTabsOpen] = useState(false);
+  // «Tablarni sozlash» da yashirilgan «Batafsil» tablari (eski profil bilan bitta sozlama).
+  const [hiddenTabs, setHiddenTabs] = useState<Set<string>>(new Set());
 
   // Xodimning o'zi (+ tizim hisobi).
   useEffect(() => {
     let off = false;
-    fetch(`/api/hr-employees/${id}`)
-      .then(async (r) => ({ status: r.status, d: await r.json().catch(() => null) }))
+    // Sayt: 404 — «topilmadi». `getJson` holat kodini bermaydi (Mini App) — u yerda faqat umumiy xato.
+    const load: Promise<{ status: number; d: { ok?: boolean; employee?: unknown; account?: unknown } | null }> = readOnly
+      ? getJson(`/api/hr-employees/${id}`).then((d) => ({ status: 0, d }))
+      : fetch(`/api/hr-employees/${id}`).then(async (r) => ({ status: r.status, d: await r.json().catch(() => null) }));
+    load
       .then(({ status, d }) => {
         if (off) return;
         if (d?.ok) {
@@ -102,13 +141,26 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
     return () => {
       off = true;
     };
-  }, [id]);
+  }, [id, readOnly, getJson]);
+
+  // Admin «Tablarni sozlash» da yashirganlari.
+  useEffect(() => {
+    let off = false;
+    getJson(`/api/settings?key=${encodeURIComponent(EMPLOYEE_PROFILE_TABS_KEY)}`).then((d) => {
+      const h = (d?.values as { hidden?: unknown } | null)?.hidden;
+      if (!off && d?.ok && Array.isArray(h)) setHiddenTabs(new Set(h.map(String)));
+    });
+    return () => {
+      off = true;
+    };
+  }, [getJson]);
 
   // Guruhlar, oylik qatori va topshiriqlar — ism kelishini kutmaydi (guruhlar keyin ism bo'yicha kesiladi).
   useEffect(() => {
     let off = false;
-    const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([get("/api/groups"), get("/api/salary-runs/employees-payroll?branch=pool"), get("/api/staff-tasks")]).then(([g, p, k]) => {
+    // Ko'rish rejimida guruhlar va topshiriqlar so'ralmaydi (ikkalasi Mini App ruxsat ro'yxatida yo'q) — kartalari ham yo'q.
+    const get = (url: string) => (readOnly ? Promise.resolve(null) : getJson(url));
+    Promise.all([get("/api/groups"), getJson("/api/salary-runs/employees-payroll?branch=pool"), get("/api/staff-tasks")]).then(([g, p, k]) => {
       if (off) return;
       setGroups(g?.ok ? (g.groups as Group[]) : []);
       setPay(p?.ok ? { ok: true, row: (p.employees as EmployeePayroll[]).find((e) => e.id === id) ?? null } : { ok: false, row: null });
@@ -117,7 +169,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
     return () => {
       off = true;
     };
-  }, [id, finVersion]);
+  }, [id, finVersion, readOnly, getJson]);
 
   const myGroups: ProfileGroup[] = useMemo(() => {
     if (!emp || !groups) return [];
@@ -180,9 +232,11 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
     return (
       <div data-ui="v2" className="flex min-h-full flex-col items-start gap-3 bg-v2-surface p-4 font-v2 text-v2-text sm:p-5">
         <p className="text-v2-body text-v2-text-2">{empState === "notfound" ? t("Xodim topilmadi.") : t("Ma'lumotni olib bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring.")}</p>
-        <Link href="/management-xodimlar" className={secondaryBtn}>
-          {t("Xodimlar ro'yxati")}
-        </Link>
+        {!readOnly && (
+          <Link href="/management-xodimlar" className={secondaryBtn}>
+            {t("Xodimlar ro'yxati")}
+          </Link>
+        )}
       </div>
     );
   }
@@ -224,6 +278,7 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
       title: archived ? t("Xodim arxivda — oylik hisoblanmaydi, soliq va plastik ta'sir qilmaydi") : undefined,
       onSelect: () => setPlastikOpen(true),
     },
+    { key: "tabs", label: t("Tablarni sozlash"), icon: SlidersHorizontal, onSelect: () => setTabsOpen(true) },
     ...(isAdmin ? [{ key: "password", label: t("Parol"), icon: KeyRound, onSelect: () => setPasswordOpen(true) } as ActionMenuEntry] : []),
     ...(phone ? [{ key: "call", label: t("Qo'ng'iroq qilish"), icon: Phone, hint: phone, href: `tel:${phone.replace(/\s/g, "")}` } as ActionMenuEntry] : []),
     { key: "d1", divider: true },
@@ -237,13 +292,15 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
   return (
     <div data-ui="v2" className="flex min-h-full flex-col gap-4 bg-v2-surface p-4 font-v2 text-v2-text sm:p-5">
       {/* 1. Sarlavha */}
-      <nav aria-label={t("Yo'l")} className="flex items-center gap-1.5 text-v2-small">
-        <Link href="/management-xodimlar" className="text-v2-text-2 underline-offset-2 hover:text-v2-text hover:underline">
-          {t("Xodimlar")}
-        </Link>
-        <ChevronRight className="size-3.5 text-v2-text-3" strokeWidth={2} aria-hidden />
-        <span className="truncate font-medium text-v2-text">{emp.name}</span>
-      </nav>
+      {!readOnly && (
+        <nav aria-label={t("Yo'l")} className="flex items-center gap-1.5 text-v2-small">
+          <Link href="/management-xodimlar" className="text-v2-text-2 underline-offset-2 hover:text-v2-text hover:underline">
+            {t("Xodimlar")}
+          </Link>
+          <ChevronRight className="size-3.5 text-v2-text-3" strokeWidth={2} aria-hidden />
+          <span className="truncate font-medium text-v2-text">{emp.name}</span>
+        </nav>
+      )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -263,63 +320,87 @@ export default function EmployeeProfileV2({ id }: { id: number }) {
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-v2-small text-v2-text-2">
               <span>{[role ? t(role) : "", branchesText].filter(Boolean).join(" · ") || "—"}</span>
               {pay?.row?.configured && <span className={SALARY_TAG}>{salaryTypeLabel(pay.row, t)}</span>}
-              <span aria-hidden>·</span>
-              <span className="inline-flex items-center gap-1 font-medium text-v2-text" title={t("Huquqlar Boshqaruv → Rollar va huquqlar'da sozlanadi")}>
-                <KeyRound className="size-3.5 text-v2-text-2" strokeWidth={1.75} aria-hidden />
-                {t("Huquqlar: {perm}", { perm: permsText })}
-                {loginText && ` · ${loginText}`}
-              </span>
+              {!readOnly && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-v2-text" title={t("Huquqlar Boshqaruv → Rollar va huquqlar'da sozlanadi")}>
+                    <KeyRound className="size-3.5 text-v2-text-2" strokeWidth={1.75} aria-hidden />
+                    {t("Huquqlar: {perm}", { perm: permsText })}
+                    {loginText && ` · ${loginText}`}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canAssign && !archived && (
-            <Link href={`/tasks?new=1&employee=${emp.id}`} className={secondaryBtn}>
-              <ListChecks className="size-4" strokeWidth={1.75} aria-hidden />
-              {t("Topshiriq berish")}
-            </Link>
-          )}
-          {canCash && !archived && (
-            <button type="button" onClick={() => setAvansOpen(true)} className={secondaryBtn}>
-              <Wallet className="size-4" strokeWidth={1.75} aria-hidden />
-              {t("Avans berish")}
-            </button>
-          )}
-          <ActionMenu items={menu} label={t("{name} — amallar", { name: emp.name })} width={270}>
-            {(trigger) => (
-              <button type="button" {...trigger} title={t("Amallar")} aria-label={t("{name} — amallar", { name: emp.name })} className={secondaryIcon}>
-                <MoreHorizontal className="size-4" strokeWidth={1.75} />
+        {!readOnly && (
+          <div className="flex flex-wrap items-center gap-2">
+            {canAssign && !archived && (
+              <Link href={`/tasks?new=1&employee=${emp.id}`} className={secondaryBtn}>
+                <ListChecks className="size-4" strokeWidth={1.75} aria-hidden />
+                {t("Topshiriq berish")}
+              </Link>
+            )}
+            {canCash && !archived && (
+              <button type="button" onClick={() => setAvansOpen(true)} className={secondaryBtn}>
+                <Wallet className="size-4" strokeWidth={1.75} aria-hidden />
+                {t("Avans berish")}
               </button>
             )}
-          </ActionMenu>
-        </div>
+            <ActionMenu items={menu} label={t("{name} — amallar", { name: emp.name })} width={270}>
+              {(trigger) => (
+                <button type="button" {...trigger} title={t("Amallar")} aria-label={t("{name} — amallar", { name: emp.name })} className={secondaryIcon}>
+                  <MoreHorizontal className="size-4" strokeWidth={1.75} />
+                </button>
+              )}
+            </ActionMenu>
+          </div>
+        )}
       </div>
 
       {/* 2–3. Kartalar */}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <EmployeeScheduleCard groups={myGroups} loading={groups === null} />
+          {!readOnly && <EmployeeScheduleCard groups={myGroups} loading={groups === null} />}
           {/* Profilda oylik/xodim o'zgarsa (finVersion) — tablar xotirasi tozalanadi. */}
-          <EmployeeDetailsV2 key={finVersion} employeeId={emp.id} name={emp.name} turi={emp.turi} payRow={pay?.row ?? null} />
+          <EmployeeDetailsV2
+            key={finVersion}
+            employeeId={emp.id}
+            name={emp.name}
+            turi={emp.turi}
+            payRow={pay?.row ?? null}
+            hidden={hiddenTabs}
+            readOnly={readOnly}
+            getJson={getJson}
+          />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <EmployeeSalaryCard state={salaryState} period={period} canPayroll={canPayroll} canConfigure={!archived} onConfigure={() => setSalaryOpen(true)} />
+        <div className={`flex min-w-0 flex-col gap-4 ${readOnly ? "max-xl:order-first" : ""}`}>
+          <EmployeeSalaryCard
+            state={salaryState}
+            period={period}
+            canPayroll={canPayroll && !readOnly}
+            canConfigure={!archived && !readOnly}
+            onConfigure={() => setSalaryOpen(true)}
+          />
           <EmployeeWorkTimeCard
             workStart={emp.workStart}
             workEnd={emp.workEnd}
-            canEdit={!archived}
+            canEdit={!archived && !readOnly}
             employeeName={emp.name}
             onSave={(next) =>
               patchEmployee(next, next.workStart ? t("{name} — ish vaqti saqlandi", { name: emp.name }) : t("{name} — ish vaqti olib tashlandi", { name: emp.name }))
             }
           />
-          <EmployeeTasksCard tasks={tasks} employeeId={emp.id} canAssign={canAssign && !archived} />
+          {!readOnly && <EmployeeTasksCard tasks={tasks} employeeId={emp.id} canAssign={canAssign && !archived} />}
           {/* Face ID — biometrik rasm, faqat admin (API ham shunday). */}
-          {isAdmin && <EmployeeFaceCard employeeId={emp.id} />}
+          {isAdmin && !readOnly && <EmployeeFaceCard employeeId={emp.id} />}
         </div>
       </div>
 
       {/* Oynalar */}
+      {tabsOpen && !readOnly && (
+        <EmployeeTabsConfigDialogV2 tabs={EMPLOYEE_DETAIL_TABS} hidden={hiddenTabs} onChange={setHiddenTabs} onClose={() => setTabsOpen(false)} />
+      )}
       {editOpen && (
         <EmployeeFormDialogV2
           employee={emp}

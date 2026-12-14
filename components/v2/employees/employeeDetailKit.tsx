@@ -14,6 +14,18 @@ import { ROW_TINT } from "@/components/v2/ui/table";
 // jadval qolipi (Tranzaksiyalar sahifasidagi TH/TD bilan bir xil), bo'sh/xato holati, ism havolasi,
 // yozuv holati belgisi va sana. Tablarning o'zi — ./EmployeeTxTableV2.tsx, ./EmployeeHistoryTabsV2.tsx.
 
+/**
+ * Profil so'rov funksiyasi: manzil → JSON (xato bo'lsa null; hech qachon reject qilmaydi).
+ * Saytda — oddiy fetch (`siteGetJson`); Telegram «Profilim»da (107-qism) — /api/xodim/data orqali.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ProfileGetJson = (url: string) => Promise<any>;
+
+export const siteGetJson: ProfileGetJson = (url) =>
+  fetch(url)
+    .then((r) => r.json())
+    .catch(() => null);
+
 export const TH = "sticky top-0 z-10 whitespace-nowrap bg-v2-surface-2 px-2.5 py-2.5 text-left text-v2-small font-medium text-v2-text-2 shadow-[inset_0_-1px_0_var(--v2-border)]";
 export const TD = "px-2.5 py-2.5 align-middle";
 export const ROW = `border-b border-v2-border last:border-b-0 ${ROW_TINT.hover}`;
