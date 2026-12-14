@@ -21,10 +21,10 @@ import {
 } from "lucide-react";
 import Modal, { useModalClose } from "@/components/ui/Modal";
 import Link from "@/components/ui/Link";
-import { useT, type TFn } from "@/components/shared/Language";
+import { useT } from "@/components/shared/Language";
 import { useTheme } from "@/components/shared/Theme";
 import { useBranch } from "@/components/shared/BranchContext";
-import { isLockedRoute, visibleSidebarItems, type SidebarItem } from "@/components/shared/sidebarModel";
+import { visibleSidebarItems } from "@/components/shared/sidebarModel";
 import { openReceipt } from "@/components/v2/finance/ReceiptHost";
 import { prefetchCashboxes } from "@/components/v2/finance/cashboxesCache";
 import { FAN_BG, FAN_TEXT, fanOf } from "@/components/v2/ui/fan";
@@ -53,7 +53,8 @@ import {
   type StudentHit,
 } from "@/lib/globalSearch";
 import { useCreate } from "./CreateContext";
-import { HOME_KEY, V2_EXTRA_ITEMS, V2_HIDDEN_ITEMS, V2_ICONS, V2_ITEM_HREFS, V2_ITEM_LABELS, V2_LABELS } from "./sidebarSections";
+import { buildPages, type PageEntry } from "./pageIndex";
+import { V2_ICONS } from "./sidebarSections";
 
 // «CTRL K QIDIRUV» OYNASI (21-qism · Yuqori panel, rasmlar «Ctrl K qidiruv · Yorug'/Qorong'i»
 // va «Qidiruv natijasi «madina»», 02.11.2026).
@@ -219,39 +220,7 @@ function writeRecents(key: string, list: RecentEntry[]): void {
   }
 }
 
-// ── Sahifalar (yon menyu modeli) ─────────────────────────────────────────────
-
-interface PageEntry {
-  href: string;
-  title: string;
-  /** Yon menyudagi bo'lim («Moliya»); bosh sahifada — bo'sh. */
-  parent: string;
-  iconKey: string;
-}
-
-/** Dizayn qoidasi — interfeysda emoji yo'q (SidebarV2 dagi bilan bir xil). */
-const noEmoji = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").trim();
-
-/** SidebarV2 dagi nomlar bilan: `V2_LABELS`, `V2_ITEM_LABELS`, `V2_EXTRA_ITEMS`; qurilmagan sahifa — yo'q. */
-function buildPages(items: SidebarItem[], t: TFn): PageEntry[] {
-  const out: PageEntry[] = [];
-  const seen = new Set<string>();
-  // `lockHref` — qulf tekshiriladigan manzil (yangi versiyada boshqa sahifaga yo'naltirilgan band — eski manzil).
-  const push = (href: string | undefined, title: string, parent: string, iconKey: string, lockHref = href) => {
-    if (!href || seen.has(href) || isLockedRoute(lockHref ?? href)) return;
-    seen.add(href);
-    out.push({ href, title, parent, iconKey });
-  };
-  push("/home", t("Bosh sahifa"), "", HOME_KEY);
-  for (const item of items) {
-    const parent = noEmoji(t(V2_LABELS[item.key] ?? item.label));
-    const subs = item.menu?.items ?? item.menu?.columns?.flatMap((c) => c.items) ?? [];
-    const all = subs.length > 0 ? [...(V2_EXTRA_ITEMS[item.key] ?? []), ...subs] : [];
-    if (all.length === 0) push(item.href, parent, "", item.key);
-    for (const it of all.filter((x) => !V2_HIDDEN_ITEMS.has(x.href))) push(V2_ITEM_HREFS[it.href] ?? it.href, noEmoji(t(V2_ITEM_LABELS[it.href] ?? it.label)), parent, item.key, it.href);
-  }
-  return out;
-}
+// Sahifalar ro'yxati (yon menyu modeli) — ./pageIndex.ts (135-qism: Mohira ham sahifa nomini shundan oladi).
 
 // ── Qator ko'rinishi ─────────────────────────────────────────────────────────
 

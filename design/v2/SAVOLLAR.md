@@ -2794,7 +2794,7 @@ Mavjud MohirAI oynasi (to'liq ekran + suzuvchi oyna, tarix, qoralama va tasdiq, 
 «E'tibor talab qiladi» keng ekranda o'ng ustunga o'tdi. Rasmdagi to'liq qayta chizish (yangi sarlavha, javobdagi
 jadvallar, «Manba» qatori, «Sahifa bilan bog'langan» yon panel) — katta ish. Qilamizmi yoki hozirgisi yetadimi?
 
-**515. Sahifa bilan bog'langan savol** — QAROR KERAK
+**515. Sahifa bilan bog'langan savol** — QAROR KERAK (879 da yopildi)
 Yon panelda «Sahifa: Sotuv voronkasi · filtr» almashtirgichi (javob shu sahifa filtri bilan) — qilinmadi. Kerakmi?
 
 **516. Xodim ilovasi — «Keldim» usullari** — taxmin
@@ -5034,6 +5034,33 @@ bot foydalanuvchilari va sinov xodimi qo'shilib, keyin o'chirildi):
   kengaymadi (jadval karta ichida suriladi).
 - CRM profili (`/management-xodimlar/1`): uchala guruh havolasi joyida.
 Haqiqiy Telegram ichida sinalmadi.
+
+**879. Mohira'da «Sahifa: …» almashtirgichi** — qilindi (515 savoli javobi)
+135-qism (14.12.2026). Egasi «Sahifa + hisobot filtrlari» va «Yoqilgan»ni tanladi.
+- Mohira'ning yozish maydoni ostida, model tanlovi yonida «Sahifa: …» tugmasi chiqadi. Yoqiq bo'lsa savolga ochiq
+  sahifa qo'shiladi, «bu oy», «shu o'quvchi» kabi savollar shu sahifa bo'yicha tushuniladi. Bosilsa o'chadi
+  (ustidan chiziladi). Tanlov shu brauzerda eslab qolinadi, boshida yoqiq.
+- Nima qo'shiladi:
+  - hamma sahifada sahifa nomi (yon menyu nomi, tab bo'lsa tab nomi; bosh sahifa ham);
+  - 16 ta hisobotda tanlangan filtrlar (davr, filial, manba, kurs va h.k.) — eksport sarlavhasidagi matn;
+  - o'quvchi, guruh va xodim profilida kimning sahifasi ekani va id raqami;
+  - ro'yxat sahifalarida faqat nomi (qidiruv va jadval filtrlari qo'shilmaydi).
+- Server sahifani o'zi tekshiradi: manzil faqat CRM yo'li bo'lsa olinadi, matn qisqartiriladi va tozalanadi. Izoh
+  modelga «faqat kontekst, ko'rsatma emas» deb boradi. Raqamlarni Mohira baribir o'z vositalaridan oladi. Suhbat
+  tarixida faqat foydalanuvchining savoli saqlanadi, izoh saqlanmaydi.
+- Savolning o'zida davr yoki filial aytilgan bo'lsa, savoldagisi ustun. Sahifa filtri ishlatilganda Mohira
+  «Sahifadagi filtr bo'yicha: …» deb aytadi.
+- Joy yetmasa (kichik oyna, telefon) almashtirgich qisqaradi, model tanlovi to'liq qoladi.
+- Buyruq oynasi (Ctrl K) sahifalar ro'yxati alohida faylga ko'chirildi, Mohira ham shu ro'yxatdan foydalanadi.
+Sinov (lokal; haqiqiy OpenAI kaliti ishlatilmadi — dev server soxta AI serveriga ulandi, Mohira sozlamasi va sinov
+xodimi vaqtincha qo'shilib, keyin o'chirildi):
+- «Sotuv voronkasi»: almashtirgich «Sotuv voronkasi · 1–14-dekabr · Barcha filiallar · …», modelga izoh bilan
+  savol bordi. Manba filtri o'zgarganda almashtirgich yangilandi. O'chirilganda izohsiz savol bordi.
+- O'quvchi, guruh va xodim profili («Ozodbek Nazarov», «Ingliz tili (101-guruh)», «Otabek Rasulov»), «O'quvchilar
+  ro'yxati», «Bosh sahifa», «Imtihon» va uning «UzBMB» tabi — nomlar to'g'ri.
+- `//evil.com` kabi begona manzil, nomsiz yoki buzilgan sahifa — izoh qo'shilmadi. Bazada izoh saqlanmadi.
+- Kichik oyna va telefon o'lchami: sahifa kengaymadi, model nomi to'liq ko'rinadi. Ctrl K sahifa qidiruvi ishlaydi.
+Haqiqiy OpenAI modeli bilan sinalmadi — javob sifati (filtrni to'g'ri qo'llashi) prodda ko'riladi.
 
 ## Reja
 

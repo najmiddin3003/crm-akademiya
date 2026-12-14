@@ -5,6 +5,7 @@ import { DEFAULT_EFFORT, isEffort, nearestEffort } from "@/lib/ai/models";
 import type { AiActionView, AiChatMessage, AiEffort, AiPlanStep, AiQuestion, AiSource, AiStatus, AiStreamEvent, AiToolStatus } from "@/lib/ai/protocol";
 import { addSource } from "@/lib/ai/toolLabels";
 import { touchHistory, type AiHistoryItem } from "./history";
+import type { AiPageInput } from "@/lib/ai/pageNote";
 
 // AI PANELINING HOLATI — yordamchi holati, xabarlar va oqimni o'qish.
 //
@@ -115,6 +116,8 @@ export function fitChoice(status: Pick<AiStatus, "models" | "defaultModel" | "de
 export interface AiChatOptions {
   /** Ekranda ko'rsatiladigan sahifa; `refresh` — yozuv saqlandi, sahifa yangilansin. */
   onScreen?: (href: string, refresh: boolean) => void;
+  /** Ochiq sahifa (515, 135-qism) — yuborish paytida so'raladi; `null` — qo'shilmaydi. */
+  page?: () => AiPageInput | null;
 }
 
 let seq = 0;
@@ -192,6 +195,10 @@ export function useAiChat(opts: AiChatOptions = {}) {
   useEffect(() => {
     onScreenRef.current = opts.onScreen;
   }, [opts.onScreen]);
+  const pageRef = useRef(opts.page);
+  useEffect(() => {
+    pageRef.current = opts.page;
+  }, [opts.page]);
 
   // Panel ochilganda: holat, oxirgi suhbat va suhbatlar ro'yxati (parallel).
   // Ro'yxat olinmasa ham panel ishlayveradi — chap tomon bo'sh qoladi.
@@ -312,6 +319,7 @@ export function useAiChat(opts: AiChatOptions = {}) {
       ]);
       const ctl = new AbortController();
       abortRef.current = ctl;
+      const page = pageRef.current?.() ?? null;
       try {
         const res = await fetch("/api/ai/chat", {
           method: "POST",
@@ -322,6 +330,7 @@ export function useAiChat(opts: AiChatOptions = {}) {
             ...(choice.model ? { model: choice.model } : {}),
             ...(choice.effort ? { effort: choice.effort } : {}),
             ...(editFrom ? { editFrom } : {}),
+            ...(page ? { page } : {}),
           }),
           signal: ctl.signal,
         });

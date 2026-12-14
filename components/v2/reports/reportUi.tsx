@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronRight, FileSpreadsheet, FileText, Info, Loader2, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
+import { useAiPageNote } from "@/components/ai/pageContext";
 import { useT } from "@/components/shared/Language";
 import { secondaryBtn } from "@/components/v2/ui/buttons";
 import { REPORT_GROUPS, type ReportDef } from "@/lib/reportsCatalog";
@@ -49,6 +50,15 @@ export function ReportShell({
   const group = REPORT_GROUPS.find((g) => g.key === report.group);
   const [pdfDoc, setPdfDoc] = useState<ExportDoc | null>(null);
   const [xlsxBusy, setXlsxBusy] = useState(false);
+  // Mohira «Sahifa: …» (515, 135-qism): eksport hujjatidagi filtrlar qatori («1–14 dekabr · Barcha
+  // filiallar · …») — har hisobotda bir xil manba; ma'lumot kelguncha bo'sh. Hujjat yig'ilmasa — filtrsiz.
+  let aiFilters: string | undefined;
+  try {
+    aiFilters = getDoc()?.filters;
+  } catch {
+    aiFilters = undefined;
+  }
+  useAiPageNote("filters", aiFilters);
 
   async function excel() {
     const doc = getDoc();

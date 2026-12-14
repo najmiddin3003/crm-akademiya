@@ -18,6 +18,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import Link from "@/components/ui/Link";
+import { useAiPageNote } from "@/components/ai/pageContext";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import WalletDrawerV2 from "@/components/v2/gamification/WalletDrawerV2";
@@ -117,6 +118,8 @@ export default function StudentProfileV2({ id, initialTab, initialExtra }: { id:
   const data = state.kind === "ok" ? state.data : null;
   const ledger = useMemo(() => (data ? buildLedger(data.groups, data.entries, data.asOf) : null), [data]);
   const activity = useMemo(() => (data ? buildActivity(data) : []), [data]);
+  // Mohira «Sahifa: …» (515, 135-qism) — kimning profili.
+  useAiPageNote("detail", data ? `${data.pupil.firstName} ${data.pupil.lastName}` : null);
 
   // Eski havoladan (`?tab=sms` …) ochilgan oyna yopilganda manzildan `tab` olib tashlanadi — yangilansa qayta ochilmasin.
   const dropOldTab = useCallback(() => {

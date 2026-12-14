@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "@/components/ui/Link";
+import { useAiPageNote } from "@/components/ai/pageContext";
 import { useT } from "@/components/shared/Language";
 import { useToast } from "@/components/ui/Toast";
 import AddStudentDialogV2 from "@/components/v2/groups/AddStudentDialogV2";
@@ -112,6 +113,8 @@ export default function GroupDetailV2({ id, initialTab, initialExtra }: { id: nu
     applyTab(next);
   };
   const onDirtyChange = useCallback((d: boolean) => setDirty(d), []);
+  // Mohira «Sahifa: …» (515, 135-qism) — qaysi guruh.
+  useAiPageNote("detail", state.kind === "ok" ? groupLabel(state.group) : null);
 
   /* ── Yuklanish, topilmadi, xato ── */
   if (state.kind === "loading") return <DetailSkeleton />;

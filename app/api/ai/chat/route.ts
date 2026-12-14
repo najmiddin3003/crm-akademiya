@@ -8,6 +8,7 @@ import { loadAiContext } from "@/lib/ai/context";
 import { aiDb } from "@/lib/ai/db";
 import { modelChoices, resolveChoice } from "@/lib/ai/modelChoice";
 import { adminDetail, AiProviderError } from "@/lib/ai/openai";
+import { pageNoteOf, withPageNote } from "@/lib/ai/pageNote";
 import type { AiChatMessage, AiSource, AiStreamEvent } from "@/lib/ai/protocol";
 import { aiAccessFor, aiRoleKey, loadAiSettings } from "@/lib/ai/settings";
 import { getCurrentUser } from "@/lib/auth";
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "AI yordamchi sozlanmagan: serverda kalit yo'q" }, { status: 503 });
   }
 
-  let body: { message?: unknown; conversationId?: unknown; model?: unknown; effort?: unknown; editFrom?: unknown };
+  let body: { message?: unknown; conversationId?: unknown; model?: unknown; effort?: unknown; editFrom?: unknown; page?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -187,7 +188,8 @@ export async function POST(req: Request) {
           cfg: turnCfg,
           lang,
           history,
-          question: message,
+          // 135-qism (515): ochiq sahifa izohi faqat modelga ketadi, suhbatga savolning o'zi yoziladi.
+          question: withPageNote(message, pageNoteOf(body.page)),
           emit,
           signal: req.signal,
           effort: choice.effort,

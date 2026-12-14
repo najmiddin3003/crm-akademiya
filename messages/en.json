@@ -11976,5 +11976,8 @@
   "Joylashuvga ruxsat berish": "Allow location access",
   "Belgilangan tablar xodim profilida ko'rinadi. O'zgarish darhol saqlanadi va hamma foydalanuvchida bir xil bo'ladi.": "Checked tabs are shown on the employee profile. Changes are saved immediately and apply to all users.",
   "Tab sozlamasi saqlanmadi": "Tab setting was not saved",
-  "Kerak bo'lsa, rahbaringizga murojaat qiling.": "If you need it, ask your manager."
+  "Kerak bo'lsa, rahbaringizga murojaat qiling.": "If you need it, ask your manager.",
+  "Sahifa: {name}": "Page: {name}",
+  "Mohira savolga shu sahifani va uning filtrlarini qo'shadi. O'chirish uchun bosing.": "Mohira adds this page and its filters to your question. Click to turn it off.",
+  "Sahifa hisobga olinmaydi. Yoqish uchun bosing.": "The page is not taken into account. Click to turn it on."
 }

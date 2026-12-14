@@ -74,6 +74,8 @@ import HistorySidebar from "./HistorySidebar";
 import MessageText from "./MessageText";
 import ModelPicker from "./ModelPicker";
 import MohiraAvatar, { type MohiraMood } from "./MohiraAvatar";
+import PageChip from "./PageChip";
+import { aiPagePayload, useAiPage, useAiPageToggle } from "./pageContext";
 import { sourcesOf, useAiChat, type UiAction, type UiMessage, type UiToolChip } from "./useAiChat";
 
 // MOHIRAAI PANELI — AI yordamchi va tezlik sinovi (components/tezlik/
@@ -323,7 +325,16 @@ export default function AssistantPanel({
     [changeView, router],
   );
 
-  const chat = useAiChat({ onScreen: showOnScreen });
+  // «Sahifa: …» (515, 135-qism; ./pageContext.ts) — yoqiq bo'lsa savolga ochiq sahifa qo'shiladi.
+  const page = useAiPage();
+  const [pageOn] = useAiPageToggle();
+  const pageRef = useRef(pageOn ? page : null);
+  useEffect(() => {
+    pageRef.current = pageOn ? page : null;
+  });
+  const getPage = useCallback(() => (pageRef.current ? aiPagePayload(pageRef.current) : null), []);
+
+  const chat = useAiChat({ onScreen: showOnScreen, page: getPage });
   const { status, busy } = chat;
   const ready = !!status && status.enabled && status.configured;
   const joyKey = useJoy(chat.messages);
@@ -1149,7 +1160,7 @@ function ChatBody({
 
 /**
  * Yozish maydoni — ChatGPT'dagi kabi bitta yumaloq quti: matn, ostida model
- * va «Tezlik» tanlovi, o'ngda yuborish / to'xtatish. AI ishlayotganda
+ * va «Tezlik» tanlovi, «Sahifa: …» almashtirgichi (135-qism), o'ngda yuborish / to'xtatish. AI ishlayotganda
  * chetida rangli halqa aylanadi (`.ai-composer[data-busy]`).
  */
 function Composer({
@@ -1173,6 +1184,8 @@ function Composer({
   const ref = useRef<HTMLTextAreaElement>(null);
   const { busy } = chat;
   const max = compact ? 120 : 200;
+  const page = useAiPage();
+  const [pageOn, setPageOn] = useAiPageToggle();
 
   // Matn ko'paysa quti o'sadi (chegaragacha, keyin ichida aylanadi).
   useLayoutEffect(() => {
@@ -1211,8 +1224,12 @@ function Composer({
         />
         <div className="flex items-center gap-2 px-2 pb-2 pt-1">
           {chat.status && (
-            <ModelPicker models={chat.status.models} choice={chat.choice} onChange={chat.setChoice} disabled={busy} compact={compact} />
+            // «Sahifa: …» yonida model tanlovi siqilmaydi — joy yetmasa almashtirgich qisqaradi.
+            <div className={page ? "shrink-0" : "min-w-0"}>
+              <ModelPicker models={chat.status.models} choice={chat.choice} onChange={chat.setChoice} disabled={busy} compact={compact} />
+            </div>
           )}
+          {page && <PageChip page={page} on={pageOn} onToggle={setPageOn} />}
           <span className="flex-1" />
           {busy ? (
             <button

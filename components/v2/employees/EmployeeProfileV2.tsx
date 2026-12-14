@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Archive, ArchiveRestore, ChevronRight, CreditCard, History, KeyRound, ListChecks, MoreHorizontal, Pencil, Percent, Phone, Settings2, SlidersHorizontal, Wallet } from "lucide-react";
 import Link from "@/components/ui/Link";
+import { useAiPageNote } from "@/components/ai/pageContext";
 import { useT } from "@/components/shared/Language";
 import { useBranch } from "@/components/shared/BranchContext";
 import { useToast } from "@/components/ui/Toast";
@@ -193,6 +194,9 @@ function ProfileBody({ id, readOnly = false, getJson = siteGetJson, roleNames }:
         : pay.row
           ? { kind: "row", row: pay.row }
           : { kind: "elsewhere", branch: branchName(emp.payrollBranchId) };
+
+  // Mohira «Sahifa: …» (515, 135-qism) — kimning profili (Mini App'da Mohira yo'q).
+  useAiPageNote("detail", readOnly ? null : emp?.name);
 
   async function patchEmployee(body: Partial<HrEmployeeFull>, okMsg: string) {
     if (!emp) return;
