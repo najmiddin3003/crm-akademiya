@@ -33,8 +33,8 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
       { label: "Xonalar", href: "/groups-rooms" },
       { label: "Ish kunlari va bayramlar", href: "/settings-holidays", adminOnly: true },
       { label: "Bildirishnomalar", href: "/settings-notifications", adminOnly: true },
-      // 104-qism: «Avto SMS» (eski «Sotuv va marketing» tabi) — bo'lim ruxsati bilan, eskisidek.
-      { label: "Avto SMS", href: "/settings-sales?tab=auto-sms" },
+      // «Avto SMS» bu yerda yo'q (843 javobi, 133-qism): u SMS'ni avtomatik yubormas edi — hodisa xabarlari
+      // «Sotuv → Avtomatik xabarlar» (bot) da. Eski havola o'sha yerga olib boradi (settings-sales/page.tsx).
       { label: "Ommaviy oferta", href: "/settings-oferta", adminOnly: true },
     ],
   },

@@ -4633,7 +4633,7 @@ Bu tablarni butunlay olib tashlaymizmi?
   ular «Funksiyalar» va «Markaz ma'lumotlari» sahifalariga yo'naltirildi. Eski tab `classic=1` bilan ochiladi. 840 shu bilan yopiladi.
 - Admin bo'lmagan foydalanuvchi bilan brauzerda sinalmadi.
 
-**843. «Avto SMS»** — qilindi; savol
+**843. «Avto SMS»** — qilindi; savol (877 da yopildi)
 104-qism. Sozlamalar → Umumiy → «Avto SMS» (`/settings-sales?tab=auto-sms`). Sozlama eskisidagi kalit va shaklda
 saqlanadi. O'zgaruvchilar kursor turgan joyga qo'yiladi.
 Sahifada ochiq yozilgan: bu sozlamani hozir hech qaysi kod o'qimaydi, ya'ni SMS avtomatik ketmaydi (eskisida ham shunday edi).
@@ -4996,6 +4996,24 @@ Sinov (admin, lokal; vaqtincha andoza, keyin o'chirildi): qog'ozga ketgan HTML t
 5 ta bo'sh maydon chiziq, «Kategoriya» «—», andozadagi qizil rang olib tashlandi; uchta rasm (ichki, sayt, yo'q
 fayl) kutildi va chop etish ~1 s da ochildi. Haqiqiy printer va PDF fayl sinalmadi (brauzer oynasi avtomatik
 sinovda ochilmaydi).
+
+**877. «Avto SMS» yashirildi** — qilindi (843 savoli javobi)
+133-qism (14.12.2026). Egasi «Yashirish»ni tanladi.
+- Sahifa SMS'ni avtomatik yubormas edi: belgi va matnlar saqlanardi, lekin ularni o'qib yuboradigan kod yo'q edi.
+  Avtomatik SMS uchun har matnni Eskiz oldindan tasdiqlashi kerak va har xabar pulli. Shu hodisalar haqida bot
+  bepul xabar yuboradi: «Sotuv → Avtomatik xabarlar» (to'lov, davomat, qarz eslatmasi, guruhga qo'shilish).
+- Yangi sozlamalar menyusidan «Avto SMS» olib tashlandi. Eski sahifada (ikkala versiyada ham) «Avto sms» tabi yo'q.
+- Eski havola `/settings-sales?tab=auto-sms` «Avtomatik xabarlar»ga olib boradi. Uni ocha olmaydigan xodimga
+  eski «Sotuv va marketing» sahifasining birinchi tabi ochiladi.
+- Saqlangan matnlar (`sale-marketing.auto-sms`) o'chirilmadi. «SMS yuborish» oynalari ularni avvalgidek «Avto sms»
+  guruhida shablon qilib ko'rsatadi. Yangi shablonlar «SMS shablonlari» (/sales-sms) sahifasida yoziladi.
+- Yangi versiyadagi `AutoSmsV2.tsx` o'chirildi (git tarixida 104-qismda bor). Eski «SMS xabarlar» sahifasidagi
+  «Avto sms» tabi izohi endi yashirin sahifaga ishora qilmaydi.
+- Ikkinchi markazdagi ota-onaga «darsga kelmadi» SMS'i (`lib/absenceSms.ts`, Eskiz shabloni) bunga aloqasiz va
+  avvalgidek ishlaydi.
+Sinov (admin, lokal): eski havola `/sales-auto-messages` ga o'tdi; sozlamalar menyusida «Avto SMS» yo'q;
+`?classic=1` da 7 ta tab, «Avto sms» yo'q. Ruxsati cheklangan xodim alohida sinalmadi (yo'l 130-qismdagi
+yashirin tablar bilan bir xil).
 
 ## Reja
 

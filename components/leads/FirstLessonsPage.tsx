@@ -1019,7 +1019,7 @@ function NotePanel({ order, onClose, onSave }: { order: Order; onClose: () => vo
 // OLIB TASHLANDI: ReminderModal va REMINDER_TEMPLATES. Shablonlar qattiq
 // yozilgan 4 ta matn edi va "Yuborish" hech qanday so'rov yubormasdi —
 // endi bu amal SmsModal orqali haqiqiy SMS yo'liga ulangan (yuqoriga qarang),
-// shablonlar esa /api/sms-templates va Sozlamalar → Avto sms dan keladi.
+// shablonlar esa /api/sms-templates va saqlangan «Avto sms» matnlaridan keladi (sahifasi 133-qismda yashirilgan).
 
 /* ---------- "Chop etish" — avval ko'rib chiqish, keyin bosma ---------- */
 

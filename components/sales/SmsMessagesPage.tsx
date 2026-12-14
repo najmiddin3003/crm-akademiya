@@ -29,7 +29,8 @@ import { useT } from "@/components/shared/Language";
  * joyida qoldi, lekin endi rostini aytadi.
  */
 const EMPTY_KIND_NOTE: Partial<Record<SmsKind, string>> = {
-  auto: "Avtomatik SMS hali yuborilmaydi: Sozlamalar → Avto sms sahifasi matn va shartlarni faqat SAQLAYDI, ularni belgilangan vaqtda jo'natadigan fon jarayoni loyihada yo'q. Shu sababli bu turdagi yozuv umuman yaratilmaydi.",
+  // 133-qism (843): «Avto sms» sozlama sahifasi yashirildi — izoh endi unga ishora qilmaydi.
+  auto: "Bu tabda avtomatik yozuvlar ko'rinadi: to'lov xabari, xodim taklifi va parol tiklash. Hodisa xabarlari (to'lov, davomat, qarz, guruh) «Avtomatik xabarlar» sahifasidan bot orqali ketadi.",
   grouped: "Guruhga bir yo'la yuborish oqimi hali yo'q: mavjud SMS oynasi har bir raqamga alohida so'rov yuboradi va jurnalga \"qo'lda yuborilgan\" turi bilan yozadi. Shu sababli bu turdagi yozuv hozircha yaratilmaydi.",
 };
 
