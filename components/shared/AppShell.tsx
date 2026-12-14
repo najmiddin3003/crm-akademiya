@@ -9,6 +9,7 @@ import { NotificationsProvider } from "@/components/shared/NotificationsProvider
 import { TaskInboxProvider, useTaskInbox } from "@/components/shared/TaskInboxProvider";
 import TaskInboxModal from "@/components/shared/TaskInboxModal";
 import TransferReturnNotice from "@/components/shared/TransferReturnNotice";
+import TransitionNoticeV1 from "@/components/shared/TransitionNoticeV1";
 import { isPathAllowed } from "@/lib/permissions";
 
 // Umumiy qobiq (Navbar + Sidebar), app/layout.tsx orqali barcha sahifalarga
@@ -28,6 +29,7 @@ export default function AppShell({
   isAdmin = false,
   features = {},
   canSwitchUi = false,
+  transition = null,
 }: {
   children: React.ReactNode;
   /** Rol ruxsatlari — app/(app)/layout.tsx dan keladi. `null` = cheklovsiz. */
@@ -40,6 +42,8 @@ export default function AppShell({
   features?: Record<string, boolean>;
   /** Yangi versiyaga o'tish almashtirgichi ko'rinsinmi (lib/uiVersionServer.ts). */
   canSwitchUi?: boolean;
+  /** Yangi versiyaga o'tish e'loni — sana qo'yilgan va bugun yopilmagan bo'lsa (lib/uiDefault.ts, 138-qism). */
+  transition?: { from: string; active: boolean } | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -63,6 +67,7 @@ export default function AppShell({
       <TaskInboxProvider>
       <div className="flex h-screen flex-col overflow-hidden">
         <Navbar onOpenMobileMenu={() => setMobileOpen(true)} user={user} permissions={permissions} canSwitchUi={canSwitchUi} />
+        {transition && <TransitionNoticeV1 from={transition.from} active={transition.active} />}
         <div className="flex flex-1 overflow-hidden">
           <Sidebar mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen} permissions={permissions} isAdmin={isAdmin} features={features} canSwitchUi={canSwitchUi} />
           <main className="flex-1 overflow-y-auto bg-secondary/30">{children}</main>

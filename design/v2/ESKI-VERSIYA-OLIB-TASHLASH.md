@@ -37,18 +37,29 @@ o'zi almashtirmagan har bir xodim hali eskisida ishlayapti. Prod'da almashtirgic
 
 ### 1. Sukutni v2 ga o'tkazish — eski versiya hali bor
 
-- Cookie'siz foydalanuvchi **yangi versiyani** ko'radi. `v1` ni o'zi tanlagan foydalanuvchi eskisida qoladi.
-  Almashtirgich ishlayveradi.
-- Egasi qarori: **ikkala markaz bir kunda** o'tadi. Sukut kod deploy'isiz yoqiladigan bitta sozlama bilan
-  boshqariladi (sozlama turi 1-bosqich boshida tanlanadi), shunda kod oldindan chiqariladi, kun kelganda
-  faqat sozlama yoqiladi.
+**Kod tayyor — 138-qism (SAVOLLAR 882).** Sozlama — baza yozuvi (env emas): Sozlamalar → Funksiyalar →
+«Yangi versiyaga o'tish» kartasida direktor o'tish kunini qo'yadi (`app_settings` «ui_v2_default»,
+lib/uiDefault.ts). Kod oldindan chiqariladi; sana qo'yilmaguncha hech narsa o'zgarmaydi.
+
+- Sana kelgach cookie'siz xodim **yangi versiyani** ko'radi. Eskisiga qaytish ishlayveradi.
+- `v1` ni o'tish kunidan **oldin** tanlaganlar (eski tanlov) hisobga olinmaydi — hamma bir marta yangisini
+  ko'radi, xohlasa yana qaytadi. Shuning uchun cookie'ga tanlov kuni yoziladi (`v1.2027-01-05`,
+  lib/uiVersion.ts → resolveUiVersion). Aks holda bir paytlar eskisiga qaytganlar yangisini umuman ko'rmasdi.
+- Egasi qarori: **ikkala markaz bir kunda**. Har markazning bazasi alohida — ikkalasida ham shu kun qo'yiladi
+  (ikkinchi markazda `UI_V2_SWITCH=on`, deploy/center.env.example).
 - **Xodimlarga oldindan xabar** (egasi qarori — ikkalasi):
-  - CRM ichida e'lon: «Yangi versiya ishlab chiqilmoqda» qatori (DevNotice) o'rniga «{sana}dan boshlab
-    hamma yangi ko'rinishda, eskisiga qaytish mumkin» deb yoziladi;
-  - xodimlar botidan hammaga xabar. Bu imkoniyat hozir yo'q, qo'shiladi. Matnni egasi tasdiqlaydi, yuborishni
-    egasi boshlaydi.
-- **Orqaga qaytish:** `UI_DEFAULT` ni o'chirish (bir daqiqa). Favqulodda holatda `UI_V2_SWITCH=off` hammani
-  eskisiga qaytaradi.
+  - CRM ichida e'lon — sana qo'yilishi bilan o'zi chiqadi, ikkala ko'rinishda: sanagacha «{kun}dan boshlab
+    hamma yangi versiyada ishlaydi» (eski ko'rinishda «Yangi versiyani ochish» tugmasi bilan), sanadan keyin
+    yangi ko'rinishda «Hamma yangi versiyaga o'tdi», eskisiga qaytganlarda «Eski versiya vaqtincha ishlayapti».
+    × — kun oxirigacha yopiladi;
+  - xodimlar botidan hammaga xabar — o'sha kartada: matn sana bilan tayyorlanadi, egasi o'zgartirishi mumkin;
+    avval «O'zimga sinov», keyin «Hammaga yuborish» (tasdiqlash oynasi necha kishiga ketishini aytadi).
+    Botga kirgan va botni bloklamagan xodimlarga boradi; natija (yetib bordi / bloklagan / xato) kartada.
+- **Tartib:** 1) `main` ga chiqarish (sana yo'q — hech narsa o'zgarmaydi); 2) ikkala markazda sanani qo'yish,
+  masalan 3–7 kun oldin — e'lon chiqadi; 3) bot xabarini yuborish; 4) kun kelganda o'zi o'tadi.
+- **Orqaga qaytish:** kartada «Sanani olib tashlash» — 10 soniyada kuchga kiradi, qayta ishga tushirishsiz.
+  Yangi versiyani o'zi tanlaganlar yangisida qoladi. Favqulodda holatda `UI_V2_SWITCH=off` hammani eskisiga
+  qaytaradi.
 - **Kuzatuv davri: 2 hafta** (egasi qarori). Xatolar va «eskisiga qaytdim» degan xodimlar so'raladi: nega
   qaytgani — v2 dagi yetishmovchilikning eng aniq belgisi.
 
@@ -125,7 +136,7 @@ Bu bo'limni agentga berilmaydi — ruxsat va xavfsizlik.
 4. SAVOLLAR 854: ommaviy sahifalarning eskisi (`?classic=1`) **2-bosqichda** yopiladi.
 5. Xodimlarga xabar: **CRM ichida e'lon va botdan hammaga xabar** (botdagi imkoniyat yangidan qo'shiladi).
 
-Hali kerak: o'tish sanasi. E'lon va bot xabari shu sanani aytadi.
+Hali kerak: o'tish sanasi. E'lon va bot xabari shu sanani aytadi — egasi uni o'zi kartada qo'yadi.
 
 ## Hajm (taxmin)
 

@@ -9,7 +9,7 @@ import { ensureIndexes } from "@/lib/mongodb";
 import { hiddenMenu } from "@/lib/features";
 import { gamificationEnabled } from "@/lib/gamification/settings";
 import { firstAllowedPath, isPathAllowed, PATHNAME_HEADER } from "@/lib/permissions";
-import { currentUiVersion, devNoticeHidden, shellRoleLabel, sidebarWidthFromCookie, uiSwitchEnabled } from "@/lib/uiVersionServer";
+import { currentUiVersion, devNoticeHidden, shellRoleLabel, sidebarWidthFromCookie, uiSwitchEnabled, uiTransition } from "@/lib/uiVersionServer";
 
 // Sidebar+Navbar faqat shu guruhdagi (haqiqiy CRM) sahifalarga o'raladi.
 // (auth) sahifalari — login/register — bu qobiqsiz, to'liq ekranli.
@@ -56,6 +56,9 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
   // lokal dev'da va 17.10.2026 dan prod'da ham (`UI_V2_SWITCH=on`) yoqiq;
   // o'chiq serverda `currentUiVersion()` doim "v1". Sahifalarning ichi
   // ikkala versiyada bir xil (`children`), faqat qobiq almashadi.
+  // O'tish sanasi (lib/uiDefault.ts, 138-qism) — ikkala qobiqdagi e'lon qatori uchun.
+  const transition = await uiTransition();
+  const noticeHidden = await devNoticeHidden();
   if ((await currentUiVersion()) === "v2") {
     return (
       <AppShellV2
@@ -63,7 +66,8 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
         user={{ fullName: user.fullName, phone: user.phone, roleLabel: await shellRoleLabel(db, user) }}
         isAdmin={user.role === "admin"}
         features={{ gamification: gamOn, ...Object.fromEntries(hidden.map((k) => [`hide:${k}`, true])) }}
-        devNotice={!(await devNoticeHidden())}
+        devNotice={!noticeHidden}
+        transition={transition}
         sidebarWidth={await sidebarWidthFromCookie()}
       >
         <AiScreenRefresh>{children}</AiScreenRefresh>
@@ -84,6 +88,7 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
       isAdmin={user.role === "admin"}
       features={{ gamification: gamOn }}
       canSwitchUi={uiSwitchEnabled()}
+      transition={transition.from && !noticeHidden ? { from: transition.from, active: transition.active } : null}
     >
       {/* AI yozuvni saqlagach sahifa shu o'ram orqali qayta chiziladi (components/ai/AiScreenRefresh.tsx) */}
       <AiScreenRefresh>{children}</AiScreenRefresh>

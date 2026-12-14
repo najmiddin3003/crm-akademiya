@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { NoticeBar, SegmentPills } from "@/components/v2/students/lists/listKit";
 import { useReportData } from "@/components/v2/reports/reportHooks";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
+import UiTransitionCard from "./UiTransitionCard";
 
 // YANGI VERSIYA — SOZLAMALAR → «FUNKSIYALAR» (37-qism, rasm «Funksiyalar»). Modullar (Gamifikatsiya, So'rovnoma
 // sahifasi), menyu bo'limlari (o'chirilgani yangi menyuda hech kimda ko'rinmaydi), «Tez orada» ro'yxati (yoqib
@@ -95,6 +96,8 @@ export default function FeaturesV2() {
         <h1 className="text-v2-page text-v2-text">{t("Funksiyalar")}</h1>
         <p className="max-w-[640px] text-v2-small text-v2-text-2">{t("Markazda qaysi imkoniyat ishlashini tanlang. «Tez orada» — hali ishga tushmagan: yoqib bo'lmaydi.")}</p>
       </div>
+      {/* 138-qism: yangi versiyaga o'tish sanasi va botdan xabar (./UiTransitionCard.tsx). */}
+      <UiTransitionCard onSaved={reload} />
       {error && <NoticeBar>{t("Ma'lumot olinmadi")}</NoticeBar>}
       {!d && !error && (
         <div className="flex items-center gap-2 text-v2-small text-v2-text-3">

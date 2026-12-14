@@ -173,6 +173,7 @@ export const API_PERMISSIONS: Record<string, readonly string[]> = {
   "/api/equipment": ["/groups-equipments", "/groups-rooms"],
   "/api/equipment/[id]": ["/groups-equipments"],
   "/api/features": ["/settings-features"],
+  "/api/features/ui-transition": ["/settings-features"],
   "/api/feedback": ["/nazorat-feedback"],
   "/api/finance-contracts": ["/finance-fin-contract", "/finance-revenue-plan"],
   "/api/finance-contracts/[id]": ["/finance-fin-contract"],

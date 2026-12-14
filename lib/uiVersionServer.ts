@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
 import type { Db } from "mongodb";
 import { ROLE_LABELS } from "@/constants/employees";
-import { normalizeUiVersion, UI_COOKIE, UI_NOTICE_COOKIE, type UiVersion } from "@/lib/uiVersion";
+import { resolveUiVersion, tashkentDay, UI_COOKIE, UI_NOTICE_COOKIE, type UiVersion } from "@/lib/uiVersion";
 import { normalizeSidebarWidth, SIDEBAR_WIDTH_COOKIE } from "@/lib/sidebarWidth";
+import { getDb } from "@/lib/mongodb";
+import { loadUiDefaultFrom } from "@/lib/uiDefault";
 
 // Versiya almashtirgichining server qismi (lib/uiVersion.ts izohi).
 
@@ -27,10 +29,23 @@ export function uiSwitchEnabled(): boolean {
   return process.env.VERCEL === "1" || process.env.NODE_ENV === "development";
 }
 
-/** Joriy so'rov uchun versiya. Almashtirgich o'chiq bo'lsa — doim eski. */
+/**
+ * Yangi versiyaga o'tish sanasi (lib/uiDefault.ts) va u kelganmi. Almashtirgich o'chiq serverda sana
+ * ta'sir qilmaydi — `from` null. Baza o'qilmasa ham sahifa yiqilmaydi: sanasiz, avvalgidek.
+ */
+export async function uiTransition(): Promise<{ from: string | null; active: boolean }> {
+  if (!uiSwitchEnabled()) return { from: null, active: false };
+  const from = await getDb()
+    .then(loadUiDefaultFrom)
+    .catch(() => null);
+  return { from, active: !!from && tashkentDay() >= from };
+}
+
+/** Joriy so'rov uchun versiya (lib/uiVersion.ts → resolveUiVersion). Almashtirgich o'chiq bo'lsa — doim eski. */
 export async function currentUiVersion(): Promise<UiVersion> {
   if (!uiSwitchEnabled()) return "v1";
-  return normalizeUiVersion((await cookies()).get(UI_COOKIE)?.value);
+  const { from } = await uiTransition();
+  return resolveUiVersion((await cookies()).get(UI_COOKIE)?.value, from, tashkentDay());
 }
 
 /** «Ishlab chiqilmoqda» qatori bugun yopilganmi (lib/uiVersion.ts → hideDevNoticeForToday). */

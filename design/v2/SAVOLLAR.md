@@ -5083,6 +5083,21 @@ Haqiqiy OpenAI modeli bilan sinalmadi — javob sifati (filtrni to'g'ri qo'llash
   1-bosqichda qo'shiladi. Xabar matnini va yuborishni egasi tasdiqlaydi.
 - Hali kerak: o'tish sanasi.
 
+**882. Yangi versiyaga o'tish — sozlama, e'lon va botdan xabar** — bajarildi; savol
+138-qism (14.12.2026), 881 qarorlari bo'yicha 1-bosqich kodi. Reja: `design/v2/ESKI-VERSIYA-OLIB-TASHLASH.md`.
+- Sozlamalar → Funksiyalar → «Yangi versiyaga o'tish»: direktor o'tish kunini qo'yadi (bazada, env emas).
+  Sana kelgach cookie'siz xodim yangi versiyada; o'tishdan oldin eskisini tanlaganlar ham bir marta yangisini
+  ko'radi; o'tish kuni yoki keyin eskisiga qaytganlar eskisida qoladi. «Sanani olib tashlash» — to'liq orqaga
+  qaytish.
+- E'lon sana qo'yilishi bilan ikkala ko'rinishda o'zi chiqadi (sanagacha va sanadan keyin matni boshqa).
+- Botdan hammaga xabar: o'sha kartada, matn sana bilan tayyor; «O'zimga sinov» → «Hammaga yuborish»
+  (tasdiqlash oynasi). Natija va oxirgi 5 ta yuborish kartada.
+- Lokal sinov: sana qoidasi, e'lonlar (kompyuter va telefon 375px), tasdiqlash oynasi, orqaga qaytish. Haqiqiy
+  Telegram'ga yuborilmagan — sinov serverida Telegram'ga yozish o'chiq; yuborish sikli soxta yuboruvchi bilan
+  sinaldi.
+- *Savol:* o'tish kuni qaysi sana? Ikkinchi markazning o'z xodimlar boti bormi (bot xabarini u yerdan ham
+  yuborish kerakmi)?
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

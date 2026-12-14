@@ -18,7 +18,7 @@ import { isPathAllowed } from "@/lib/permissions";
 import { SIDEBAR_W_DEFAULT } from "@/lib/sidebarWidth";
 import ReceiptHost from "@/components/v2/finance/ReceiptHost";
 import AutoLock from "./AutoLock";
-import { DevNoticeBanner } from "./DevNotice";
+import { DevNoticeBanner, type UiTransitionInfo } from "./DevNotice";
 import { CreateProvider } from "./CreateContext";
 import MobileTabBarV2 from "./MobileTabBarV2";
 import { ShellProvider } from "./ShellContext";
@@ -54,6 +54,7 @@ export default function AppShellV2({
   isAdmin = false,
   features = {},
   devNotice = true,
+  transition,
   sidebarWidth = SIDEBAR_W_DEFAULT,
 }: {
   children: React.ReactNode;
@@ -66,6 +67,8 @@ export default function AppShellV2({
   features?: Record<string, boolean>;
   /** «Yangi versiya ishlab chiqilmoqda» qatori — bugun yopilmagan bo'lsa (./DevNotice.tsx). */
   devNotice?: boolean;
+  /** Yangi versiyaga o'tish sanasi — qator e'longa aylanadi (lib/uiDefault.ts, 138-qism). */
+  transition?: UiTransitionInfo;
   /** Kompyuterdagi yon menyu eni — cookie'dan (lib/sidebarWidth.ts). */
   sidebarWidth?: number;
 }) {
@@ -105,7 +108,8 @@ export default function AppShellV2({
                 panel ham, sahifalar ham, qobiqdagi formalar ham ko'radi. */}
             <ShellProvider value={{ permissions, isAdmin }}>
               <CreateProvider>
-                <div className="flex h-screen overflow-hidden" style={{ height: "100dvh" }}>
+                {/* `data-shell` — bildirishnomalar yangi uslubda chiqsin (components/ui/Toast.tsx → readV2). */}
+                <div data-shell="v2" className="flex h-screen overflow-hidden" style={{ height: "100dvh" }}>
                   {!collapsed && (
                     <aside
                       ref={asideRef}
@@ -128,7 +132,7 @@ export default function AppShellV2({
                       onExpandSidebar={() => setCollapsed(false)}
                       onOpenMenu={() => setDrawerOpen(true)}
                     />
-                    {noticeOpen && <DevNoticeBanner onHide={() => setNoticeOpen(false)} />}
+                    {noticeOpen && <DevNoticeBanner onHide={() => setNoticeOpen(false)} transition={transition} />}
                     <div className="flex flex-1 overflow-hidden">
                       <main className="flex-1 overflow-y-auto">{children}</main>
                     </div>

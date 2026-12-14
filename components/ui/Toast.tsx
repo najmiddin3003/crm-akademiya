@@ -51,10 +51,12 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const AUTO_DISMISS_MS = 3500;
 const AUTO_DISMISS_V2_MS = 5000;
 
-// Yangi versiya tanlanganmi — cookie (lib/uiVersion.ts → UI_COOKIE). Almashtirish
-// sahifani to'liq qayta yuklaydi, ya'ni kuzatish shart emas.
+// Yangi versiyami — cookie (lib/uiVersion.ts → UI_COOKIE, `v2` yoki `v2.<kun>`) yoki sahifada yangi qobiq
+// (`data-shell="v2"`, AppShellV2): o'tish sanasidan keyin cookie'siz xodim ham yangi qobiqda (138-qism).
+// Almashtirish sahifani to'liq qayta yuklaydi, ya'ni kuzatish shart emas.
 const noSubscribe = () => () => {};
-const readV2 = () => /(?:^|;\s*)tizimli_ui=v2(?:;|$)/.test(document.cookie);
+const readV2 = () =>
+  /(?:^|;\s*)tizimli_ui=v2(?:\.[^;]*)?(?:;|$)/.test(document.cookie) || document.querySelector('[data-shell="v2"]') !== null;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t: tr } = useT();
