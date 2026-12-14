@@ -4437,7 +4437,7 @@ bor. Eski ball tizimi hali kerakmi yoki keyinroq butunlay olib tashlaymizmi?
 
 ### 86-qism — «Balans» hisoboti (13.12.2026)
 
-**820. Balans hisoboti** — qilindi; savol
+**820. Balans hisoboti** — qilindi; savol (871 da yopildi)
 Xodimlar balansi (bonus, avans, jarima, qoldiq) hisobotlar uslubida: yuqorida to'rtta jami, manfiy qoldiq qizil,
 Excel/PDF. Hisob eskisidek (bekor qilinganlar sanalmaydi); eskisi bilan bir xil raqam chiqishi tekshirildi. Sahifa
 avvalgidek menyuda va «Barcha hisobotlar» ro'yxatida yo'q — faqat havola bilan ochiladi. Ro'yxatga qo'shaylikmi?
@@ -4908,6 +4908,19 @@ Sinov (admin, lokal; 2 ta ball vaqtincha qo'shildi):
 - `/seasonal-assessment/add` chorak baholashga o'tdi, eski versiyada esa avvalgidek ochildi;
 - arxiv bo'sh bo'lganda tushuntirish chiqdi;
 - /api xatosi yo'q. Baza tiklandi.
+Xarita o'zgarmadi.
+
+**871. Balans hisoboti o'rniga «Oylik va avans»** — qilindi (820 javobi)
+128-qism (14.12.2026). Balans hisobotidagi «Ish haqi» = bonus − jarima − avans: hisoblangan oylik unda yo'q, shuning
+uchun deyarli hamma xodim minusda chiqadi (shu sabab u menyudan ham yashirilgan). To'g'ri qoldiq — oylik, avans,
+to'langan, o'tgan oydan, bonus, jarima — «Oylik va avans» hisobotida bor. Egasi yo'naltirishni tanladi:
+- yangi versiyada `/reports-balance` manzili `/reports/oylik-avans` ni ochadi; ro'yxatga hech narsa qo'shilmadi;
+- 86-qismdagi yangi dizayn (`BalansReportV2.tsx`) o'chirildi;
+- ruxsat: `/reports-balance` rollar oynasida yo'q (uni faqat cheklovsiz xodim ochadi), «Oylik va avans» esa «Oylik
+  chiqarish» ruxsatini so'raydi — kirish kengaymaydi;
+- eski versiya (va `?classic=1`) hamda `/api/reports/balance` o'zgarmadi.
+Sinov (admin, lokal): yangi versiyada manzil «Oylik va avans»ni ochdi (ustunlar: jami oylik, avans, to'langan, o'tgan
+oydan, bonus, jarima, qolgan oylik), /api xatosi yo'q; eski versiyada va `?classic=1` da Balans avvalgidek ochildi.
 Xarita o'zgarmadi.
 
 ## Reja

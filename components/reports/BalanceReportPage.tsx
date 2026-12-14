@@ -6,8 +6,8 @@ import { SpinnerBlock } from "@/components/ui/Spinner";
 import { useT } from "@/components/shared/Language";
 
 // Hisobotlar → Balans (href /reports-balance) — ESKI VERSIYA. 13.12.2026 da (86-qism)
-// app/(app)/reports-balance/page.tsx dan aynan ko'chdi; yangi versiya —
-// components/v2/reports/BalansReportV2.tsx. Ma'lumot /api/reports/balance
+// app/(app)/reports-balance/page.tsx dan aynan ko'chdi; yangi versiyada bu manzil «Oylik va
+// avans» hisobotiga o'tkaziladi (128-qism). Ma'lumot /api/reports/balance
 // dan — xodimlar bo'yicha Bonus/Jarima/Avans jamlanmasi va shundan kelib
 // chiqadigan "Ish haqi" qoldig'i. Pastda referensdagi kabi "Jami" qatori.
 //
