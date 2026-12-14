@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import { fieldCls } from "@/components/v2/form/fields";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import { useReportData } from "@/components/v2/reports/reportHooks";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import V2Select from "@/components/v2/ui/V2Select";
@@ -52,7 +53,7 @@ const pending = (t: Task) => t.rows.filter((r) => !r.check && !r.absent);
 export default function TeacherCheckV2({ teacher, taskId }: { teacher?: string; taskId?: number }) {
   const { t } = useT();
   const fmt = useProfileFmt();
-  const { data, error, reload } = useReportData<Board>(`/api/teacher?view=checks${teacherQs(teacher)}`);
+  const { data, error, errorStatus, errorText, reload } = useReportData<Board>(`/api/teacher?view=checks${teacherQs(teacher)}`);
   const [filter, setFilter] = useState<Filter>("wait");
   const [group, setGroup] = useState<string>("");
   const [openTask, setOpenTask] = useState<number | null>(taskId ?? null);
@@ -72,6 +73,8 @@ export default function TeacherCheckV2({ teacher, taskId }: { teacher?: string; 
   const selected = sel && cur && sel.taskId === cur.id ? sel : cur ? (pending(cur)[0] ? { taskId: cur.id, pupilId: pending(cur)[0].pupilId } : null) : null;
   const row = cur && selected ? (cur.rows.find((r) => r.pupilId === selected.pupilId) ?? null) : null;
 
+  // 403 — o'qituvchi bo'lmagan xodim («Bu sahifa o'qituvchilar uchun»); qolgani — umumiy xato.
+  if (error && errorStatus === 403) return <NoAccessV2 text={errorText} />;
   if (error)
     return (
       <div data-ui="v2" className="p-4">

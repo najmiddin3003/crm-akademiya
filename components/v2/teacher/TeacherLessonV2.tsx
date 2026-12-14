@@ -12,6 +12,7 @@ import { initialsOf } from "@/components/v2/employees/employeeBits";
 import ReasonDialogV2 from "@/components/v2/gamification/ReasonDialogV2";
 import type { LessonRowV2, LessonViewV2 } from "@/components/v2/gamification/lessonTypes";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import type { AttendanceStatus } from "@/lib/attendance";
@@ -66,6 +67,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
   const [desk, setDesk] = useState<Desk | null>(null);
   const [view, setView] = useState<LessonViewV2 | null>(null);
   const [err, setErr] = useState("");
+  const [denied, setDenied] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [reasonFor, setReasonFor] = useState<number | null>(null);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -76,15 +78,17 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
     () =>
       Promise.all([
         fetch(`/api/teacher?view=lesson&groupId=${groupId}${teacherQs(teacher)}`, { cache: "no-store" })
-          .then((r) => r.json())
-          .catch(() => null),
+          .then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }))
+          .catch(() => ({ status: 0, body: null })),
         gamApi<LessonViewV2>(`/api/gamification/lesson?groupId=${groupId}`),
       ]),
     [groupId, teacher],
   );
   const apply = useCallback(
-    ([d, v]: Awaited<ReturnType<typeof fetchBoth>>) => {
+    ([{ status, body: d }, v]: Awaited<ReturnType<typeof fetchBoth>>) => {
       if (d?.ok) setDesk(d as Desk);
+      // 403 — o'qituvchi bo'lmagan xodim: «Ruxsat yo'q» kartasi (NoAccessV2); boshqasi — izoh qatori.
+      else if (status === 403) setDenied(String(d?.error ?? ""));
       else setErr(String(d?.error ?? t("Dars topilmadi")));
       if (v.ok) setView(v);
     },
@@ -118,6 +122,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
     })();
   }, [desk, view, teacher, load]);
 
+  if (denied !== null) return <NoAccessV2 text={denied || null} />;
   if (err)
     return (
       <div data-ui="v2" className="p-4">

@@ -4819,6 +4819,22 @@ Sinov: faqat bitta hisobot ruxsati bor vaqtinchalik o'qituvchi.
 - `/api/roles` unga 403 bo'lib qoldi.
 Xaritada farq: faqat `/api/roles/names` (SHARED) qo'shildi.
 
+**866. O'qituvchi sahifalarida ham «Ruxsat yo'q» kartasi** — qilindi
+123-qism (14.12.2026). 865 dagi kartaning davomi.
+- O'qituvchi bo'lmagan xodim quyidagi sahifalarni ochsa, `/api/teacher` 403 «Bu sahifa o'qituvchilar uchun»
+  qaytaradi. Sahifa endi umumiy «Ma'lumot yuklanmadi» o'rniga `NoAccessV2` kartasini shu izoh bilan ko'rsatadi:
+  - «Uy vazifalarini tekshirish» (`/teacher-check`);
+  - «Guruhlarim» (`/teacher-groups`);
+  - «Dars» (`/teacher-lesson`).
+- «Dars» sahifasi ma'lumotni `useReportData` siz oladi. Unda javob holati ham o'qiladi: 403 bo'lsa karta chiqadi,
+  boshqa xatoda avvalgi izoh qatori qoladi.
+- O'qituvchi bosh sahifasi (`TeacherHomeV2`) faqat o'qituvchiga chiqadi. Unga ham xuddi shu 403 tekshiruvi
+  qo'shildi.
+Sinov:
+- vaqtinchalik moderator uchala sahifada kartani to'g'ri izoh bilan ko'rdi;
+- vaqtinchalik o'qituvchi uchun to'rtala sahifa avvalgidek ochildi, API'da xato yo'q.
+Xarita o'zgarmadi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

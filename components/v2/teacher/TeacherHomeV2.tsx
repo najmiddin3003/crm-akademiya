@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Check, ChevronRight, CircleCheck, ClipboardLi
 import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { useReportData } from "@/components/v2/reports/reportHooks";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -54,7 +55,9 @@ interface Home {
 export default function TeacherHomeV2({ teacher }: { teacher?: string }) {
   const { t } = useT();
   const fmt = useProfileFmt();
-  const { data: d, error } = useReportData<Home>(`/api/teacher?view=home${teacherQs(teacher)}`);
+  const { data: d, error, errorStatus, errorText } = useReportData<Home>(`/api/teacher?view=home${teacherQs(teacher)}`);
+  // 403 — o'qituvchi bo'lmagan xodim («Bu sahifa o'qituvchilar uchun»); qolgani — umumiy xato.
+  if (error && errorStatus === 403) return <NoAccessV2 text={errorText} />;
   if (error)
     return (
       <div data-ui="v2" className="p-4">

@@ -6,6 +6,7 @@ import Link from "@/components/ui/Link";
 import { useT } from "@/components/shared/Language";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import { useReportData } from "@/components/v2/reports/reportHooks";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { FAN_DOT, fanOf } from "@/components/v2/ui/fan";
@@ -66,7 +67,7 @@ interface PupilCardData {
 export default function TeacherGroupsV2({ teacher }: { teacher?: string }) {
   const { t } = useT();
   const fmt = useProfileFmt();
-  const { data, error } = useReportData<Board>(`/api/teacher?view=groups${teacherQs(teacher)}`);
+  const { data, error, errorStatus, errorText } = useReportData<Board>(`/api/teacher?view=groups${teacherQs(teacher)}`);
   const [gid, setGid] = useState<number | null>(null);
   const [pid, setPid] = useState<number | null>(null);
   const [q, setQ] = useState("");
@@ -74,6 +75,8 @@ export default function TeacherGroupsV2({ teacher }: { teacher?: string }) {
   const pupils = useMemo(() => (g?.pupils ?? []).filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())), [g, q]);
   const selPid = pid && g?.pupils.some((p) => p.pupilId === pid) ? pid : (g?.pupils[0]?.pupilId ?? null);
 
+  // 403 — o'qituvchi bo'lmagan xodim («Bu sahifa o'qituvchilar uchun»); qolgani — umumiy xato.
+  if (error && errorStatus === 403) return <NoAccessV2 text={errorText} />;
   if (error)
     return (
       <div data-ui="v2" className="p-4">
