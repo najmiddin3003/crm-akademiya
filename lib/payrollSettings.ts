@@ -12,6 +12,7 @@ import {
   payrollTaxLines,
   type EmployeePayroll,
 } from "@/lib/salary";
+import { tierKey, tierStaffCounts } from "@/lib/percentTiers";
 import { SETTINGS_LIST_KINDS } from "@/lib/settingsLists";
 import { parseMoney } from "@/lib/taxes";
 
@@ -84,7 +85,7 @@ function exampleOf(e: EmployeePayroll, p: ReturnType<typeof payrollPeriod>): Pay
 
 export async function payrollSettingsPage(db: Db, building: number, exampleId?: number) {
   const p = payrollPeriod();
-  const [rows, tiers, taxes, taxAssigned] = await Promise.all([
+  const [rows, tiers, taxes, taxAssigned, tierCount] = await Promise.all([
     buildPayrollRows(db, p, { payrollBranchId: building }),
     db.collection(SETTINGS_LIST_KINDS["monthly-percents"]).find({}, { projection: { _id: 0 } }).sort({ id: 1 }).toArray(),
     db.collection(SETTINGS_LIST_KINDS.taxes).find({}, { projection: { _id: 0 } }).sort({ id: 1 }).toArray(),
@@ -92,6 +93,9 @@ export async function payrollSettingsPage(db: Db, building: number, exampleId?: 
       .collection("hr_employees")
       .aggregate<{ _id: number; n: number }>([{ $match: { archived: { $ne: true } } }, { $unwind: "$taxIds" }, { $group: { _id: "$taxIds", n: { $sum: 1 } } }])
       .toArray(),
+    // Darajadagi xodimlar — NOMI bo'yicha (xodim kartasi darajaga nomi bilan bog'langan), shu oy oylik ro'yxatidagilar.
+    // O'chirish taqig'i ham shu sanoqdan (lib/percentTiers.ts, app/api/settings-lists/[id]).
+    tierStaffCounts(db),
   ]);
   const active = rows.filter((e) => !e.archived);
   const configured = active.filter((e) => e.configured);
@@ -101,8 +105,6 @@ export async function payrollSettingsPage(db: Db, building: number, exampleId?: 
   };
   const ex = pickExample();
   const assigned = new Map(taxAssigned.map((t) => [Number(t._id), t.n]));
-  const tierCount = new Map<string, number>();
-  for (const e of configured) if (e.salaryType !== "fixed") tierCount.set(String(e.percent), (tierCount.get(String(e.percent)) ?? 0) + 1);
   return {
     ok: true as const,
     month: payrollMonthKey(p),
@@ -125,7 +127,7 @@ export async function payrollSettingsPage(db: Db, building: number, exampleId?: 
       .sort((a, b) => Number(b.configured) - Number(a.configured) || b.earned - a.earned),
     tiers: tiers.map((t) => {
       const pct = parseMoney(t.percent);
-      return { id: Number(t.id), name: String(t.name ?? ""), percent: pct, staff: tierCount.get(String(pct)) ?? 0 };
+      return { id: Number(t.id), name: String(t.name ?? ""), percent: pct, staff: tierCount.get(tierKey(t.name)) ?? 0 };
     }),
     taxes: taxes.map((t) => {
       const type = /aniq|summa/i.test(String(t.taxType ?? "")) ? ("amount" as const) : ("percent" as const);

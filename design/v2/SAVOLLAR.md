@@ -4835,6 +4835,30 @@ Sinov:
 - vaqtinchalik o'qituvchi uchun to'rtala sahifa avvalgidek ochildi, API'da xato yo'q.
 Xarita o'zgarmadi.
 
+**867. Foiz darajasi nomi: xodim kartalari ergashadi, xodimi bor daraja o'chirilmaydi** — qilindi (827 javobi)
+124-qism (14.12.2026). Egasi: «Ha, qil». Xodim kartasidagi «Oladigan foizi» avvalgidek darajaga NOMI bilan
+bog'langan. Endi shu bog'lanish buzilmaydi (`lib/percentTiers.ts`):
+- **Nom o'zgarsa** — shu nomdagi barcha xodim kartalari (arxivdagilar ham) yangi nomga o'tkaziladi. Server
+  javobida `relinked` soni bor. O'tgan oy stavkalari avvalgidek oldindan muzlatiladi (`freezePayrollRates`).
+- **O'chirish** — darajada shu oy oylik ro'yxatidagi xodim bo'lsa, server 409 qaytaradi: «Bu darajada xodimlar bor.
+  Avval ularni xodim kartasida boshqa darajaga o'tkazing.» Ro'yxatdagi xodim — faol yoki ketgan sanasi shu oy yo
+  keyin bo'lgan arxivdagi (`isInPayrollPeriod`). Ketgan sanasiz arxivdagi xodim o'chirishga to'sqinlik qilmaydi.
+- **Bir xil nom** — ikki darajaning nomi bir xil bo'lolmaydi (katta-kichik harf va chetdagi bo'shliq hisobga
+  olinmaydi). Qo'shishda ham, nomni o'zgartirishda ham 409 «Bu nomli daraja bor» qaytadi.
+- «Oylik va soliq» sahifasida darajadagi xodim soni endi nomi bo'yicha va shu sanoqdan olinadi. Ilgari u foiz raqami
+  bo'yicha sanalardi: bir xil foizli ikki daraja bir-birining xodimini sanardi.
+  - Tahrir oynasida: «N xodim shu darajada. Nomini o'zgartirsangiz, ularning kartasi ham yangilanadi…».
+  - Xodimi bor darajada «O'chirish» bosilsa, tasdiq o'rniga «Darajani o'chirib bo'lmaydi» izohi chiqadi.
+- Eski sahifa (`SettingsListTab`) ham shu API'ni ishlatadi: serverning xato matnini ko'rsatadi.
+Sinov (admin, lokal):
+- takroriy nom 409 qaytardi;
+- «50 foiz» → «Yashil» 2 ta kartani yangiladi, oylik hisobi ularni 55% da o'qidi;
+- faqat foiz o'zgarganda kartalarga tegilmadi;
+- xodimi bor ikkala darajani o'chirish 409 qaytardi;
+- ketgan sanasiz arxivdagi xodim sanoqqa kirmadi, lekin nom o'zgarganda uning kartasi ham yangilandi;
+- brauzerda o'chirish izohi chiqdi, nomni o'zgartirgandan keyin ham «2 xodim» saqlandi.
+Xarita o'zgarmadi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

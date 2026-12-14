@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
 import { SETTINGS_LIST_KINDS, pickListFields, type SettingsListItem, type SettingsListKind } from "@/lib/settingsLists";
 import { slugifyMethod } from "@/lib/paymentMethods";
+import { isTierNameTaken } from "@/lib/percentTiers";
 
 // Sozlamalar ro'yxatlari backend'i — `?kind=` bilan barcha oddiy CRUD
 // ro'yxatlariga xizmat qiladi (Sabablar, To'lov turlari, Hamkorlar,
@@ -47,6 +48,10 @@ export async function POST(req: Request) {
   }
 
   const db = await ensureIndexes();
+  // Foiz darajasi nomi takrorlanmaydi — xodim kartasi darajaga NOMI bilan bog'langan (lib/percentTiers.ts).
+  if (kind === "monthly-percents" && (await isTierNameTaken(db, name))) {
+    return NextResponse.json({ ok: false, error: "Bu nomli daraja bor" }, { status: 409 });
+  }
   const col = db.collection(SETTINGS_LIST_KINDS[kind]);
   const last = await col.find({}).sort({ id: -1 }).limit(1).toArray();
   const nextId = (last[0]?.id ?? 0) + 1;

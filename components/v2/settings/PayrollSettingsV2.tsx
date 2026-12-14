@@ -21,8 +21,9 @@ import type { PayrollExample, PayrollKind, PayrollSettingsRow } from "@/lib/payr
 // 90-qism (13.12.2026): soliqlar va foiz darajalarini qo'shish/tahrirlash/o'chirish shu sahifada (ilgari eski
 // /settings-finance?tab=tax|monthly tablarida). Yozuv — umumiy /api/settings-lists (kind taxes | monthly-percents).
 // DIQQAT: xodim kartasidagi «Oladigan foizi» darajaga NOMI bilan bog'langan (lib/payrollSources.ts →
-// resolvePercent). Daraja nomini o'zgartirish yoki o'chirish shu xodimlarning foizini yo'qotadi — oyna va
-// tasdiqda ogohlantiriladi. Soliqda faqat tanlangan turdagi qiymat (foiz yoki summa) yuboriladi.
+// resolvePercent). 124-qism (SAVOLLAR 827): nom o'zgarsa, server shu nomdagi xodim kartalarini ham yangilaydi;
+// shu oy oylik ro'yxatidagi xodimi bor darajani o'chirib bo'lmaydi — tasdiq o'rniga izoh chiqadi
+// (lib/percentTiers.ts). Soliqda faqat tanlangan turdagi qiymat (foiz yoki summa) yuboriladi.
 
 type Data = {
   ok: true;
@@ -363,7 +364,7 @@ export default function PayrollSettingsV2() {
           title={tierEdit === "new" ? t("Daraja qo'shish") : t("Darajani tahrirlash")}
           subtitle={
             tierEdit !== "new" && tierEdit.staff > 0
-              ? t("{n} xodim kartasi shu darajaga NOMI bilan bog'langan: nomini o'zgartirsangiz, ularning foizi yo'qoladi. Foizni o'zgartirish ularning oyligiga darhol ta'sir qiladi.", { n: tierEdit.staff })
+              ? t("{n} xodim shu darajada. Nomini o'zgartirsangiz, ularning kartasi ham yangilanadi. Foizni o'zgartirish ularning oyligiga darhol ta'sir qiladi.", { n: tierEdit.staff })
               : t("Xodim kartasidagi «Oladigan foizi» shu ro'yxatdan tanlanadi")
           }
           fields={TIER_FIELDS}
@@ -372,21 +373,30 @@ export default function PayrollSettingsV2() {
           onDone={reload}
         />
       )}
-      {del && (
+      {del?.kind === "monthly-percents" && del.item.staff > 0 ? (
+        <V2Confirm
+          title={t("Darajani o'chirib bo'lmaydi")}
+          body={t("«{n}» darajasida {k} xodim bor. Avval ularni xodim kartasida boshqa darajaga o'tkazing.", { n: del.item.name, k: del.item.staff })}
+          tone="brand"
+          confirmLabel={t("Tushunarli")}
+          onConfirm={() => setDel(null)}
+          onCancel={() => setDel(null)}
+        />
+      ) : del ? (
         <V2Confirm
           title={del.kind === "taxes" ? t("Soliqni o'chirasizmi?") : t("Darajani o'chirasizmi?")}
           body={
             del.item.staff > 0
               ? del.kind === "taxes"
                 ? t("«{n}» {k} xodimga biriktirilgan. O'chirilsa, ularning oyligidan endi ushlanmaydi.", { n: del.item.name, k: del.item.staff })
-                : t("«{n}» darajasida {k} xodim bor. O'chirilsa, ularning kartasidagi foiz topilmay qoladi — avval boshqa darajaga o'tkazing.", { n: del.item.name, k: del.item.staff })
+                : null
               : t("«{n}» ro'yxatdan olib tashlanadi.", { n: del.item.name })
           }
           confirmLabel={t("O'chirish")}
           onConfirm={() => void remove(del.kind, del.item.id)}
           onCancel={() => setDel(null)}
         />
-      )}
+      ) : null}
     </div>
   );
 }

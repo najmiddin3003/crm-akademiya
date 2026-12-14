@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
 import { freezePayrollRates } from "@/lib/payrollSources";
+import { isTierNameTaken, relinkTierName, tierStaff } from "@/lib/percentTiers";
 import {
   SETTINGS_LIST_KINDS,
   pickListFields,
@@ -41,6 +42,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const db = await ensureIndexes();
+  // Foiz darajasi: xodim kartasi unga NOMI bilan bog'langan (lib/percentTiers.ts). Nom boshqa darajada bo'lsa —
+  // rad etiladi; o'zgarsa — shu nomdagi xodim kartalari ham yangi nomga o'tkaziladi.
+  const tierRename = kind === "monthly-percents" && "name" in set;
+  const before = tierRename ? await db.collection(SETTINGS_LIST_KINDS[kind]).findOne({ id: itemId }) : null;
+  if (tierRename) {
+    if (!before) return NextResponse.json({ ok: false, error: "Yozuv topilmadi" }, { status: 404 });
+    if (await isTierNameTaken(db, set.name, itemId)) {
+      return NextResponse.json({ ok: false, error: "Bu nomli daraja bor" }, { status: 409 });
+    }
+  }
   if (isRateKind(kind)) await freezePayrollRates(db);
   const res = await db.collection(SETTINGS_LIST_KINDS[kind]).findOneAndUpdate(
     { id: itemId },
@@ -50,8 +61,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!res) {
     return NextResponse.json({ ok: false, error: "Yozuv topilmadi" }, { status: 404 });
   }
+  const relinked = before ? await relinkTierName(db, before.name, String(res.name ?? "")) : 0;
   const { _id, ...item } = res;
-  return NextResponse.json({ ok: true, item: item as unknown as SettingsListItem });
+  return NextResponse.json({ ok: true, item: item as unknown as SettingsListItem, ...(tierRename ? { relinked } : {}) });
 }
 
 // DELETE /api/settings-lists/:id?kind=…
@@ -74,6 +86,17 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   }
   if (existing.system) {
     return NextResponse.json({ ok: false, error: "Tizimli yozuvni o'chirib bo'lmaydi" }, { status: 400 });
+  }
+  // Foiz darajasi: shu oy oylik ro'yxatidagi xodimi bor bo'lsa o'chirilmaydi — aks holda ularning kartasidagi
+  // foiz topilmay, oyligi foizsiz hisoblanardi (lib/percentTiers.ts).
+  if (kind === "monthly-percents") {
+    const staff = await tierStaff(db, existing.name);
+    if (staff > 0) {
+      return NextResponse.json(
+        { ok: false, error: "Bu darajada xodimlar bor. Avval ularni xodim kartasida boshqa darajaga o'tkazing.", staff },
+        { status: 409 },
+      );
+    }
   }
 
   if (isRateKind(kind)) await freezePayrollRates(db);
