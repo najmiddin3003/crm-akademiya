@@ -27,7 +27,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useT } from "@/components/shared/Language";
-import StudentGame from "@/components/gamification/student/StudentGame";
+import StudentGameV2 from "@/components/v2/public/StudentGameV2";
 import { fanOf, FAN_BG, FAN_TEXT } from "@/components/v2/ui/fan";
 import { Card, CardHead, Empty, fmtSom, useCabinetFmt, type CabinetTabProps } from "./bits";
 import { PageHead } from "./lessonParts";
@@ -41,7 +41,7 @@ import { PageHead } from "./lessonParts";
 //   (uzluksiz davomat bonusigacha); Reyting · Top-5 (guruhlar bo'yicha segment, «siz» belgisi);
 //   Nishonlarim (gorizontal); Istaklarim (tanga yetadi — «adminga ayting»).
 // Ma'lumot — o'quvchi sahifasi API'si (/api/me/tg, lib/gamification/studentPage.ts), StudentGame bilan
-// bitta manba. «Do'kon — sovg'alar», «+ Istak qo'shish», «hammasi» — to'liq StudentGame (do'kon, tarix,
+// bitta manba. «Do'kon — sovg'alar», «+ Istak qo'shish», «hammasi» — to'liq o'yin sahifasi (do'kon, tarix,
 // istak qo'shish) ochiladi, «← Tangalarim» bilan qaytiladi. Modul o'chiq — StudentGame fallback'i.
 
 interface PageData {
@@ -138,12 +138,13 @@ export default function TangaTab({ me, cab, initData }: CabinetTabProps) {
     </Card>
   );
 
-  // To'liq tarix (StudentGame) yoki modul o'chiq / ma'lumot kelmadi — avvalgi StudentGame.
+  // To'liq tarix yoki modul o'chiq / ma'lumot kelmadi — to'liq o'yin sahifasi. 115-qism (14.12.2026): eski
+  // StudentGame o'rniga uning yangi versiyasi (113-qism, /me bilan bitta) — mantiq va API bir xil.
   if (view === "me" || failed || (data && !data.enabled)) {
     return (
       <div className="space-y-4">
         {view !== "overview" && <BackLink label={t("Tangalarim")} onClick={() => setView("overview")} />}
-        <StudentGame key={view} source={{ kind: "tg", initData }} pupilId={me.profile.id} embedded initialTab="me" fallback={fallback} />
+        <StudentGameV2 key={view} source={{ kind: "tg", initData }} pupilId={me.profile.id} embedded initialTab="me" fallback={fallback} />
       </div>
     );
   }

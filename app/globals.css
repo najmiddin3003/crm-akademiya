@@ -10724,6 +10724,12 @@ html.dark .emp-icon-btn-danger:hover { background-color: rgba(220, 38, 38, 0.18)
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 2s; }
 }
+/* 118-qism (14.12.2026): yangi versiyada (sahifa yuklanishi app/(app)/loading.tsx va boshqa joylar) —
+   v2 chegara rangi ustida v2 brend rangidagi yoy. */
+[data-ui="v2"] .spinner {
+  border-color: var(--v2-border);
+  border-top-color: var(--v2-brand);
+}
 
 /* ---------- Sidebarni yig'adigan tugma ----------
    Referensda u header ichida emas, SIDEBARNING O'NG CHEGARASIDA turadi —
@@ -11456,7 +11462,11 @@ html.ai-vt::view-transition-new(root) { animation-duration: .34s; }
    panelning bg-card / text-primary / border-border / text-muted-foreground… klasslari v2 ranglarida
    chiqadi, mantiq va tuzilish bitta qoladi; eski versiya (SpeedFab) o'zgarmaydi. Qiymatlar
    design/v2/tokens.css dagi hex'lardan HSL'ga o'girilgan — o'sha yerda o'zgarsa, shu yerda ham. */
-.ai-v2 {
+/* 116–117-qismlar (14.12.2026): xuddi shu almashtirish `.legacy-v2` sahnasida ham — yangi sahifa ichida
+   ko'rinishi eski tokenlarda yozilgan, lekin mantiqi bitta komponentlar uchun (matn muharriri
+   RichTextEditor ui="v2", Face ID kamerasi FaceCapture ui="v2"). */
+.ai-v2,
+.legacy-v2 {
   --background: 200 14.3% 95.9%;      /* --v2-bg #F3F5F6 */
   --foreground: 218 46.2% 10.2%;      /* --v2-text #0E1726 */
   --card: 0 0% 100%;                  /* --v2-surface #FFFFFF */
@@ -11469,7 +11479,8 @@ html.ai-vt::view-transition-new(root) { animation-duration: .34s; }
   --border: 210 16.7% 90.6%;          /* --v2-border #E3E7EB */
   color: var(--v2-text);
 }
-.dark .ai-v2 {
+.dark .ai-v2,
+.dark .legacy-v2 {
   --background: 216 18.5% 5.3%;       /* #0B0D10 */
   --foreground: 216 15.2% 93.5%;      /* #ECEEF1 */
   --card: 214 16.3% 8.4%;             /* #121519 */

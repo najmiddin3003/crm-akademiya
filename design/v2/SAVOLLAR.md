@@ -4689,6 +4689,33 @@ dizaynda ochiladi. Prod'da bu 17.10.2026 dan yoqiq, ya'ni `main` ga chiqqach ham
 Eskisi `?classic=1` bilan ochiladi. Hammasi lokal sinovda telefon kengligida (375px) gorizontal siljishsiz ochildi.
 *Savol:* telefonda ko'rib chiqqach, eskilarini qachon olib tashlaymiz?
 
+### 115–118-qismlar — oxirgi eski bo'laklar: kabinet «Tangalar», shartnoma muharriri, Face ID oynasi, 404 (14.12.2026)
+
+Yangi qidiruv: yangi dizayndagi komponentlar ichida eski ko'rinishli bo'laklar qidirildi. Bundan tashqari CRM
+tashqarisidagi sahifalar va maxsus fayllar (404, yuklanish) ko'rildi. To'rtta bo'lak topildi va hammasi qilindi.
+
+**855. O'quvchi kabinetidagi to'liq «Tangalar» ko'rinishi** — qilindi
+115-qism. Kabinetdagi «Tangalar» tabidan ochiladigan to'liq ko'rinish (do'kon, tarix, istak qo'shish) eski
+o'yin sahifasini ko'rsatardi. Endi uning yangi versiyasi (113-qism, /me bilan bitta) ochiladi. API va mantiq bir xil.
+Telegram ichida sinalmadi (initData kerak).
+
+**856. Shartnoma andozasi muharriri** — qilindi
+116-qism. «Shartnoma qo'shish/tahrirlash»dagi matn muharriri endi yangi dizayn ranglari va burchaklarida.
+«Shrift o'lchami» va «Format» tanlovlari yangi ro'yxat bilan. Sinovda belgilangan matnga o'lcham va sarlavha
+to'g'ri qo'llandi, kursor muharrirda qoldi. Eski sahifadagi muharrir o'zgarmadi.
+
+**857. Face ID kamera oynasi** — qilindi; taxmin
+117-qism. «Ishga keldim» va «Face ID sinovi»dagi kamera oynasining tugmasi va matnlari yangi dizayn ranglarida.
+*Taxmin:* kamera doirasining holat ranglari (yashil, sariq, qizil) va qahramon rasmi o'zgarmadi. Rasmni o'zingiz
+tanlagansiz, ranglar esa holatni bildiradi. Kamera brauzer panelida yopiq, shuning uchun faqat xato holati ko'rildi.
+
+**858. 404 sahifa va yuklanish belgisi** — qilindi; taxmin
+118-qism. Yangi versiyadagi foydalanuvchiga 404 «Sahifa topilmadi» yangi ko'rinishda chiqadi, holat kodi 404.
+Sahifa yuklanayotgandagi aylana belgisi ham yangi dizaynda brend rangida.
+*Taxmin:* 404 versiyani foydalanuvchi tanlovi (cookie) bo'yicha oladi. Bu faylga manzil parametri kelmaydi,
+shuning uchun `?classic=1` ishlamaydi, eski ko'rinish versiya almashtirgichi orqali ochiladi.
+Tizimga kirmagan odam 404 ga yetmaydi, uni login'ga yuboriladi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

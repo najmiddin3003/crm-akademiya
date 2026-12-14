@@ -410,6 +410,7 @@ export default function StaffCheckinV2({ kind }: { kind: "in" | "out" }) {
           </p>
           {gate.s === "capture" ? (
             <FaceCapture
+              ui="v2"
               key={gate.attempt}
               purpose={gate.enroll ? "enroll" : "verify"}
               onCaptured={(r) => void sendFace(r, gate.enroll, gate.attempt)}

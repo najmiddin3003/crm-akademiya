@@ -20,7 +20,7 @@ import type { Contract } from "@/lib/contracts";
 //
 // Ma'lumot va amallar eskisi bilan bir xil: GET /api/contracts (tahrirda id bo'yicha topiladi),
 // POST /api/contracts yoki PATCH /api/contracts/:id — { title, type, content }. Boy matn tahrirlagichi
-// ham o'sha RichTextEditor (v2 muqobili yo'q) — «@» tugmasi kursor joyiga maydon qo'yadi.
+// ham o'sha RichTextEditor, `ui="v2"` ko'rinishida (116-qism) — «@» tugmasi kursor joyiga maydon qo'yadi.
 // Farqi: sarlavha xatosi maydon tagida ham ko'rinadi, saqlash tugmasi pastga yopishgan qatorda,
 // yuklanish/topilmadi/xato holatlari alohida ko'rsatiladi.
 
@@ -152,7 +152,7 @@ function FormBody({ contractId, editing }: { contractId?: number; editing?: Cont
           <Field label={t("Sarlavha")} htmlFor="ct-title" error={titleErr}>
             <TextInput id="ct-title" value={title} onChange={(e) => setTitle(e.target.value)} state={titleErr ? "error" : "default"} />
           </Field>
-          <RichTextEditor value={content} onChange={setContent} fields={fields} minHeight={420} />
+          <RichTextEditor ui="v2" value={content} onChange={setContent} fields={fields} minHeight={420} />
         </section>
       </div>
 

@@ -47,6 +47,8 @@ export interface V2SelectProps {
   icon?: ComponentType<{ className?: string; strokeWidth?: number }>;
   id?: string;
   className?: string;
+  /** Bosilganda fokus tugmaga o'tmasin (matn muharriri: tanlov muharrirda qolsin, buyruq unga qo'llansin). */
+  preserveFocus?: boolean;
 }
 
 const SEARCH_AT = 8;
@@ -66,6 +68,7 @@ export default function V2Select({
   icon: Icon,
   id,
   className = "",
+  preserveFocus = false,
 }: V2SelectProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -95,7 +98,7 @@ export default function V2Select({
   function close(refocus = true) {
     setOpen(false);
     setQuery("");
-    if (refocus) triggerRef.current?.focus();
+    if (refocus && !preserveFocus) triggerRef.current?.focus();
   }
   function pick(i: number) {
     const o = shown[i];
@@ -157,6 +160,7 @@ export default function V2Select({
         ref={triggerRef}
         id={id}
         type="button"
+        onMouseDown={preserveFocus ? (e) => e.preventDefault() : undefined}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
         aria-haspopup="listbox"

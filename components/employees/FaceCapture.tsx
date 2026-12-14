@@ -380,6 +380,7 @@ export default function FaceCapture({
   onCaptured,
   liveness = true,
   debug = false,
+  ui,
 }: {
   /** enroll — 5 ta kadr (birinchi marta), verify — 3 ta. */
   purpose: "enroll" | "verify";
@@ -388,8 +389,15 @@ export default function FaceCapture({
   liveness?: boolean;
   /** Sinov sahifasi: ko'z ochiqligi, burilish, tezlik raqamlari. */
   debug?: boolean;
+  /**
+   * Yangi versiya (117-qism, 14.12.2026; StaffCheckinV2, FaceTestPageV2 beradi): `.legacy-v2` eski rang
+   * tokenlarini v2 ga ulaydi (ovoz tugmasi, izohlar), holat matni v2 ranglarida. Kamera doirasi va
+   * qahramon (FaceGuide) — egasi tanlagan rasm — o'zgarmaydi. Mantiq bitta.
+   */
+  ui?: "v2";
 }) {
   const { t, lang } = useT();
+  const v2 = ui === "v2";
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCapturedRef = useRef(onCaptured);
   const [view, setView] = useState<View>({ phase: "loading", cue: "camera", good: false, progress: 0 });
@@ -694,7 +702,7 @@ export default function FaceCapture({
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className={`flex flex-col items-center gap-3 ${v2 ? "legacy-v2" : ""}`}>
       {/* Qahramon va ovoz tugmasi doira burchaklarida, doiradan biroz chiqib turadi. */}
       <div className="relative mt-3 aspect-square w-full max-w-[280px]">
         <div className={`absolute inset-0 overflow-hidden rounded-full bg-black ring-4 ${ring} transition-colors`}>
@@ -727,7 +735,7 @@ export default function FaceCapture({
 
       {error ? (
         <div className="max-w-[300px] space-y-1 text-center">
-          <p className="text-[14px] font-semibold text-rose-700 dark:text-rose-300">❌ {errorText(t, error)}</p>
+          <p className={`text-[14px] font-semibold ${v2 ? "text-v2-danger" : "text-rose-700 dark:text-rose-300"}`}>❌ {errorText(t, error)}</p>
           {error === "denied" && (
             <p className="text-[12px] text-muted-foreground">
               {t("Telefon sozlamalarida Telegram'ga kamera ruxsatini bering va qayta urinib ko'ring.")}
@@ -735,7 +743,7 @@ export default function FaceCapture({
           )}
         </div>
       ) : (
-        <p className={`min-h-[22px] max-w-[300px] text-center text-[15px] font-semibold ${view.good ? "text-emerald-700 dark:text-emerald-300" : ""}`}>
+        <p className={`min-h-[22px] max-w-[300px] text-center text-[15px] font-semibold ${view.good ? (v2 ? "text-v2-success" : "text-emerald-700 dark:text-emerald-300") : ""}`}>
           {cueText(t, view.cue)}
         </p>
       )}

@@ -60,6 +60,7 @@ export default function FaceTestPageV2({ liveness }: { liveness: boolean }) {
         {running ? (
           <div className="rounded-v2-lg border border-v2-border bg-v2-surface p-4">
             <FaceCapture
+              ui="v2"
               key={attempt}
               purpose="enroll"
               liveness={liveness}

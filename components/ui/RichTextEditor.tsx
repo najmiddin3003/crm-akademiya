@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Select from "@/components/ui/Select";
+import V2Select from "@/components/v2/ui/V2Select";
 import { useT } from "@/components/shared/Language";
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, AtSign, Bold, Code, Eraser, Highlighter,
@@ -46,13 +47,22 @@ export default function RichTextEditor({
   onChange,
   fields = [],
   minHeight = 320,
+  ui,
 }: {
   value: string;
   onChange: (html: string) => void;
   fields?: RichTextEditorField[];
   minHeight?: number;
+  /**
+   * Yangi versiya (116-qism, 14.12.2026; ContractFormV2 beradi): `.legacy-v2` (app/globals.css) shu
+   * muharrir ichida eski rang tokenlarini (bg-card, border-border, text-primary…) v2 qiymatlariga ulaydi,
+   * burchaklar v2; shrift o'lchami/format tanlovi — V2Select (eski Select ro'yxati body'ga chiqib, eski
+   * rangda qolardi). Mantiq bitta, eski versiya o'zgarmaydi.
+   */
+  ui?: "v2";
 }) {
   const { t } = useT();
+  const v2 = ui === "v2";
   const editorRef = useRef<HTMLDivElement>(null);
   const lastEmitted = useRef(value);
   // Qaysi div allaqachon to'ldirilgan. Yangi chizilgan div (birinchi ochilish,
@@ -197,15 +207,24 @@ export default function RichTextEditor({
   }
 
   return (
-    <div className={fullscreen ? "fixed inset-0 z-[200] bg-card p-4 flex flex-col" : ""}>
-      <div className="rounded-xl border border-border bg-card overflow-visible flex flex-col" style={fullscreen ? { flex: 1 } : undefined}>
+    <div className={`${fullscreen ? "fixed inset-0 z-[200] bg-card p-4 flex flex-col" : ""} ${v2 ? "legacy-v2" : ""}`.trim() || undefined}>
+      <div className={`${v2 ? "rounded-v2-lg" : "rounded-xl"} border border-border bg-card overflow-visible flex flex-col`} style={fullscreen ? { flex: 1 } : undefined}>
         <div className="flex items-center gap-1 px-2 py-1.5 border-b border-border flex-wrap">
           <button type="button" onClick={() => exec("undo")} className={toolBtn} title={t("Bekor qilish")}><Undo2 className="w-4 h-4" /></button>
           <button type="button" onClick={() => exec("redo")} className={toolBtn} title={t("Qaytarish")}><Redo2 className="w-4 h-4" /></button>
 
           {/* preserveFocus: tanlov muharrirda qolsin — aks holda buyruq hech narsaga qo'llanmaydi. */}
-          <Select size="row" preserveFocus className="w-20" value={fontSize} onChange={(v) => { setFontSize(v); applyFontSize(v); }} options={FONT_SIZES.map((s) => ({ value: s.px, label: s.label }))} title={t("Shrift o'lchami")} />
-          <Select size="row" preserveFocus className="w-28" value={blockFormat} onChange={(v) => { setBlockFormat(v); exec("formatBlock", v); }} options={BLOCK_FORMATS.map((b) => ({ value: b.tag, label: t(b.label) }))} title={t("Format")} />
+          {v2 ? (
+            <>
+              <V2Select preserveFocus clearable={false} searchable={false} label={t("Shrift o'lchami")} className="w-24!" value={fontSize} onChange={(v) => { if (!v) return; setFontSize(v); applyFontSize(v); }} options={FONT_SIZES.map((s) => ({ value: s.px, label: s.label }))} />
+              <V2Select preserveFocus clearable={false} searchable={false} label={t("Format")} className="w-32!" value={blockFormat} onChange={(v) => { if (!v) return; setBlockFormat(v); exec("formatBlock", v); }} options={BLOCK_FORMATS.map((b) => ({ value: b.tag, label: b.label }))} />
+            </>
+          ) : (
+            <>
+              <Select size="row" preserveFocus className="w-20" value={fontSize} onChange={(v) => { setFontSize(v); applyFontSize(v); }} options={FONT_SIZES.map((s) => ({ value: s.px, label: s.label }))} title={t("Shrift o'lchami")} />
+              <Select size="row" preserveFocus className="w-28" value={blockFormat} onChange={(v) => { setBlockFormat(v); exec("formatBlock", v); }} options={BLOCK_FORMATS.map((b) => ({ value: b.tag, label: t(b.label) }))} title={t("Format")} />
+            </>
+          )}
 
           <button type="button" onClick={() => exec("formatBlock", "blockquote")} className={toolBtn} title={t("Iqtibos")}><Quote className="w-4 h-4" /></button>
 
