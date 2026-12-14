@@ -1,11 +1,13 @@
 import type { Db } from "mongodb";
 import type { CurrentUser } from "@/lib/auth";
-import type { BranchScope } from "@/lib/branchScope";
+import { branchInCondition, type BranchScope } from "@/lib/branchScope";
 import { expandBranchPools } from "@/lib/branchPools";
 import { myBonus } from "@/lib/bonusKpi";
 import { computeDebtors } from "@/lib/debtors";
 import { HANDOVERS } from "@/lib/dailyHandover";
 import { holatOf, parseFirstLesson, type HolatSource } from "@/lib/leadHolat";
+import { applyHolatChange, type HolatResult } from "@/lib/leadHolatServer";
+import type { Order } from "@/lib/ordersData";
 import { uzDateIso, uzTimeHm } from "@/lib/uzTime";
 
 // QABUL ADMIN VA MODERATOR ISH STOLI (46-qism, rasmlar «Qabul admin · bosh sahifa», «Moderator · qo'ng'iroq navbati va
@@ -13,8 +15,9 @@ import { uzDateIso, uzTimeHm } from "@/lib/uzTime";
 // biriktiruvidagi rol nomi: «Moderator» → qo'ng'iroq navbati, qolganlari → qabul admin. Rahbar `?as=ISM&mode=` bilan ko'radi.
 //
 // YANGI KOLLEKSIYA `lead_calls` — har qo'ng'iroq natijasi: {id, date, time, at, by, branchId, target: {type, id, name},
-// kind, result, next, callbackAt, note}. Lid holati (bog'lanildi, birinchi dars, rad) — mavjud /api/orders/:id/holat
-// orqali (mijoz chaqiradi), bu yerda faqat jurnal.
+// kind, result, next, callbackAt, note}. Lid holati (bog'lanildi, birinchi dars) — `frontSetHolat` (121-qism): ish stoli
+// /api/orders/:id/holat va /api/groups ni chaqirmaydi, ular «Lidlar» va «Guruhlar» ruxsatini so'raydi, qabul admini
+// esa ularni ushlamasligi mumkin. O'rniga — o'z filiali(lar)i bilan cheklangan, faqat navbatdagi ikki o'tish.
 
 export const LEAD_CALLS = "lead_calls";
 
@@ -459,4 +462,49 @@ export async function myCallStats(db: Db, who: FrontWho, period: "bugun" | "haft
     ],
     recent: [...mine].reverse().slice(0, 12).map(callRow),
   };
+}
+
+// ───────────────────────── Navbatdan lid holati (121-qism) ─────────────────────────
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Navbatdagi «Birinchi darsga yozish» ro'yxati — o'z filiali(lar)idagi faol guruhlar. */
+const LIVE_GROUP = (who: FrontWho) => ({ $and: [branchInCondition(who.branchIds), { status: { $nin: ["archive", "finished"] } }] });
+
+export async function frontGroups(db: Db, who: FrontWho) {
+  const groups = await db
+    .collection("groups")
+    .find(LIVE_GROUP(who), { projection: { _id: 0, id: 1, course: 1, level: 1, teacher: 1, time: 1, day: 1, room: 1, status: 1 } })
+    .sort({ id: 1 })
+    .toArray();
+  return { groups };
+}
+
+/**
+ * Qo'ng'iroqdan keyingi lid holati: javob berdi → «Bog'lanildi», birinchi darsga yozildi → «Birinchi dars».
+ * Qamrov — navbat ko'rsatadigan lidlar (o'z filiali(lar)i, arxivlanmagan); guruh ham o'sha filiallardan, o'qituvchi
+ * guruh kartasidan olinadi. Boshqa o'tishlar (rad, guruhga yozish, bekor qilish) — Lidlar sahifasida.
+ */
+export async function frontSetHolat(db: Db, who: FrontWho, b: Record<string, unknown>, by: string, assignModerator?: string): Promise<Extract<HolatResult, { ok: false }> | { ok: true; before: Order; order: Order }> {
+  const id = Number(b.leadId);
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, error: "Lid noma'lum", status: 400 };
+  const to = b.to === "bog" || b.to === "sinov" ? b.to : null;
+  if (!to) return { ok: false, error: "Bu holatni lid sahifasida o'zgartiring", status: 400 };
+  let sinov: { sana: string; vaqt: string; oqituvchi: string; guruhId: number } | undefined;
+  if (to === "sinov") {
+    const s = (b.sinov ?? {}) as Record<string, unknown>;
+    const sana = String(s.sana ?? "");
+    const vaqt = String(s.vaqt ?? "");
+    const guruhId = Number(s.guruhId);
+    if (!DATE_RE.test(sana) || !TIME_RE.test(vaqt)) return { ok: false, error: "Sinov darsining sanasi yoki vaqti noto'g'ri", status: 400 };
+    if (!Number.isInteger(guruhId) || guruhId <= 0) return { ok: false, error: "Guruhni tanlang", status: 400 };
+    const g = await db.collection("groups").findOne({ $and: [{ id: guruhId }, LIVE_GROUP(who)] }, { projection: { _id: 0, teacher: 1 } });
+    if (!g) return { ok: false, error: "Guruh topilmadi yoki boshqa filialda", status: 404 };
+    sinov = { sana, vaqt, oqituvchi: String(g.teacher ?? "").slice(0, 120), guruhId };
+  }
+  const filter = { $and: [{ id }, branchInCondition(who.branchIds), { archived: { $ne: true } }] };
+  const order = (await db.collection("orders").findOne(filter, { projection: { _id: 0 } })) as unknown as Order | null;
+  if (!order) return { ok: false, error: "Lid topilmadi yoki boshqa filialda", status: 404 };
+  const r = await applyHolatChange(db, filter, order, { to, sinov, by, via: "crm", assignModerator });
+  return r.ok ? { ok: true, before: order, order: r.order } : r;
 }

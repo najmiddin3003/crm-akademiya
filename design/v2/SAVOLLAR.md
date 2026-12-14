@@ -4780,6 +4780,26 @@ barcha hisobot ruxsatlari birlashmasiga. Katalog va `ReportView` mos kelmasa, sk
 Sinov: hisobot ruxsatli vaqtinchalik xodimlar. O'z hisobotlari API'si 200, boshqasiniki 403. Ruxsati yo'q
 hisobot sahifasi katalogga qaytaradi. «Kirim va chiqim» va «Imtihon fanlari» brauzerda 403siz ochildi.
 
+**864. Qabul admini navbati «Lidlar» va «Guruhlar» ruxsatisiz ishlaydi** — qilindi
+121-qism (14.12.2026). Qo'ng'iroq navbati «Birinchi darsga yozish» uchun guruhlarni `/api/groups` dan, lid holatini
+esa `/api/orders/:id/holat` dan olardi. Ikkalasi «Guruhlar» va «Lidlar» ruxsatini so'raydi. Shu ruxsati yo'q qabul
+admini uchun guruh ro'yxati bo'sh chiqardi, holat esa o'zgarmasdi. Natijada lid «Birinchi dars» bosqichiga
+o'tmas, ustoz uni bosh sahifasida ko'rmasdi.
+- Endi navbat ish stolining o'z API'sidan foydalanadi:
+  - `/api/front?view=groups` — xodim filiali(lar)idagi faol guruhlar;
+  - `POST /api/front {action: "holat"}` — faqat ikki o'tish: «Bog'lanildi» va «Birinchi dars».
+- Lid ham, guruh ham xodimning o'z filiali(lar)idan bo'lishi kerak. O'qituvchi so'rovdan emas, guruh kartasidan
+  olinadi. Rad etish, guruhga yozish va bekor qilish avvalgidek Lidlar sahifasida qoladi.
+- Guruhdagi xabarning «Status:» qatori va botdan kelgan lidga xabar `/api/orders/:id/holat` dagidek yuboriladi.
+  Rahbar `as=` bilan ko'rib turganda muallif sifatida rahbarning o'zi yoziladi.
+- «Lidlar» ruxsati bo'lmasa, navbatdagi «Yangi lid» va «Lid sahifasini ochish» havolalari ko'rsatilmaydi.
+- Xaritadan `/api/groups` va `/api/orders/[id]/holat` dagi ta'sirsiz `/front-calls`, `/front-results` kalitlari
+  olib tashlandi.
+Sinov: faqat `/front-calls` va `/front-results` ruxsatli vaqtinchalik xodim. Eski ikki API unga 403 qaytardi.
+Brauzerda «Javob berdi» → «Birinchi darsga yozish» → guruh → kun → «Saqlash» bosildi. Lid «Birinchi dars»
+bosqichiga o'tdi, o'qituvchi guruhdan olindi, sahifada 403 bo'lmadi. Noto'g'ri so'rovlar (rad, boshqa guruh,
+noto'g'ri sana, guruhsiz, yo'q lid) 400/404 qaytardi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

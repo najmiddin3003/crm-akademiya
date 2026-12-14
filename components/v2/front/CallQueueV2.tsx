@@ -14,8 +14,8 @@ import V2Select from "@/components/v2/ui/V2Select";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
 import { groupWeekdays } from "@/lib/attendance";
 import type { Group } from "@/lib/groups";
-import { useGroups } from "@/hooks/useGroups";
 import { Card } from "@/components/v2/teacher/teacherBits";
+import { useCanOpen } from "@/components/v2/shell/ShellContext";
 
 // YANGI VERSIYA — MODERATOR · QO'NG'IROQ NAVBATI (46-qism, rasmlar «Moderator · qo'ng'iroq navbati va natija», telefonda
 // «qo'ng'iroq navbati», «qo'ng'iroq natijasi oynasi»). Navbat tartibi: muddati o'tgan qayta qo'ng'iroq → yangi lid (24 soat
@@ -74,6 +74,8 @@ export default function CallQueueV2({ as }: { as?: string }) {
   const [tab, setTab] = useState<"navbat" | "bajarildi">("navbat");
   const [selKey, setSelKey] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
+  // «Lidlar» ruxsati bo'lmasa lid sahifasiga havola ko'rsatilmaydi — u yerda «ruxsat yo'q» chiqadi (FrontHomeV2 dagidek).
+  const canLeads = useCanOpen("/orders-list");
 
   if (error)
     return (
@@ -104,10 +106,12 @@ export default function CallQueueV2({ as }: { as?: string }) {
             <BarChart3 className="size-4" strokeWidth={1.75} aria-hidden />
             {t("Natijalarim")}
           </Link>
-          <Link href="/orders-list?add=1" className={secondaryBtn}>
-            <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
-            {t("Yangi lid")}
-          </Link>
+          {canLeads ? (
+            <Link href="/orders-list?add=1" className={secondaryBtn}>
+              <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
+              {t("Yangi lid")}
+            </Link>
+          ) : null}
         </div>
       </div>
 
@@ -276,13 +280,15 @@ function Kpi({ icon, tone, value, label }: { icon: React.ReactNode; tone: "brand
   );
 }
 
+type QueueGroup = Pick<Group, "id" | "course" | "level" | "teacher" | "time" | "day" | "room" | "status">;
+
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
 
 function CallPanel({ item, as, today, now, onClose, onSaved }: { item: Item; as?: string; today: string; now: string; onClose: () => void; onSaved: (next: boolean) => void }) {
   const { t } = useT();
   const fmt = useProfileFmt();
   const { showError, showSuccess } = useToast();
-  const { groups } = useGroups();
+  const canLeads = useCanOpen("/orders-list");
   const [result, setResult] = useState<string | null>(null);
   const [next, setNext] = useState<string>("");
   const [groupId, setGroupId] = useState("");
@@ -292,8 +298,10 @@ function CallPanel({ item, as, today, now, onClose, onSaved }: { item: Item; as?
   const [saving, setSaving] = useState(false);
   const isLead = item.target.type === "lead";
   const canBook = isLead && (item.kind === "yangi" || item.kind === "qayta");
-
-  const live = useMemo(() => (groups ?? []).filter((g: Group) => g.status !== "archive" && g.status !== "finished"), [groups]);
+  const asQ = as ? `&as=${encodeURIComponent(as)}&mode=moderator` : "";
+  // Guruhlar — ish stolining o'z API'sidan (o'z filiali, faol guruhlar): /api/groups «Guruhlar» ruxsatini so'raydi.
+  const { data: gd } = useReportData<{ groups: QueueGroup[] }>(canBook ? `/api/front?view=groups${asQ}` : null);
+  const live = useMemo(() => gd?.groups ?? [], [gd]);
   const g = live.find((x) => String(x.id) === groupId) ?? null;
   const days = useMemo(() => {
     if (!g) return [] as string[];
@@ -327,16 +335,15 @@ function CallPanel({ item, as, today, now, onClose, onSaved }: { item: Item; as?
       return showError(r.error);
     }
     // Lid holati: javob berdi → bog'lanildi; birinchi darsga yozish → «Birinchi dars».
+    // Ish stolining o'z amali (o'z filiali) — /api/orders/:id/holat «Lidlar» ruxsatini so'raydi.
+    const setHolat = (body: Record<string, unknown>) =>
+      fetch("/api/front", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "holat", leadId: item.target.id, ...body, ...(as ? { as, mode: "moderator" } : {}) }) });
     if (isLead && result === "javob" && item.kind === "yangi") {
-      await fetch(`/api/orders/${item.target.id}/holat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "set", to: "bog" }) }).catch(() => null);
+      await setHolat({ to: "bog" }).catch(() => null);
     }
     if (isLead && result === "javob" && next === "birinchi_dars" && g) {
       const start = (/(\d{1,2}):(\d{2})/.exec(g.time || "")?.[0] ?? "09:00").padStart(5, "0");
-      const h = await fetch(`/api/orders/${item.target.id}/holat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "set", to: "sinov", sinov: { sana: day, vaqt: start, oqituvchi: g.teacher ?? "", guruhId: g.id } }),
-      })
+      const h = await setHolat({ to: "sinov", sinov: { sana: day, vaqt: start, guruhId: g.id } })
         .then((x) => x.json())
         .catch(() => null);
       if (!h?.ok) showError(h?.error ?? t("Lid holati o'zgarmadi — lid sahifasida yozing"));
@@ -462,7 +469,7 @@ function CallPanel({ item, as, today, now, onClose, onSaved }: { item: Item; as?
           {t("Saqlash")}
         </button>
       </div>
-      {isLead ? (
+      {isLead && canLeads ? (
         <Link href={`/orders-list/${item.target.id}`} className="mt-3 block text-center text-v2-small text-v2-brand-text">
           {t("Lid sahifasini ochish")}
         </Link>
