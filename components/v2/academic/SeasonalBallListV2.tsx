@@ -1,39 +1,35 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ClipboardList, Download, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, Archive, ClipboardList, Download, MoreHorizontal, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/components/shared/Language";
-import V2Confirm from "@/components/v2/form/V2Confirm";
 import { Avatar, B, PageHead, PageShell, SummaryLine, TH, downloadCsv, fmtNum } from "@/components/v2/students/lists/listKit";
 import ActionMenu from "@/components/v2/ui/ActionMenu";
 import V2Pagination from "@/components/v2/ui/V2Pagination";
 import V2Select from "@/components/v2/ui/V2Select";
-import { primaryBtn, secondaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
+import { secondaryBtn, secondaryIcon } from "@/components/v2/ui/buttons";
 import { ROW_TINT } from "@/components/v2/ui/table";
 import { MONTHS } from "@/lib/i18n";
 import type { SeasonalAssessment } from "@/lib/seasonalAssessments";
-import SeasonalBallEditDialogV2 from "./SeasonalBallEditDialogV2";
 
-// YANGI VERSIYA — O'QUV BO'LIMI → MAVSUMIY BAHOLASH → ESKI BALL TIZIMI RO'YXATI (/seasonal-assessment?view=ball,
-// 105-qism, 13.12.2026, rasmsiz). Eski fayllar — components/seasonalAssessment/SeasonalAssessmentsPage.tsx va
-// SeasonalAssessmentEditModal.tsx (o'zgarmagan). Tahrirlash oynasi — ./SeasonalBallEditDialogV2.tsx.
-// Bu — eski `seasonal_assessments` (oyiga bitta ball + izoh). `/seasonal-assessment` (parametrsiz) — yangi chorak
-// baholash (SeasonGradesV2); sarlavhada unga «Chorak baholash» havolasi bor.
+// YANGI VERSIYA — O'QUV BO'LIMI → MAVSUMIY BAHOLASH → «ESKI BALLAR (ARXIV)» (/seasonal-assessment?view=ball;
+// 105-qism, 13.12.2026; 127-qismdan faqat ko'rish). Eski fayllar — components/seasonalAssessment/SeasonalAssessmentsPage.tsx
+// va SeasonalAssessmentEditModal.tsx (o'zgarmagan).
+// Bu — eski `seasonal_assessments` (oyiga bitta ball + izoh). SAVOLLAR 819 javobi (127-qism, «Faqat arxiv»): yangi
+// versiyada baholashning yagona yo'li — chorak baholash (`/seasonal-assessment`, SeasonGradesV2; uning sarlavhasida
+// shu sahifaga «Eski ballar (arxiv)» havolasi bor). Bu yerda qo'shish, tahrirlash va o'chirish YO'Q;
+// `/seasonal-assessment/add` yangi versiyada chorak baholashga o'tkaziladi. Eski versiyada hammasi avvalgidek.
 //
 // Eskisidek: GET /api/seasonal-assessments; filtrlar oy / o'quvchi / kurs / guruh (variantlar ro'yxatning o'zidan),
 // brauzerda; sahifalash (sukut 50); jami soni; «Amallar» → CSV va EXCEL (filtrlangan qatorlar, fayl nomi
-// mavsumiy-baholash.csv/.xls); qatorda tahrirlash (PATCH — oyna) va o'chirish (DELETE /api/seasonal-assessments/:id,
-// tasdiq bilan); «Baholash qo'shish» — /seasonal-assessment/add (oy → kurs → guruh → o'quvchilar; yangi versiyada
-// SeasonalAssessmentAddV2).
+// mavsumiy-baholash.csv/.xls).
 // Farqi: eskidagi doim bo'sh «Sana» ustuni o'rniga yozuvning OYI ko'rsatiladi (yozuvda sana yo'q, faqat oy);
 // Excel faylida ham shu ustun. Yangi: yuklanish skeleti, xato holati + «Qayta urinish», bo'sh holat.
 
-const COLS = 8;
+const COLS = 7;
 const TD = "px-2.5 py-2.5 align-middle";
-const ICON_BTN =
-  "inline-flex size-8 items-center justify-center rounded-v2-md text-v2-text-2 transition-colors hover:bg-v2-surface-2 hover:text-v2-text focus-visible:outline-none focus-visible:shadow-v2-focus";
 
 function escHtml(v: string | number): string {
   return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -52,7 +48,7 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function SeasonalBallListV2() {
   const { t, lang } = useT();
-  const { showSuccess, showError } = useToast();
+  const { showSuccess } = useToast();
 
   const [rows, setRows] = useState<SeasonalAssessment[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -65,10 +61,6 @@ export default function SeasonalBallListV2() {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-
-  const [editTarget, setEditTarget] = useState<SeasonalAssessment | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<SeasonalAssessment | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,27 +123,6 @@ export default function SeasonalBallListV2() {
     showSuccess(t("Excel yuklab olindi — {filtered} ta", { filtered: filtered.length }));
   }
 
-  async function confirmDelete() {
-    if (!deleteTarget || deleting) return;
-    const r = deleteTarget;
-    setDeleting(true);
-    try {
-      const res = await fetch(`/api/seasonal-assessments/${r.id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!data.ok) {
-        showError(t(data.error || "O'chirilmadi"));
-        return;
-      }
-      setRows((prev) => (prev ? prev.filter((x) => x.id !== r.id) : prev));
-      showSuccess(t("Baho o'chirildi"));
-    } catch {
-      showError(t("Serverga ulanib bo'lmadi"));
-    } finally {
-      setDeleting(false);
-      setDeleteTarget(null);
-    }
-  }
-
   function setFilter(set: (v: string) => void) {
     return (v: string) => {
       set(v);
@@ -162,8 +133,8 @@ export default function SeasonalBallListV2() {
   return (
     <PageShell>
       <PageHead
-        title={t("Mavsumiy baholash")}
-        subtitle={t("Oyiga bitta ball va izoh — eski ball tizimi")}
+        title={t("Eski ballar (arxiv)")}
+        subtitle={t("Oyiga bitta ball va izoh — eski tizim. Yangi baholar chorak baholashda qo'yiladi, bu yerda faqat ko'rish va yuklab olish.")}
         actions={
           <>
             <Link href="/seasonal-assessment" className={secondaryBtn}>
@@ -184,10 +155,6 @@ export default function SeasonalBallListV2() {
                 </button>
               )}
             </ActionMenu>
-            <Link href="/seasonal-assessment/add" className={primaryBtn}>
-              <Plus className="size-4" strokeWidth={2} aria-hidden />
-              {t("Baholash qo'shish")}
-            </Link>
           </>
         }
       />
@@ -218,10 +185,7 @@ export default function SeasonalBallListV2() {
                 <th className={TH}>{t("Guruh")}</th>
                 <th className={TH}>{t("Oy")}</th>
                 <th className={`${TH} text-right`}>{t("Ball")}</th>
-                <th className={TH}>{t("Izoh")}</th>
-                <th className={`${TH} w-24 pr-4`}>
-                  <span className="sr-only">{t("Amallar")}</span>
-                </th>
+                <th className={`${TH} pr-4`}>{t("Izoh")}</th>
               </tr>
             </thead>
             <tbody>
@@ -240,8 +204,7 @@ export default function SeasonalBallListV2() {
                     <td className={TD}><div className="h-3 w-24 rounded bg-v2-skeleton" /></td>
                     <td className={TD}><div className="h-3 w-16 rounded bg-v2-skeleton" /></td>
                     <td className={TD}><div className="ml-auto h-3 w-8 rounded bg-v2-skeleton" /></td>
-                    <td className={TD}><div className="h-3 w-28 rounded bg-v2-skeleton" /></td>
-                    <td className={`${TD} pr-4`} />
+                    <td className={`${TD} pr-4`}><div className="h-3 w-28 rounded bg-v2-skeleton" /></td>
                   </tr>
                 ))}
 
@@ -250,7 +213,7 @@ export default function SeasonalBallListV2() {
                   <td colSpan={COLS} className="p-5">
                     <div className="flex flex-col items-center gap-2 rounded-v2-lg bg-v2-surface-2 px-6 py-10 text-center">
                       <span className="flex size-10 items-center justify-center rounded-v2-md bg-v2-surface text-v2-text-3 shadow-v2-sm">
-                        <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden />
+                        {failed && !rows ? <ClipboardList className="size-5" strokeWidth={1.75} aria-hidden /> : <Archive className="size-5" strokeWidth={1.75} aria-hidden />}
                       </span>
                       {failed && !rows ? (
                         <>
@@ -286,11 +249,8 @@ export default function SeasonalBallListV2() {
                         </>
                       ) : (
                         <>
-                          <div className="text-v2-section text-v2-text">{t("Baho topilmadi")}</div>
-                          <Link href="/seasonal-assessment/add" className={`${primaryBtn} mt-2`}>
-                            <Plus className="size-4" strokeWidth={2} aria-hidden />
-                            {t("Baholash qo'shish")}
-                          </Link>
+                          <div className="text-v2-section text-v2-text">{t("Arxivda baho yo'q")}</div>
+                          <div className="max-w-md text-v2-small text-v2-text-2">{t("Eski tizimda oylik ball qo'yilmagan. Yangi baholar chorak baholashda.")}</div>
                         </>
                       )}
                     </div>
@@ -311,24 +271,8 @@ export default function SeasonalBallListV2() {
                   <td className={`${TD} whitespace-nowrap`}>{r.groupName}</td>
                   <td className={`${TD} whitespace-nowrap text-v2-text-2`}>{monthLabel(r.month)}</td>
                   <td className={`${TD} text-right font-semibold tabular-nums text-v2-text`}>{r.ball}</td>
-                  <td className={`${TD} max-w-[320px] truncate text-v2-text-2`} title={r.izoh || undefined}>
+                  <td className={`${TD} max-w-[360px] truncate pr-4 text-v2-text-2`} title={r.izoh || undefined}>
                     {r.izoh || "—"}
-                  </td>
-                  <td className={`${TD} pr-4`}>
-                    <div className="flex items-center justify-end gap-0.5">
-                      <button type="button" onClick={() => setEditTarget(r)} title={t("Tahrirlash")} aria-label={`${r.studentName} — ${t("Tahrirlash")}`} className={ICON_BTN}>
-                        <Pencil className="size-4" strokeWidth={1.75} aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(r)}
-                        title={t("O'chirish")}
-                        aria-label={`${r.studentName} — ${t("O'chirish")}`}
-                        className={`${ICON_BTN} hover:bg-v2-danger-bg hover:text-v2-danger`}
-                      >
-                        <Trash2 className="size-4" strokeWidth={1.75} aria-hidden />
-                      </button>
-                    </div>
                   </td>
                 </tr>
               ))}
@@ -347,25 +291,6 @@ export default function SeasonalBallListV2() {
         />
       </div>
 
-      {editTarget && (
-        <SeasonalBallEditDialogV2
-          assessment={editTarget}
-          onClose={() => setEditTarget(null)}
-          onSaved={(a) => setRows((prev) => (prev ? prev.map((x) => (x.id === a.id ? a : x)) : prev))}
-        />
-      )}
-      {deleteTarget && (
-        <V2Confirm
-          title={t("Rostdan ham o'chirmoqchimisiz?")}
-          body={`${deleteTarget.studentName} — ${deleteTarget.course} / ${deleteTarget.groupName}, ${monthLabel(deleteTarget.month)}`}
-          confirmLabel={deleting ? t("O'chirilmoqda…") : t("O'chirish")}
-          cancelLabel={t("Yo'q")}
-          onConfirm={() => void confirmDelete()}
-          onCancel={() => {
-            if (!deleting) setDeleteTarget(null);
-          }}
-        />
-      )}
     </PageShell>
   );
 }

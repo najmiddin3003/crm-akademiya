@@ -4430,7 +4430,7 @@ davomatini ko'rish» tugmasi qo'shildi. Shu joy ma'qulmi?
 
 ### 85-qism — Baholash qo'shish, eski ball tizimi (13.12.2026)
 
-**819. Savol: eski ball tizimi kerakmi?**
+**819. Savol: eski ball tizimi kerakmi?** (870 da yopildi)
 «Baholash qo'shish» (oyiga bitta ball va izoh) yangi dizaynda. Saqlash eskisidek, keyin eski ro'yxatga (`?classic=1`)
 qaytadi, chunki ro'yxatning yangi versiyasi — kurs mezonlari bo'yicha chorak baholash. Sahifada shu haqda ogohlantirish
 bor. Eski ball tizimi hali kerakmi yoki keyinroq butunlay olib tashlaymizmi?
@@ -4639,7 +4639,7 @@ saqlanadi. O'zgaruvchilar kursor turgan joyga qo'yiladi.
 Sahifada ochiq yozilgan: bu sozlamani hozir hech qaysi kod o'qimaydi, ya'ni SMS avtomatik ketmaydi (eskisida ham shunday edi).
 *Savol:* avtomatik yuborishni ishga tushiramizmi yoki bo'limni yashiramizmi?
 
-**844. Eski ball ro'yxati yangi dizaynda** — qilindi; taxmin
+**844. Eski ball ro'yxati yangi dizaynda** — qilindi; taxmin (870 da yopildi)
 105-qism. «Baholash qo'shish»dan keyin endi eski sahifaga emas, `/seasonal-assessment?view=ball` ga qaytiladi.
 U yerda oylik ballar ro'yxati, tahrir, o'chirish va Excel/CSV bor. «Sana» ustuni «Oy» deb nomlandi.
 *Taxmin (819):* eski ball tizimi qoladi va ikkala ro'yxat yonma-yon turadi. Olib tashlash qarori hali sizda.
@@ -4890,6 +4890,24 @@ tushardi, endi Davr, Filial va Excel bilan bir qatorga sig'adi. To'liq nom sichq
 sahifaning sarlavhasida qoldi. Sahifaning o'zi va eski versiyadagi tugma o'zgarmadi.
 Sinov (admin, lokal): 1024 px'da to'rttala boshqaruv bir qatorda turdi, tugma `/nazorat-davomat/viewing`ni ochdi,
 /api xatosi yo'q.
+Xarita o'zgarmadi.
+
+**870. Eski oylik ballar — faqat arxiv** — qilindi (819 javobi)
+127-qism (14.12.2026). Egasi «Faqat arxiv» variantini tanladi. Yangi versiyada baholashning yagona yo'li — chorak
+baholash (kurs mezonlari, ota-onalarga yuborish). Eski oylik ballar (`seasonal_assessments`) faqat ko'rish uchun qoldi:
+- «Mavsumiy baholash» sarlavhasida yangi havola — «Eski ballar (arxiv)» (`/seasonal-assessment?view=ball`).
+- Arxiv sahifasi: filtrlar (oy, o'quvchi, kurs, guruh), jami soni, CSV va Excel. Qo'shish, tahrirlash va o'chirish
+  olib tashlandi. Baho bo'lmasa: «Arxivda baho yo'q».
+- `/seasonal-assessment/add` yangi versiyada chorak baholashga o'tkaziladi.
+- Ishlatilmay qolgan ikki fayl o'chirildi: `SeasonalAssessmentAddV2.tsx` (85-qism) va `SeasonalBallEditDialogV2.tsx`
+  (105-qism).
+- Eski versiya o'zgarmadi: u yerda oylik ball avvalgidek qo'shiladi va tahrirlanadi (`?classic=1` ham shunday). API
+  ham o'zgarmadi. Eski versiya olib tashlanganda ma'lumot bazada qoladi va arxivda ko'rinaveradi.
+Sinov (admin, lokal; 2 ta ball vaqtincha qo'shildi):
+- chorak baholashdagi havola arxivni ochdi, 2 ta qator chiqdi, qatorlarda tugma yo'q;
+- `/seasonal-assessment/add` chorak baholashga o'tdi, eski versiyada esa avvalgidek ochildi;
+- arxiv bo'sh bo'lganda tushuntirish chiqdi;
+- /api xatosi yo'q. Baza tiklandi.
 Xarita o'zgarmadi.
 
 ## Reja

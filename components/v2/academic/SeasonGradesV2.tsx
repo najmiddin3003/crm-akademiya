@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, ChevronRight, Info, Loader2, Plus, Send, X } from "lucide-react";
+import { Archive, ArrowLeft, ChevronRight, Info, Loader2, Plus, Send, X } from "lucide-react";
 import { useT } from "@/components/shared/Language";
+import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
 import V2Confirm from "@/components/v2/form/V2Confirm";
 import V2Dialog from "@/components/v2/form/V2Dialog";
@@ -69,6 +70,11 @@ export default function SeasonGradesV2() {
         subtitle={t("Ustoz chorak oxirida har o'quvchini mezonlar bo'yicha baholaydi, natija ota-onaga boradi")}
         actions={
           <>
+            {/* 127-qism (SAVOLLAR 819 — «Faqat arxiv»): eski oylik ballar faqat ko'rish uchun. */}
+            <Link href="/seasonal-assessment?view=ball" className={secondaryBtn}>
+              <Archive className="size-4" strokeWidth={1.75} aria-hidden />
+              {t("Eski ballar (arxiv)")}
+            </Link>
             <button type="button" onClick={() => setCrit(true)} disabled={!d} className={secondaryBtn}>
               {t("Mezonlar")}
             </button>
