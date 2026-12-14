@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import { fmtSum, initialsOf } from "@/components/v2/employees/employeeBits";
 import { prefetchStudentPayment } from "@/components/v2/finance/StudentPaymentModalV2";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
+import { isOverDebtLimit } from "@/lib/debtorsTypes";
 import type { PupilProfilePayload } from "@/lib/pupilProfile";
 import type { Ledger } from "./profileLedger";
 import { ageOf, borderIcon, linkBtn, phoneParts, pupilTone, toIso, ToneBadge, type ProfileFmt } from "./profileBits";
@@ -111,9 +112,12 @@ export default function StudentSideCardV2({
                 {t("hisob to'liq emas")}
               </div>
             ) : ledger.debt > 0 ? (
-              <div className="mt-0.5 flex items-center gap-1 text-v2-caption font-medium text-v2-danger">
+              <div
+                className="mt-0.5 flex items-center gap-1 text-v2-caption font-medium text-v2-danger"
+                title={p.debtLimit > 0 ? t("Qarzdorlik limiti: {sum} so'm", { sum: fmtSum(p.debtLimit) }) : undefined}
+              >
                 <CircleAlert className="size-3.5" strokeWidth={2} aria-hidden />
-                {t("Qarzdorlik")}
+                {isOverDebtLimit(ledger.debt, p.debtLimit) ? t("Qarz limitdan oshgan") : t("Qarzdorlik")}
               </div>
             ) : ledger.credit > 0 ? (
               <div className="mt-0.5 text-v2-caption text-v2-success">{t("oldindan to'langan")}</div>

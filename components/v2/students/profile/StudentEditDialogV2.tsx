@@ -534,7 +534,7 @@ export default function StudentEditDialogV2({
                 />
               </Field>
             </div>
-            <Field label={t("Qarzdorlik limiti")} optional hint={t("Hozircha faqat saqlanadi — to'lov va qarz hisobiga ta'sir qilmaydi.")}>
+            <Field label={t("Qarzdorlik limiti")} optional hint={t("Qarz shu summadan oshsa, «Qarzdorlar» hisobotida va o'quvchi sahifasida ajratib ko'rsatiladi. To'lov va davomatga ta'sir qilmaydi.")}>
               <MoneyField value={f.debtLimit} onChange={(v) => set("debtLimit", v)} compact ariaLabel={t("Qarzdorlik limiti")} />
             </Field>
             <Field label={t("Marketing so'rovnomasi")} optional>

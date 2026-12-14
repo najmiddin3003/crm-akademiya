@@ -8,6 +8,7 @@ import { fmtSum } from "@/components/v2/employees/employeeBits";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import { FAN_DOT, fanOf } from "@/components/v2/ui/fan";
 import { GROUP_TONE } from "@/components/v2/ui/groupStatus";
+import { isOverDebtLimit } from "@/lib/debtorsTypes";
 import type { ProfileGroup } from "@/lib/pupilProfile";
 import ActivityList from "./ActivityList";
 import { debtMonthsOf, firstDebtCell, lessonsOfMonth, markStats, marksOfMonth, monthSummaryState } from "./profileLedger";
@@ -207,8 +208,11 @@ function GroupsCard({ data, fmt, canPay, canGroups, onPay, onAddGroup, onTransfe
 
 /* ── To'lovlar (qisqa) ────────────────────────────────────────────── */
 
-function PaymentsMini({ ledger, fmt, canPay, onPay, goTab }: TabProps) {
+function PaymentsMini({ data, ledger, fmt, canPay, onPay, goTab }: TabProps) {
   const { t } = useT();
+  // 125-qism (SAVOLLAR 834): qarz kartadagi «Qarzdorlik limiti»dan oshsa — faqat ogohlantirish.
+  const limit = data.pupil.debtLimit;
+  const overLimit = isOverDebtLimit(ledger.debt, limit);
   const empty = ledger.paymentsCount === 0 && ledger.debt === 0 && ledger.totalPaid === 0;
   const debtMonths = debtMonthsOf(ledger);
   const first = firstDebtCell(ledger);
@@ -282,6 +286,11 @@ function PaymentsMini({ ledger, fmt, canPay, onPay, goTab }: TabProps) {
                 {ledger.offset > 0 && (
                   <span className="mt-0.5 block text-v2-caption text-v2-text-2">
                     {t("oylar bo'yicha {a} so'm − ortiqcha to'langan {b} so'm", { a: fmtSum(ledger.monthDebtSum), b: fmtSum(ledger.offset) })}
+                  </span>
+                )}
+                {overLimit && (
+                  <span className="mt-0.5 block text-v2-caption font-semibold text-v2-danger">
+                    {t("Qarzdorlik limiti ({sum} so'm) oshgan", { sum: fmtSum(limit) })}
                   </span>
                 )}
               </span>

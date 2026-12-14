@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calendar, ChevronDown, CircleAlert, MessageSquare, TriangleAlert, Wallet } from "lucide-react";
+import { Calendar, ChevronDown, CircleAlert, Gauge, MessageSquare, TriangleAlert, Wallet } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useToast } from "@/components/ui/Toast";
 import { useBranch } from "@/components/shared/BranchContext";
@@ -12,7 +12,7 @@ import V2DateField from "@/components/v2/form/V2DateField";
 import { Segmented } from "@/components/v2/form/fields";
 import V2Select from "@/components/v2/ui/V2Select";
 import { panelTriggerCls } from "@/components/v2/ui/buttons";
-import type { DebtorRow, DebtorsReport } from "@/lib/debtorsTypes";
+import { isOverDebtLimit, type DebtorRow, type DebtorsReport } from "@/lib/debtorsTypes";
 import type { ReportDef } from "@/lib/reportsCatalog";
 import type { StudentRow } from "@/lib/studentsData";
 import { CENTER_NAME, DOC_FOOTER, useBranchOptions, useReportData, useReportFmt, useToday } from "./reportHooks";
@@ -27,6 +27,8 @@ import { ErrorBanner, KpiStrip, NoteLine, ReportShell, ReportTable, type TableCo
 // to'lov). Hisob — lib/debtors.ts (20.09.2026 kelishuvi: o'tgan darslar × dars narxi −
 // to'langan; Bosh sahifadagi «Qarzdorlar» bilan bir xil), oylar — FIFO (lib/debtorsTypes.ts →
 // unpaidMonths). Rasm izohidagi «oylar bo'yicha» qoida — SAVOLLAR 149 (qaror kutilmoqda).
+// 125-qism (SAVOLLAR 834 javobi): qarzi kartadagi «Qarzdorlik limiti»dan oshgan o'quvchi ajratib ko'rsatiladi —
+// «Qarz» ustunida belgi, «Limit» filtri va «Limitdan oshgan» katagi (lib/debtorsTypes.ts → isOverDebtLimit).
 
 type Resp = DebtorsReport & { ok: true; branchId: number };
 type Term = "all" | "one" | "many";
@@ -50,6 +52,7 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
   const [branch, setBranch] = useState("");
   const [groupId, setGroupId] = useState("");
   const [term, setTerm] = useState<Term>("all");
+  const [limitOnly, setLimitOnly] = useState(false);
   const [smsFor, setSmsFor] = useState<{ name: string; phone: string } | null>(null);
   const [payFor, setPayFor] = useState<DebtorRow | null>(null);
 
@@ -68,11 +71,16 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
   }, [debtors]);
   const byGroup = groupId ? debtors.filter((r) => r.groups.some((g) => String(g.groupId) === groupId)) : debtors;
   const months = (r: DebtorRow) => r.unpaid?.count ?? 1;
-  const rows = byGroup.filter((r) => (term === "one" ? months(r) === 1 : term === "many" ? months(r) >= 2 : true));
+  const overLimit = (r: DebtorRow) => isOverDebtLimit(r.debt, r.debtLimit);
+  const rows = byGroup
+    .filter((r) => (term === "one" ? months(r) === 1 : term === "many" ? months(r) >= 2 : true))
+    .filter((r) => !limitOnly || overLimit(r));
 
   const total = rows.reduce((s, r) => s + r.debt, 0);
   const many = rows.filter((r) => months(r) >= 2);
   const manySum = many.reduce((s, r) => s + r.debt, 0);
+  const over = rows.filter(overLimit);
+  const overSum = over.reduce((s, r) => s + r.debt, 0);
   const groupName = groupId ? (groupOptions.find((g) => g.value === groupId)?.label ?? "") : t("Barcha guruhlar");
   const termName = term === "one" ? t("1 oy") : term === "many" ? t("2+ oy") : t("Barcha muddatlar");
   const asOfText = t("{date} holatiga", { date: f.dayMonth(asOf) });
@@ -138,13 +146,23 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
       label: t("Qarz, so'm"),
       align: "right",
       render: (r) => (
-        <span className="inline-flex items-center justify-end gap-1 font-semibold text-v2-text">
-          {r.incomplete && (
-            <span title={t("Hisob to'liq emas: ba'zi guruhda narx yoki jadval kiritilmagan")}>
-              <TriangleAlert className="size-3.5 text-v2-warning" strokeWidth={2} aria-label={t("Hisob to'liq emas")} />
+        <span className="inline-flex flex-col items-end gap-0.5">
+          <span className="inline-flex items-center justify-end gap-1 font-semibold text-v2-text">
+            {r.incomplete && (
+              <span title={t("Hisob to'liq emas: ba'zi guruhda narx yoki jadval kiritilmagan")}>
+                <TriangleAlert className="size-3.5 text-v2-warning" strokeWidth={2} aria-label={t("Hisob to'liq emas")} />
+              </span>
+            )}
+            {fmtNum(r.debt)}
+          </span>
+          {overLimit(r) && (
+            <span
+              className="inline-flex h-5 items-center whitespace-nowrap rounded-v2-full bg-v2-danger-bg px-1.5 text-[11px] font-semibold text-v2-danger"
+              title={t("Qarzdorlik limiti: {sum} so'm", { sum: fmtNum(r.debtLimit ?? 0) })}
+            >
+              {t("Limitdan oshgan")}
             </span>
           )}
-          {fmtNum(r.debt)}
         </span>
       ),
     },
@@ -194,11 +212,12 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
       branchLabel: branchName,
       dateLabel: f.fullDate(asOf),
       author,
-      filters: [asOfText, branchName, groupName, termName].join(" · "),
+      filters: [asOfText, branchName, groupName, termName, ...(limitOnly ? [t("Limitdan oshgan")] : [])].join(" · "),
       kpis: [
         { label: t("Jami qarz"), value: `${fmtNum(total)} ${t("so'm")}` },
         { label: t("Qarzdorlar"), value: t("{n} o'quvchi", { n: rows.length }) },
         { label: t("2+ oy"), value: t("{n} o'quvchi", { n: many.length }) },
+        { label: t("Limitdan oshgan"), value: t("{n} o'quvchi", { n: over.length }) },
       ],
       sections: [
         {
@@ -211,7 +230,7 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
             { label: t("Oxirgi to'lov") },
             { label: t("Telefon"), key: "phone" },
           ],
-          rows: rows.map((r, i) => [i + 1, r.name, r.groups.map(groupText).join(", "), monthsText(r), r.debt, lastPay(r), phoneOf(r) ? fmtPhone(phoneOf(r)) : null]),
+          rows: rows.map((r, i) => [i + 1, overLimit(r) ? `${r.name} (${t("limitdan oshgan")})` : r.name, r.groups.map(groupText).join(", "), monthsText(r), r.debt, lastPay(r), phoneOf(r) ? fmtPhone(phoneOf(r)) : null]),
           total: [null, t("Jami"), null, null, total, null, null],
         },
       ],
@@ -257,6 +276,15 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
           />
           <V2Select variant="value" label={t("Filial")} value={branchId} onChange={(v) => { setBranch(v); setGroupId(""); }} options={branchOptions} searchable={false} />
           <V2Select variant="value" label={t("Guruh")} emptyLabel="Hammasi" value={groupId} onChange={setGroupId} options={groupOptions} />
+          <V2Select
+            variant="value"
+            label={t("Limit")}
+            emptyLabel="Hammasi"
+            value={limitOnly ? "over" : ""}
+            onChange={(v) => setLimitOnly(v === "over")}
+            options={[{ value: "over", label: t("Limitdan oshgan") }]}
+            searchable={false}
+          />
         </>
       }
       filtersEnd={
@@ -295,6 +323,14 @@ export default function QarzdorlarReport({ report, author, perms }: { report: Re
               value: fmtNum(many.length),
               unit: t("o'quvchi"),
               sub: many.length ? t("{sum} so'm · birinchi navbatda", { sum: fmtNum(manySum) }) : t("yo'q"),
+            },
+            {
+              key: "over",
+              label: t("Limitdan oshgan"),
+              icon: <Gauge className="size-3.5 text-v2-danger" strokeWidth={2} aria-hidden />,
+              value: fmtNum(over.length),
+              unit: t("o'quvchi"),
+              sub: over.length ? t("{sum} so'm · kartadagi limitdan ko'p", { sum: fmtNum(overSum) }) : t("yo'q"),
             },
           ]}
         />

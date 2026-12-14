@@ -93,6 +93,17 @@ export interface DebtorRow {
   lastPayment?: { date: string; time: string } | null;
   /** Ota yoki ona telefoni (kartada kiritilgan bo'lsa). */
   parentPhone?: string;
+  /** O'quvchi kartasidagi «Qarzdorlik limiti» (so'm); kiritilmagan — 0 (SAVOLLAR 834/868). */
+  debtLimit?: number;
+}
+
+/**
+ * Qarz o'quvchi kartasidagi «Qarzdorlik limiti»dan oshganmi (125-qism, SAVOLLAR 834 javobi: faqat ajratib
+ * ko'rsatiladi — to'lov, davomat va SMS o'zgarmaydi). Limit kiritilmagan (0) — hech qachon.
+ */
+export function isOverDebtLimit(debt: number, limit: number | null | undefined): boolean {
+  const l = Number(limit);
+  return Number.isFinite(l) && l > 0 && debt > l;
 }
 
 /** Qarzning oylar bo'yicha joyi (`DebtorRow.unpaid`). */

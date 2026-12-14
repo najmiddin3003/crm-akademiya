@@ -133,7 +133,7 @@ export interface PupilProfilePayload {
     address: string;
     studyPlace: string;
     note: string;
-    /** Qarzdorlik limiti; yo'q — 0. Hozircha hech qayerda hisobga olinmaydi (SAVOLLAR 834). */
+    /** Qarzdorlik limiti; yo'q — 0. Qarz undan oshsa faqat ajratib ko'rsatiladi (lib/debtorsTypes.ts → isOverDebtLimit). */
     debtLimit: number;
     mahalla: string;
     addressLandmark: string;

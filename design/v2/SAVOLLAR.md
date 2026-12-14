@@ -4543,7 +4543,7 @@ O'quvchi kartasining eski tablari endi yangi sahifada. Eski havolalar (`?tab=…
   «Jami (bekor qilinganlarsiz)» summasi turadi. Bu yozuvlarni faqat ko'rish mumkin.
 Tahrirlashda faqat o'zgargan maydonlar yuboriladi. Tegilmagan telefon bazadagi shaklida qoladi.
 
-**834. Savol: qarzdorlik limiti nimaga ta'sir qilishi kerak?** — savol
+**834. Savol: qarzdorlik limiti nimaga ta'sir qilishi kerak?** — savol (868 da yopildi)
 «Qarzdorlik limiti» eski kartada ham, yangisida ham faqat saqlanadi. U hech qayerda hisobga olinmaydi:
 to'lov oynasi, qarzdorlar ro'yxati va SMS eslatmalar unga qaramaydi. Oynada buni ochiq yozdik: «Hozircha faqat
 saqlanadi». Limit nima qilishi kerak? Variantlar: limitdan oshgan qarzdorni ro'yxatda ajratib ko'rsatish yoki
@@ -4857,6 +4857,30 @@ Sinov (admin, lokal):
 - xodimi bor ikkala darajani o'chirish 409 qaytardi;
 - ketgan sanasiz arxivdagi xodim sanoqqa kirmadi, lekin nom o'zgarganda uning kartasi ham yangilandi;
 - brauzerda o'chirish izohi chiqdi, nomni o'zgartirgandan keyin ham «2 xodim» saqlandi.
+Xarita o'zgarmadi.
+
+**868. Qarzdorlik limiti: limitdan oshgan qarz ajratib ko'rsatiladi** — qilindi (834 javobi)
+125-qism (14.12.2026). Egasi «Ajratib ko'rsatish» variantini tanladi. Limit endi faqat belgi va filtr beradi:
+to'lov, dars, davomat va SMS o'zgarmaydi. Limit kiritilmagan o'quvchi (0) uchun hech narsa o'zgarmaydi.
+Qoida bitta joyda: `isOverDebtLimit` (`lib/debtorsTypes.ts`) — limit 0 dan katta va qarz undan oshgan bo'lsa.
+- **«Qarzdorlar» hisoboti.** Server qatorga kartadagi limitni qo'shadi (`DebtorRow.debtLimit`, `lib/debtors.ts`).
+  - «Qarz» ustunida summa ostida «Limitdan oshgan» belgisi chiqadi. Sichqoncha ustida limit summasi ko'rinadi.
+  - Yangi «Limit» filtri: «Hammasi» yoki «Limitdan oshgan».
+  - Yangi «Limitdan oshgan» katagi: o'quvchilar soni va ular qarzining jami.
+  - PDF'da shu katak va filtr nomi bor; o'quvchi ismi yoniga «(limitdan oshgan)» yoziladi.
+- **O'quvchi sahifasi.** Qarz profil hisobi (`buildLedger`) bo'yicha olinadi.
+  - «To'lovlar» kartasidagi qarz qutisida: «Qarzdorlik limiti (X so'm) oshgan».
+  - Chap kartada balans ostida «Qarzdorlik» o'rniga «Qarz limitdan oshgan». Hisob to'liq bo'lmasa, avvalgidek
+    «hisob to'liq emas» yozuvi turadi.
+- Tahrir oynasidagi izoh yangilandi: «Qarz shu summadan oshsa, «Qarzdorlar» hisobotida va o'quvchi sahifasida
+  ajratib ko'rsatiladi. To'lov va davomatga ta'sir qilmaydi.»
+- Eslatma: hisobot qarzni bugungacha o'tgan darslar bo'yicha, profil esa joriy oyni butun hisoblaydi (avvaldan
+  shunday). Shuning uchun oy o'rtasida o'quvchi profilda limitdan oshgan, hisobotda esa hali oshmagan bo'lishi mumkin.
+Sinov (admin, lokal; 2 o'quvchi vaqtincha guruhga qo'shildi):
+- limit 100 000 qo'yilgan o'quvchida belgi chiqdi, 5 000 000 qo'yilganda chiqmadi;
+- «Limitdan oshgan» filtri faqat birinchisini qoldirdi, tozalanganda ikkalasi qaytdi;
+- profilda qutidagi yozuv va chap kartadagi yozuv chiqdi, limit katta bo'lganda chiqmadi;
+- /api xatosi yo'q. Baza tiklandi.
 Xarita o'zgarmadi.
 
 ## Reja

@@ -269,7 +269,7 @@ export async function computeDebtors(db: Db, scope: BranchScope, asOf: string, m
       .collection<Pupil>("pupils")
       .find(
         { id: { $in: pupilIds } },
-        { projection: { _id: 0, id: 1, firstName: 1, lastName: 1, phone: 1, status: 1, statusChangedAt: 1, fatherPhone: 1, motherPhone: 1 } },
+        { projection: { _id: 0, id: 1, firstName: 1, lastName: 1, phone: 1, status: 1, statusChangedAt: 1, fatherPhone: 1, motherPhone: 1, debtLimit: 1 } },
       )
       .toArray(),
     db
@@ -462,6 +462,7 @@ export async function computeDebtors(db: Db, scope: BranchScope, asOf: string, m
       unpaid: unpaidMonths(chargesByPupil.get(p.id) ?? new Map(), charged - paid),
       lastPayment: last ? { date: last.slice(0, 10), time: last.slice(11, 16) } : null,
       parentPhone: parent,
+      debtLimit: Number(p.debtLimit) > 0 ? Number(p.debtLimit) : 0,
     });
   }
 
