@@ -18,8 +18,9 @@ import { LessonSheetViewV2, LessonsCardV2 } from "./StaffLessonsTgV2";
 // klientdan olinmaydi. Profil — yangi dizayndagi xodim profilining O'ZI, faqat ko'rish rejimida
 // (EmployeeProfileV2 `readOnly`): hamma so'rov /api/xodim/data?u=<manzil> orqali `x-telegram-init-data`
 // sarlavhasi bilan ketadi va server uni xodimning o'z ma'lumotigacha kesadi. Tepada bugungi darslar va
-// guruh davomati (./StaffLessonsTgV2.tsx); `guruh` — «Davomatni boshlang» xabaridagi tugma shu guruhni
-// to'g'ridan-to'g'ri ochib keladi (lib/staffBot/dayReminders.ts).
+// guruh davomati (./StaffLessonsTgV2.tsx), pastroqda — profilning «Guruhlar va jadval» kartasi (846 javobi,
+// 134-qism). `guruh` — «Davomatni boshlang» xabaridagi tugma shu guruhni to'g'ridan-to'g'ri ochib keladi
+// (lib/staffBot/dayReminders.ts).
 
 export default function StaffProfileTgV2({ guruh = null }: { guruh?: number | null }) {
   const { t } = useT();

@@ -4649,7 +4649,7 @@ U yerda oylik ballar ro'yxati, tahrir, o'chirish va Excel/CSV bor. «Sana» ustu
 Eski profil bilan bitta sozlama: yangisida yo'q tablarning holati o'zgarmaydi. Eskisidagidek sahifani ko'ra
 oladigan har kimga ochiq. 832 shu bilan yopiladi.
 
-**846. Telegram Mini App «Profilim» yangi dizaynda** — qilindi; savol
+**846. Telegram Mini App «Profilim» yangi dizaynda** — qilindi; savol (878 da yopildi)
 107-qism. Xodimlar botidagi «👤 Profilim» endi yangi profilni faqat ko'rish rejimida chizadi. Hamma so'rov avvalgidek
 `/api/xodim/data` orqali va faqat u ruxsat bergan manzillarga ketadi.
 - Bu rejimda tahrir, avans, topshiriq, parol, «Eslatma» tabi, Face ID va «Xodimlar» havolalari yo'q.
@@ -5014,6 +5014,26 @@ sinovda ochilmaydi).
 Sinov (admin, lokal): eski havola `/sales-auto-messages` ga o'tdi; sozlamalar menyusida «Avto SMS» yo'q;
 `?classic=1` da 7 ta tab, «Avto sms» yo'q. Ruxsati cheklangan xodim alohida sinalmadi (yo'l 130-qismdagi
 yashirin tablar bilan bir xil).
+
+**878. Mini App «Profilim»da «Guruhlar va jadval»** — qilindi (846 savoli javobi)
+134-qism (14.12.2026). Egasi «Ha, qo'shilsin»ni tanladi.
+- Xodimlar botidagi «👤 Profilim»da bugungi darslar ostida CRM profilidagi «Guruhlar va jadval» kartasi chiqadi:
+  haftalik jadval, bir vaqtga to'g'ri kelgan darslar ogohlantirishi va guruhlar ro'yxati («yordamchi» belgisi,
+  o'quvchilar soni, holat).
+- Ma'lumot `/api/xodim/data` ning yangi `/api/groups` manzilidan keladi. Server faqat xodim o'qituvchi yoki
+  yordamchi bo'lgan guruhlarni beradi (ism katta-kichik harf va chetdagi bo'shliq farqsiz), hamma filialdan.
+  O'quvchilar ro'yxati berilmaydi, faqat soni.
+- Mini App'da guruh nomi havola emas (CRM sessiyasi yo'q). CRM'dagi profilda havolalar avvalgidek.
+- Guruhi yo'q xodimda (masalan, moderator) karta chiqmaydi.
+Sinov (lokal; dev server vaqtincha SINOV tokeni bilan yoqildi, haqiqiy bot tokeniga tegilmadi; vaqtincha guruhlar,
+bot foydalanuvchilari va sinov xodimi qo'shilib, keyin o'chirildi):
+- API: xodimga 3 ta o'z guruhi keldi (o'qituvchi; boshqa filialdagi, ismi kichik harf va bo'shliq bilan yozilgan;
+  yordamchi). «Otabek Rasulovich» guruhi va boshqa ustozning guruhi kelmadi. Imzosiz va buzilgan imzo — 401,
+  `/api/groups/1` — 404. Guruhi yo'q xodimga bo'sh ro'yxat.
+- Mini App (`/xodim`, telefon o'lchami): karta chiqdi, to'qnashuv ogohlantirishi bor, havola yo'q, sahifa
+  kengaymadi (jadval karta ichida suriladi).
+- CRM profili (`/management-xodimlar/1`): uchala guruh havolasi joyida.
+Haqiqiy Telegram ichida sinalmadi.
 
 ## Reja
 

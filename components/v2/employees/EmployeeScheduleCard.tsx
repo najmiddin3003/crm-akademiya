@@ -17,6 +17,8 @@ import { findClashes, groupDays, hhmm, hourRange, layoutDay, slotsOf, visibleDay
 // 14:00–16:00 da ikki guruh bir vaqtga to'g'ri kelgan: …») va guruhlar ro'yxati
 // (fan nuqtasi, nom, «Toq kunlar · 14:00–16:00 · 205-xona», o'quvchilar soni, holat).
 // Hisob — ./scheduleUtils.ts.
+// `linkGroups={false}` (xodimlar boti «Profilim» Mini App'i, 134-qism) — guruh nomlari havola emas, oddiy matn:
+// Mini App'da CRM sessiyasi yo'q, /groups/:id kirish sahifasiga otib yuborardi.
 
 const HOUR_PX = 44;
 
@@ -41,7 +43,16 @@ function roomShort(room: string | undefined): string {
   return d ? d[0] : (room || "").trim();
 }
 
-export default function EmployeeScheduleCard({ groups, loading }: { groups: ProfileGroup[]; loading: boolean }) {
+export default function EmployeeScheduleCard({
+  groups,
+  loading,
+  linkGroups = true,
+}: {
+  groups: ProfileGroup[];
+  loading: boolean;
+  /** `false` — guruh nomlari havolasiz (Mini App). */
+  linkGroups?: boolean;
+}) {
   const { t, weekdaysShort } = useT();
   const slots = useMemo(() => slotsOf(groups), [groups]);
   const range = useMemo(() => hourRange(slots), [slots]);
@@ -148,22 +159,34 @@ export default function EmployeeScheduleCard({ groups, loading }: { groups: Prof
                           const fan = fanOf(g.course);
                           const top = ((slot.start - range.from * 60) / 60) * HOUR_PX + 2;
                           const height = Math.max(((slot.end - slot.start) / 60) * HOUR_PX - 4, 18);
-                          return (
+                          const blockTitle = `${groupName(g)} · ${timeLabel(g.time)}${g.room ? ` · ${roomOf(g)}` : ""}${clash ? ` · ${t("bir vaqtga to'g'ri kelgan")}` : ""}`;
+                          const blockCls = `absolute overflow-hidden rounded-v2-sm border px-1.5 py-1 text-left ${FAN_BG[fan]} ${clash ? "border-v2-warning" : FAN_BORDER[fan]}`;
+                          const blockStyle = {
+                            top,
+                            height,
+                            left: `calc(${(lane / lanes) * 100}% + 3px)`,
+                            width: `calc(${100 / lanes}% - 6px)`,
+                          };
+                          const inner = (
+                            <>
+                              <span className="block truncate text-[11px] font-semibold leading-4 text-v2-text">{groupName(g)}</span>
+                              {roomShort(g.room) && <span className="block truncate text-[11px] leading-4 text-v2-text-2">{roomShort(g.room)}</span>}
+                            </>
+                          );
+                          return linkGroups ? (
                             <Link
                               key={`${g.id}-${slot.start}`}
                               href={`/groups/${g.id}`}
-                              title={`${groupName(g)} · ${timeLabel(g.time)}${g.room ? ` · ${roomOf(g)}` : ""}${clash ? ` · ${t("bir vaqtga to'g'ri kelgan")}` : ""}`}
-                              className={`absolute overflow-hidden rounded-v2-sm border px-1.5 py-1 text-left transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:shadow-v2-focus ${FAN_BG[fan]} ${clash ? "border-v2-warning" : FAN_BORDER[fan]}`}
-                              style={{
-                                top,
-                                height,
-                                left: `calc(${(lane / lanes) * 100}% + 3px)`,
-                                width: `calc(${100 / lanes}% - 6px)`,
-                              }}
+                              title={blockTitle}
+                              className={`${blockCls} transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:shadow-v2-focus`}
+                              style={blockStyle}
                             >
-                              <span className="block truncate text-[11px] font-semibold leading-4 text-v2-text">{groupName(g)}</span>
-                              {roomShort(g.room) && <span className="block truncate text-[11px] leading-4 text-v2-text-2">{roomShort(g.room)}</span>}
+                              {inner}
                             </Link>
+                          ) : (
+                            <div key={`${g.id}-${slot.start}`} title={blockTitle} className={blockCls} style={blockStyle}>
+                              {inner}
+                            </div>
                           );
                         })}
                       </div>
@@ -193,9 +216,13 @@ export default function EmployeeScheduleCard({ groups, loading }: { groups: Prof
                   <span className={`size-2 shrink-0 rounded-full ${FAN_DOT[fanOf(g.course)]}`} aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2">
-                      <Link href={`/groups/${g.id}`} className="truncate text-v2-body font-semibold text-v2-text underline-offset-2 hover:text-v2-brand-text hover:underline">
-                        {groupName(g)}
-                      </Link>
+                      {linkGroups ? (
+                        <Link href={`/groups/${g.id}`} className="truncate text-v2-body font-semibold text-v2-text underline-offset-2 hover:text-v2-brand-text hover:underline">
+                          {groupName(g)}
+                        </Link>
+                      ) : (
+                        <span className="truncate text-v2-body font-semibold text-v2-text">{groupName(g)}</span>
+                      )}
                       {g.asAssistant && <span className="shrink-0 rounded-v2-sm bg-v2-surface-2 px-1.5 py-px text-v2-caption text-v2-text-2">{t("yordamchi")}</span>}
                       {clashIds.has(g.id) && <AlertTriangle className="size-3.5 shrink-0 text-v2-warning" strokeWidth={2} aria-label={t("bir vaqtga to'g'ri kelgan")} />}
                     </div>

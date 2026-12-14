@@ -31,6 +31,8 @@ import { GET as facetsGet } from "@/app/api/transaction-entries/facets/route";
 //     o'z qatorlarigacha kesiladi — sahifa ularni baribir shunday
 //     filtrlaydi, ya'ni ko'rinish o'zgarmaydi, begona ma'lumot esa
 //     tarmoqqa chiqmaydi;
+//   • guruhlar (`/groups`, 846 javobi, 134-qism) — faqat xodim o'qituvchi yoki yordamchi bo'lgan
+//     guruhlar, «Guruhlar va jadval» kartasiga kerakli maydonlar; o'quvchilar ro'yxati emas, SONI;
 //   • admin eslatmalari (`/notes`) va xodim kartasidagi admin izohi
 //     (`comment`) berilmaydi — foydalanuvchi qarori, 28.09.2026;
 //   • ro'yxatda yo'q manzil — 404. Faqat o'qish: GET'dan boshqa metod yo'q.
@@ -191,6 +193,29 @@ async function dispatch(db: Db, emp: HrEmployee, url: URL): Promise<Response> {
       const branch = Number(emp.payrollBranchId);
       const rows = await buildPayrollRows(db, period, Number.isFinite(branch) ? { payrollBranchId: branch } : {});
       return json({ ok: true, month: payrollMonthKey(period), employees: rows.filter((r) => r.id === emp.id) });
+    }
+
+    // «Guruhlar va jadval» (846 javobi, 134-qism, egasi: «Ha, qo'shilsin»). Saytdagi /api/groups butun
+    // filial ro'yxatini beradi va profil uni ism bo'yicha kesadi — bu yerda kesish SERVERDA: faqat xodim
+    // o'qituvchi yoki yordamchi bo'lgan guruhlar (ism — katta-kichik harf va chetdagi bo'shliq farqsiz, profil
+    // filtri bilan bir xil), HAMMA filialdan (yuqoridagi «Filial» izohi). O'quvchi id'lari berilmaydi — soni.
+    case "groups": {
+      const name = emp.name.trim();
+      if (!name) return json({ ok: true, groups: [] });
+      const re = { $regex: `^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, $options: "i" };
+      const rows = await db
+        .collection("groups")
+        .find(
+          { $or: [{ teacher: re }, { assistant: re }] },
+          { projection: { _id: 0, id: 1, name: 1, course: 1, day: 1, time: 1, room: 1, status: 1, teacher: 1, assistant: 1, students: 1, studentIds: 1 } },
+        )
+        .sort({ id: 1 })
+        .toArray();
+      const groups = rows.map(({ studentIds, students, ...g }) => ({
+        ...g,
+        students: Array.isArray(studentIds) ? studentIds.length : Number(students) || 0,
+      }));
+      return json({ ok: true, groups });
     }
 
     // Admin "Tablarni sozlash" da yashirgan tablar Mini App'da ham yashirin.

@@ -58,9 +58,10 @@ import EmployeeSalaryConfigDialogV2 from "./EmployeeSalaryConfigDialogV2";
 //
 // TELEGRAM «PROFILIM» (107-qism, 13.12.2026, ./StaffProfileTgV2.tsx): `readOnly` + `getJson` bilan shu profilning
 // O'ZI chiziladi. Hamma so'rov `getJson` orqali (/api/xodim/data) va FAQAT u ruxsat bergan manzillarga:
-// /api/hr-employees/:id, …/students, …/salary-ledger, /api/salary-runs/employees-payroll, /api/settings (tab kaliti)
-// va «Batafsil» tablarining manbalari. Ruxsat ro'yxatida yo'q manbali kartalar (Guruhlar va jadval — /api/groups,
-// Topshiriqlar — /api/staff-tasks, Face ID) va rollar ro'yxati (/api/roles) bu rejimda yo'q. Yozuvchi amallarning
+// /api/hr-employees/:id, …/students, …/salary-ledger, /api/salary-runs/employees-payroll, /api/settings (tab kaliti),
+// /api/groups (faqat o'z guruhlari — 846 javobi, 134-qism) va «Batafsil» tablarining manbalari. «Guruhlar va jadval»
+// bu rejimda guruhi bo'lsagina chiziladi, guruh nomi havola emas (Mini App'da CRM sessiyasi yo'q). Ruxsat
+// ro'yxatida yo'q manbali kartalar (Topshiriqlar — /api/staff-tasks, Face ID) va rollar ro'yxati (/api/roles) yo'q. Yozuvchi amallarning
 // hammasi (tahrir, arxiv, parol, oylik sozlash, tablarni sozlash, avans, topshiriq) va «Xodimlar» havolalari ham yo'q.
 // Ikkalasi berilmasa — hozirgidek oddiy fetch.
 
@@ -158,9 +159,10 @@ function ProfileBody({ id, readOnly = false, getJson = siteGetJson, roleNames }:
   // Guruhlar, oylik qatori va topshiriqlar — ism kelishini kutmaydi (guruhlar keyin ism bo'yicha kesiladi).
   useEffect(() => {
     let off = false;
-    // Ko'rish rejimida guruhlar va topshiriqlar so'ralmaydi (ikkalasi Mini App ruxsat ro'yxatida yo'q) — kartalari ham yo'q.
+    // Ko'rish rejimida topshiriqlar so'ralmaydi (Mini App ruxsat ro'yxatida yo'q) — kartasi ham yo'q. Guruhlar so'raladi
+    // (134-qism): Mini App'da server faqat xodimning o'z guruhlarini beradi, quyidagi ism filtri baribir ishlaydi.
     const get = (url: string) => (readOnly ? Promise.resolve(null) : getJson(url));
-    Promise.all([get("/api/groups"), getJson("/api/salary-runs/employees-payroll?branch=pool"), get("/api/staff-tasks")]).then(([g, p, k]) => {
+    Promise.all([getJson("/api/groups"), getJson("/api/salary-runs/employees-payroll?branch=pool"), get("/api/staff-tasks")]).then(([g, p, k]) => {
       if (off) return;
       setGroups(g?.ok ? (g.groups as Group[]) : []);
       setPay(p?.ok ? { ok: true, row: (p.employees as EmployeePayroll[]).find((e) => e.id === id) ?? null } : { ok: false, row: null });
@@ -361,7 +363,11 @@ function ProfileBody({ id, readOnly = false, getJson = siteGetJson, roleNames }:
       {/* 2–3. Kartalar */}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {!readOnly && <EmployeeScheduleCard groups={myGroups} loading={groups === null} />}
+          {!readOnly ? (
+            <EmployeeScheduleCard groups={myGroups} loading={groups === null} />
+          ) : (
+            myGroups.length > 0 && <EmployeeScheduleCard groups={myGroups} loading={false} linkGroups={false} />
+          )}
           {/* Profilda oylik/xodim o'zgarsa (finVersion) — tablar xotirasi tozalanadi. */}
           <EmployeeDetailsV2
             key={finVersion}
