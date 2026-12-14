@@ -14,6 +14,14 @@
 //
 // QO'LDA sozlanadigan uchta ro'yxat pastda (PUBLIC, SHARED_EXTRA, MANUAL) —
 // ular statik tahlil bila olmaydigan qarorlar.
+//
+// DIQQAT (119-qism, 14.12.2026): skript build'da ISHLAMAYDI va xarita oxirgi
+// marta 21.11.2026 dan beri QO'LDA yangilanib kelmoqda. Hozir qayta ishga
+// tushirilsa, natija TORAYADI: yangi hisobotlar (`/reports/[slug]`) ruxsatni
+// ishlash paytida `lib/reportsCatalog.ts` dan oladi, skript buni ko'rmaydi —
+// `/api/reports/*` route'lari eski sahifa kalitlarini (`/finance-cashflow`,
+// `/reports-funnel`, …) yo'qotib, faqat `/reports` ni oladi, uni esa hech bir
+// rol ushlamaydi. Chiqgan `git diff` ni qator-baqator ko'rmay commit QILMANG.
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -183,6 +191,13 @@ const SHARED_EXTRA = [
  * yaratadi va `/password` shifrlangan parolni QAYTARADI.
  */
 const MANUAL = {
+  // Rollar ro'yxati (119-qism). «Tug'ilgan kunlar» (hammaga ochiq sahifa va qobiqdagi popover) uni faqat rol
+  // NOMLARINI ko'rsatish uchun o'qiydi (components/employees/useRoleNames.ts — 403 da nomsiz chiqadi). Import
+  // izidan route hammaga ochilib ketardi, bitta route'da esa POST (rol yaratish) ham bor. Kesim — avvalgidek.
+  "/api/roles": ["/management-rollar", "/management-xodimlar"],
+  // Ko'chirmani rad etish (119-qism) — hozir hech bir sahifa chaqirmaydi (rahbar «Qaytarish» — transfer-return).
+  // Sahifasiz route generatorda «sessiya yetarli» bo'lib qolardi; kesim avvalgidek — Kassa.
+  "/api/transaction-entries/[id]/transfer-reject": ["/finance-cash"],
   "/api/employees": ["/management-xodimlar"],
   "/api/employees/[id]": ["/management-xodimlar"],
   "/api/employees/[id]/password": ["/management-xodimlar"],
@@ -271,7 +286,13 @@ function apiRefsIn(file) {
     .replace(/(^|[^:'"`])\/\/.*$/gm, "$1");  // satr izohlar (https:// ga tegmaydi)
   const out = new Set();
   for (const m of src.matchAll(/["'`](\/api\/[^"'`]*)["'`]/g)) {
-    const u = m[1].replace(/\$\{[^}]*\}/g, "*").split("?")[0].replace(/\/+$/, "");
+    // Ichma-ich shablon (`/api/x${a ? `?b=${c}` : ""}`, 119-qism): ichki backtick qamrovni uzib qo'yadi va `${`
+    // yopilmay qoladi. Ilgari bunday havola butunlay tushib qolardi — route «sahifasiz» bo'lib, hammaga ochilardi
+    // (/api/payroll-settings). Endi yopilmagan `${` dan keyingisi tashlanadi; bo'lak chegarasida bo'lsa — `*`.
+    const closed = m[1].replace(/\$\{[^}]*\}/g, "*");
+    const cut = closed.indexOf("${");
+    const head = cut < 0 ? closed : closed.slice(0, cut) + (closed[cut - 1] === "/" ? "*" : "");
+    const u = head.split("?")[0].replace(/\/+$/, "");
     if (!u.startsWith("/api")) continue;
     // "/api" dan keyingi BIRINCHI bo'lak dinamik bo'lsa, havola qaysi route
     // ekanini aniqlamaydi va hammasiga mos kelib ketardi — tashlaymiz.
@@ -294,13 +315,44 @@ function resolveImport(spec, fromFile) {
   return null;
 }
 
-function collect(entry, seen = new Set(), refs = new Set()) {
+/**
+ * BO'LIM RUXSATI BILAN OCHILADIGAN OYNALAR (119-qism). Qobiqdagi «Yaratish» menyusi
+ * (components/v2/shell/CreateContext.tsx) va ba'zi sahifalar ularni ochadi, lekin tugma FAQAT shu bo'lim
+ * ruxsati bor xodimga ko'rinadi (CreateMenuV2, CommandPaletteV2, `useCanOpen`).
+ *
+ * NIMA NOTO'G'RI EDI: import izi bo'yicha bu oynalarning route'lari qobiqqa — ya'ni HAMMAGA ochiq — yoki
+ * `useCreate` ni import qilgan har bir sahifaga (masalan «Yangi o'quvchilar») tushib qolardi: kassani
+ * tuzatish, kassalararo ko'chirish, xodimlar oyligi, kassa yozuvlari shular orasida. Generator bu
+ * fayllarga KIRMAYDI; ularning route'lari shu ro'yxatdagi bo'limlarga bog'lanadi.
+ */
+const SECTION_GATED = {
+  "components/v2/finance/CashOperationModalV2.tsx": ["/finance-cash"],
+  "components/v2/finance/StudentPaymentModalV2.tsx": ["/finance-cash"],
+  "components/v2/students/NewStudentDrawerV2.tsx": ["/students-list"],
+  // O'sha oynalarning kassalar keshi — menyu va buyruqlar oynasi tugma ustiga kelganda oldindan yuklaydi.
+  "components/v2/finance/cashboxesCache.ts": ["/finance-cash"],
+};
+/**
+ * Qobiqda turadigan, lekin faqat SAHIFA yuborgan hodisa bilan ishlaydigan «xost»lar (119-qism). Chek oynasini
+ * kassa, o'quvchi kartasi, lidlar sahifasi ochadi (`openReceipt`) va ular bu faylni import qiladi — route'lari
+ * o'sha sahifalarga baribir bog'lanadi. Qobiq tahlili bu fayllarga kirmaydi.
+ */
+const SHELL_SKIP = ["components/v2/finance/ReceiptHost.tsx"];
+const SECTION_GATED_ABS = new Map(Object.entries(SECTION_GATED).map(([f, keys]) => [path.join(ROOT, f), keys]));
+const SHELL_SKIP_ABS = new Set(SHELL_SKIP.map((f) => path.join(ROOT, f)));
+for (const f of [...SECTION_GATED_ABS.keys(), ...SHELL_SKIP_ABS]) {
+  if (!fs.existsSync(f)) throw new Error(`SECTION_GATED / SHELL_SKIP: fayl yo'q — ${path.relative(ROOT, f)}`);
+}
+
+function collect(entry, seen = new Set(), refs = new Set(), skip = null) {
   if (seen.has(entry)) return refs;
   seen.add(entry);
   for (const r of apiRefsIn(entry)) refs.add(r);
   for (const m of read(entry).matchAll(/from\s+["']([^"']+)["']/g)) {
     const r = resolveImport(m[1], entry);
-    if (r && !r.includes(`${path.sep}app${path.sep}api${path.sep}`)) collect(r, seen, refs);
+    if (!r || r.includes(`${path.sep}app${path.sep}api${path.sep}`)) continue;
+    if (SECTION_GATED_ABS.has(r) || skip?.has(r)) continue;
+    collect(r, seen, refs, skip);
   }
   return refs;
 }
@@ -314,11 +366,19 @@ for (const p of walk(appDir).filter((x) => /page\.tsx?$/.test(x))) {
   if (!bySegment.has(seg)) bySegment.set(seg, new Set());
   for (const r of collect(p)) bySegment.get(seg).add(r);
 }
+// Bo'lim ruxsati bilan ochiladigan oynalar — o'z bo'limlariga (yuqoridagi SECTION_GATED).
+for (const [file, keys] of SECTION_GATED_ABS) {
+  const refs = collect(file);
+  for (const k of keys) {
+    if (!bySegment.has(k)) bySegment.set(k, new Set());
+    for (const r of refs) bySegment.get(k).add(r);
+  }
+}
 
 // Qobiq (Navbar/Sidebar) HAR BIR sahifada — u so'ragan API bloklanmaydi.
 const shellRefs = new Set();
 for (const f of ["components/shared/AppShell.tsx", "app/(app)/layout.tsx"]) {
-  for (const r of collect(path.join(ROOT, f))) shellRefs.add(r);
+  for (const r of collect(path.join(ROOT, f), new Set(), new Set(), SHELL_SKIP_ABS)) shellRefs.add(r);
 }
 
 // Havola route naqshiga mos keladimi (segment soni ham teng bo'lishi shart).

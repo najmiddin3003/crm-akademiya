@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { useCreate } from "@/components/v2/shell/CreateContext";
+import { useCanOpen } from "@/components/v2/shell/ShellContext";
 import { emitMoneyChanged } from "@/components/v2/shell/v2Events";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import ColumnsControl from "@/components/v2/ui/ColumnsControl";
@@ -72,6 +73,8 @@ export default function NewStudentsV2() {
   const branch = useBranch();
   const { showSuccess, showError } = useToast();
   const create = useCreate();
+  // 119-qism: «O'quvchi qo'shish» — «Yaratish» menyusidagi kabi O'quvchilar ruxsati bilan (oyna o'sha bo'lim API'larini so'raydi).
+  const canAdd = useCanOpen("/students-list");
   const { rows: all, asOf, loading, reload } = useStudentLists();
   const columns = useColumnPrefs("v2:new-students:columns:1", COLUMNS);
 
@@ -225,10 +228,12 @@ export default function NewStudentsV2() {
               <Download className="size-4" strokeWidth={1.75} aria-hidden />
               {t("Export")}
             </button>
-            <button type="button" onClick={() => create.open("student")} className={primaryBtn}>
-              <Plus className="size-4" strokeWidth={2} aria-hidden />
-              {t("O'quvchi qo'shish")}
-            </button>
+            {canAdd ? (
+              <button type="button" onClick={() => create.open("student")} className={primaryBtn}>
+                <Plus className="size-4" strokeWidth={2} aria-hidden />
+                {t("O'quvchi qo'shish")}
+              </button>
+            ) : null}
           </>
         }
       />

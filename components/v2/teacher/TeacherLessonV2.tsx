@@ -11,7 +11,6 @@ import { fieldCls } from "@/components/v2/form/fields";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import ReasonDialogV2 from "@/components/v2/gamification/ReasonDialogV2";
 import type { LessonRowV2, LessonViewV2 } from "@/components/v2/gamification/lessonTypes";
-import { postMark } from "@/components/v2/groups/detail/attendanceApi";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -25,7 +24,7 @@ import { Card, StepBox, teacherLink, teacherPost, teacherQs, type StepState } fr
 // −/+, bugungi jami, «±» sabab bo'yicha), «Mavzu» (guruh kursi+bosqichiga dastur bo'lsa — dasturdan tanlanadi,
 // 17-qism, components/v2/academic/ProgramTopicPicker.tsx; aks holda erkin matn; + izoh; «Oldingi dars»), «Uy vazifasi» (rahbar sozlamasi
 // yoqilgan bo'lsa — avval o'tgan vazifani baholash), «Darsni yakunlash».
-// Davomat — POST /api/groups/:id/attendance (guruh sahifasi bilan bir xil), tanga — gamifikatsiya API'lari,
+// Davomat — /api/teacher «mark» (119-qism: faqat o'z guruhi va bugun; yozish guruh sahifasi bilan bir xil — lib/attendanceWrite.ts), tanga — gamifikatsiya API'lari,
 // mavzu / vazifa / yakun — /api/teacher (lib/teacherDesk.ts). Tekshirilgan ish tangasi — davomatdan keyin o'zi yoziladi.
 
 interface Desk {
@@ -149,7 +148,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
 
   const mark = async (r: LessonRowV2, status: AttendanceStatus) => {
     setBusy(`att:${r.pupilId}`);
-    const res = await postMark(groupId, { pupilId: r.pupilId, date: desk.today, status, grade: null, reason: null, note: null });
+    const res = await teacherPost({ action: "mark", groupId, pupilId: r.pupilId, date: desk.today, status }, teacher);
     setBusy(null);
     if (!res.ok) showError(res.error);
     await load();
@@ -157,7 +156,7 @@ export default function TeacherLessonV2({ groupId, teacher }: { groupId: number;
   const markRest = async () => {
     setBusy("att:all");
     for (const r of rows.filter((x) => !x.att)) {
-      const res = await postMark(groupId, { pupilId: r.pupilId, date: desk.today, status: "keldi", grade: null, reason: null, note: null });
+      const res = await teacherPost({ action: "mark", groupId, pupilId: r.pupilId, date: desk.today, status: "keldi" }, teacher);
       if (!res.ok) {
         showError(res.error);
         break;

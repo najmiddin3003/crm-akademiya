@@ -7,6 +7,7 @@ import { useT } from "@/components/shared/Language";
 import AdvanceRequestDialog from "@/components/v2/owner/AdvanceRequestDialog";
 import { useReportData } from "@/components/v2/reports/reportHooks";
 import { useCreate } from "@/components/v2/shell/CreateContext";
+import { useCanOpen } from "@/components/v2/shell/ShellContext";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -50,11 +51,15 @@ export function fmtWait(t: (k: string, v?: Record<string, string | number>) => s
   return t("{n} kun", { n: Math.floor(h / 24) });
 }
 
+const GRID_COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"] as const;
+
 export default function FrontHomeV2({ as }: { as?: string }) {
   const { t } = useT();
   const [advance, setAdvance] = useState(false);
   const fmt = useProfileFmt();
   const { open } = useCreate();
+  // 119-qism: amallar — o'sha bo'limlarning ruxsati bilan (ruxsati yo'q xodimda oyna ochilib 403 bilan qulardi).
+  const can = { cash: useCanOpen("/finance-cash"), lead: useCanOpen("/orders-list"), handover: useCanOpen("/finance-handover") };
   const { data: d, error } = useReportData<Data>(`/api/front?view=admin${as ? `&as=${encodeURIComponent(as)}&mode=admin` : ""}`);
   if (error)
     return (
@@ -86,18 +91,22 @@ export default function FrontHomeV2({ as }: { as?: string }) {
           <p className="mt-0.5 text-v2-small text-v2-text-2">{[`${cap(fmt.weekday(d.today))}, ${fmt.dayMonth(d.today)}`, t("{time} holatiga", { time: d.now }), d.branch].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/orders-list?add=1" className={secondaryBtn}>
-            <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
-            {t("Yangi lid")}
-          </Link>
+          {can.lead ? (
+            <Link href="/orders-list?add=1" className={secondaryBtn}>
+              <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
+              {t("Yangi lid")}
+            </Link>
+          ) : null}
           <button type="button" onClick={() => setAdvance(true)} className={secondaryBtn}>
             <HandCoins className="size-4" strokeWidth={1.75} aria-hidden />
             {t("Avans so'rovi")}
           </button>
-          <button type="button" onClick={() => open("payment")} className={primaryBtn}>
-            <Wallet className="size-4" strokeWidth={1.75} aria-hidden />
-            {t("To'lov qabul qilish")}
-          </button>
+          {can.cash ? (
+            <button type="button" onClick={() => open("payment")} className={primaryBtn}>
+              <Wallet className="size-4" strokeWidth={1.75} aria-hidden />
+              {t("To'lov qabul qilish")}
+            </button>
+          ) : null}
         </div>
       </div>
       {advance ? <AdvanceRequestDialog onClose={() => setAdvance(false)} /> : null}
@@ -285,20 +294,28 @@ export default function FrontHomeV2({ as }: { as?: string }) {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <button type="button" onClick={() => open("payment")} className={`${secondaryBtn} justify-center`}>
-                  <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
-                  {t("Kirim")}
-                </button>
-                <button type="button" onClick={() => open("cash")} className={`${secondaryBtn} justify-center`}>
-                  <MinusCircle className="size-4" strokeWidth={1.75} aria-hidden />
-                  {t("Chiqim")}
-                </button>
-                <Link href="/finance-handover" className={`${secondaryBtn} justify-center`}>
-                  <ArrowUp className="size-4" strokeWidth={1.75} aria-hidden />
-                  {t("Topshirish")}
-                </Link>
-              </div>
+              {can.cash || can.handover ? (
+                <div className={`mt-3 grid gap-2 ${GRID_COLS[(can.cash ? 2 : 0) + (can.handover ? 1 : 0)]}`}>
+                  {can.cash ? (
+                    <>
+                      <button type="button" onClick={() => open("payment")} className={`${secondaryBtn} justify-center`}>
+                        <PlusCircle className="size-4" strokeWidth={1.75} aria-hidden />
+                        {t("Kirim")}
+                      </button>
+                      <button type="button" onClick={() => open("cash")} className={`${secondaryBtn} justify-center`}>
+                        <MinusCircle className="size-4" strokeWidth={1.75} aria-hidden />
+                        {t("Chiqim")}
+                      </button>
+                    </>
+                  ) : null}
+                  {can.handover ? (
+                    <Link href="/finance-handover" className={`${secondaryBtn} justify-center`}>
+                      <ArrowUp className="size-4" strokeWidth={1.75} aria-hidden />
+                      {t("Topshirish")}
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
             </Card>
           ) : null}
 

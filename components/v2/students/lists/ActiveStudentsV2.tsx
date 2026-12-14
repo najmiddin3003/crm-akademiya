@@ -9,6 +9,7 @@ import SmsDialogV2 from "@/components/v2/students/SmsDialogV2";
 import StudentStatusDialogV2 from "@/components/v2/students/StudentStatusDialogV2";
 import StudentPaymentModalV2 from "@/components/v2/finance/StudentPaymentModalV2";
 import { useCreate } from "@/components/v2/shell/CreateContext";
+import { useCanOpen } from "@/components/v2/shell/ShellContext";
 import { emitMoneyChanged } from "@/components/v2/shell/v2Events";
 import ActionMenu, { type ActionMenuEntry } from "@/components/v2/ui/ActionMenu";
 import ColumnsControl from "@/components/v2/ui/ColumnsControl";
@@ -76,6 +77,8 @@ export default function ActiveStudentsV2() {
   const branch = useBranch();
   const { showSuccess, showError } = useToast();
   const create = useCreate();
+  // 119-qism: «To'lov qabul qilish» — faqat Moliya → Kassa ruxsati bilan (ruxsati yo'q xodimda oyna 403 bilan qulardi).
+  const canPay = useCanOpen("/finance-cash");
   const { rows: all, asOf, loading, reload } = useStudentLists();
   const columns = useColumnPrefs("v2:active-students:columns:1", COLUMNS);
 
@@ -255,10 +258,12 @@ export default function ActiveStudentsV2() {
               <Download className="size-4" strokeWidth={1.75} aria-hidden />
               {t("Export")}
             </button>
-            <button type="button" onClick={() => create.open("payment")} className={primaryBtn}>
-              <Wallet className="size-4" strokeWidth={2} aria-hidden />
-              {t("To'lov qabul qilish")}
-            </button>
+            {canPay ? (
+              <button type="button" onClick={() => create.open("payment")} className={primaryBtn}>
+                <Wallet className="size-4" strokeWidth={2} aria-hidden />
+                {t("To'lov qabul qilish")}
+              </button>
+            ) : null}
           </>
         }
       />

@@ -4716,6 +4716,47 @@ Sahifa yuklanayotgandagi aylana belgisi ham yangi dizaynda brend rangida.
 shuning uchun `?classic=1` ishlamaydi, eski ko'rinish versiya almashtirgichi orqali ochiladi.
 Tizimga kirmagan odam 404 ga yetmaydi, uni login'ga yuboriladi.
 
+**859. O'qituvchi dars oynasidan davomat qila olmasdi** — qilindi
+119-qism (admin bo'lmagan xodim sinovi, 14.12.2026). «Darsga» oynasi davomatni `/api/groups/[id]/attendance`
+ga yozardi. Bu route «Guruhlar» yoki «Davomat nazorati» ruxsatini so'raydi. Shu ruxsati yo'q o'qituvchi o'z
+guruhida ham davomat qila olmasdi (403). Endi davomat `/api/teacher` ning yangi «mark» amali orqali yoziladi.
+Bu amal faqat o'qituvchining O'Z guruhiga va faqat BUGUNGI kunga yozadi. Saqlash mantiqi eskisi bilan bir xil
+(`saveAttendanceMark`). Sinovda hech qanday ruxsati yo'q o'qituvchi tekshiruvlardan o'tdi. Begona guruh, kecha,
+noto'g'ri holat va kassir — rad etildi.
+*Sinalmagan:* haqiqiy yozuv — sinov guruhida bugun o'quvchi yo'q edi.
+
+**860. Ruxsati yo'q tugmalar yashirildi** — qilindi
+119-qism. Ish stoli va ro'yxatlardagi ba'zi tugmalar ruxsati yo'q xodimga ham ko'rinardi. Bosilganda oyna ochilib,
+saqlashda 403 chiqardi. Endi ular bo'lim ruxsati bo'yicha ko'rinadi (`useCanOpen`):
+- Administrator ish stoli: «To'lov qabul qilish», Kirim/Chiqim — Kassa ruxsati bilan; «Yangi lid» — Lidlar bilan;
+  «Topshirish» — Kassa topshirish bilan. Hech biri bo'lmasa, tugmalar qatori chiqmaydi.
+- Menejer ish stoli va «Faol o'quvchilar»: «To'lov qabul qilish» — Kassa ruxsati bilan.
+- «Yangi o'quvchilar»: «O'quvchi qo'shish» — O'quvchilar ro'yxati ruxsati bilan.
+
+**861. Guruh vazifasini o'chirish va avatar yuklash** — qilindi
+119-qism. Ruxsatlar xaritasiga (`lib/apiPermissions.generated.ts`) ikki tuzatish kiritildi:
+- «Guruhlar» ruxsati bor xodim guruh kartasida vazifa qo'sha olardi, lekin o'chira olmasdi (403). Endi
+  `/api/group-tasks` va `/api/group-tasks/[id]` «Guruhlar» ruxsatiga ham ochiq.
+- «Mening hisobim»da avatar yuklash (`/api/upload/image`) oddiy xodimga 403 berardi. Endi tizimga kirgan har
+  bir xodimga ochiq. Route faqat rasm (PNG/JPG/WEBP, 5 MB gacha) qabul qiladi.
+
+**862. Ruxsatlar generatori xavfsizroq qilindi** — qilindi; ochiq savol
+119-qism. `scripts/gen-api-permissions.mjs` build'da ishlamaydi, xarita esa 21.11.2026 dan beri qo'lda
+yangilanadi. Sinovda generator eski holida qayta ishga tushirilsa, 19 ta route hammaga ochilib ketishi topildi.
+Ular orasida kassani tuzatish, kassalararo ko'chirish, kassa yozuvlari, xodimlar oyligi va rollar bor. Sababi:
+«+ Yangi» menyusidagi pul oynalari qobiq orqali import qilinadi. Endi bu oynalar o'z bo'limiga bog'lanadi
+(SECTION_GATED). Chek oynasi xosti qobiq tahlilidan chiqarildi (SHELL_SKIP). Ichma-ich `${…}` li manzillar
+to'g'ri o'qiladi. `/api/roles` qo'lda bog'landi.
+*Ochiq savol:* generator hali ham `/api/reports/*` ni TORAYTIRADI — yangi hisobotlar ruxsatni
+`lib/reportsCatalog.ts` dan ishlash paytida oladi. Shuning uchun xarita qayta generatsiya QILINMADI, ikki
+tuzatish qo'lda kiritildi. Skript boshida ogohlantirish yozildi.
+*Tuzatilmagan mayda narsalar:*
+- «Tasdiqlashlar» va «Qo'ng'iroqlar»/«Natijalar» boshqa rol uchun umumiy «Ma'lumot yuklanmadi» deydi
+  (aniq «ruxsat yo'q» emas).
+- «Tug'ilgan kunlar»da `/api/roles` 403, rol nomlari chiqmaydi, sahifa ishlaydi.
+- Administrator ish stolida lid holatini o'zgartirish «Lidlar» ruxsatini so'raydi.
+- Eski versiya olib tashlanganda `/api/reports/*` eski sahifa kalitlarini yo'qotmasligi kerak.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

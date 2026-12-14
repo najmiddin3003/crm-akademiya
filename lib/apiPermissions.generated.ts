@@ -109,6 +109,7 @@ export const SHARED_API: readonly string[] = [
   "/api/staff-tasks/upload",
   "/api/tasks/inbox",
   "/api/transfer-returns",
+  "/api/upload/image",
 ];
 
 /** Route → kerakli ruxsatlar. Xodimda ULARDAN BITTASI bo'lsa yetarli. */
@@ -166,8 +167,8 @@ export const API_PERMISSIONS: Record<string, readonly string[]> = {
   "/api/gamification/shop/budget": ["/settings-academic", "/settings-app", "/settings-finance", "/settings-gamification", "/settings-general", "/settings-integrations", "/settings-management", "/settings-profile", "/settings-sales"],
   "/api/gamification/students/[id]/ledger": ["/students-list"],
   "/api/gender-guess": ["/management-xodimlar"],
-  "/api/group-tasks": ["/groups-tasks"],
-  "/api/group-tasks/[id]": ["/groups-tasks"],
+  "/api/group-tasks": ["/groups", "/groups-tasks"],
+  "/api/group-tasks/[id]": ["/groups", "/groups-tasks"],
   "/api/features": ["/settings-features"],
   "/api/subscription": ["/settings-subscription"],
   "/api/payroll-settings": ["/settings-payroll"],
@@ -334,7 +335,6 @@ export const API_PERMISSIONS: Record<string, readonly string[]> = {
   "/api/transactions": ["/finance-analytics"],
   "/api/transactions/summary": ["/finance-analytics", "/finance-cashflow", "/finance-flow", "/finance-pnl", "/finance-reports"],
   "/api/turnstile-io": ["/management-xodimlar", "/nazorat-davomat", "/nazorat-turnstile-io"],
-  "/api/upload/image": ["/finance-penalty", "/management-xodimlar", "/online-courses", "/sales-news", "/sales-stories", "/settings-academic", "/settings-app", "/settings-finance", "/settings-gamification", "/settings-general", "/settings-integrations", "/settings-management", "/settings-profile", "/settings-sales"],
   "/api/upload/video": ["/online-courses", "/sales-stories"],
   "/api/work-schedules": ["/management-ish-jadvali", "/management-xodimlar"],
   "/api/work-schedules/[id]": ["/management-ish-jadvali"],

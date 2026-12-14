@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import { useReportData } from "@/components/v2/reports/reportHooks";
 import { useCreate } from "@/components/v2/shell/CreateContext";
+import { useCanOpen } from "@/components/v2/shell/ShellContext";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -40,6 +41,8 @@ export default function ManagerHomeV2({ as }: { as?: string }) {
   const [advance, setAdvance] = useState(false);
   const fmt = useProfileFmt();
   const { open } = useCreate();
+  // 119-qism: «To'lov qabul qilish» — faqat Moliya → Kassa ruxsati bilan.
+  const can = { cash: useCanOpen("/finance-cash") };
   const { showError, showSuccess } = useToast();
   const { data: d, error, reload } = useReportData<Data>(`/api/staff-desk?view=manager${deskQs(as, "manager")}`);
   const [busy, setBusy] = useState<string | null>(null);
@@ -98,10 +101,12 @@ export default function ManagerHomeV2({ as }: { as?: string }) {
             <HandCoins className="size-4" strokeWidth={1.75} aria-hidden />
             {t("Avans so'rovi")}
           </button>
-          <button type="button" onClick={() => open("payment")} className={primaryBtn}>
-            <Wallet className="size-4" strokeWidth={1.75} aria-hidden />
-            {t("To'lov qabul qilish")}
-          </button>
+          {can.cash ? (
+            <button type="button" onClick={() => open("payment")} className={primaryBtn}>
+              <Wallet className="size-4" strokeWidth={1.75} aria-hidden />
+              {t("To'lov qabul qilish")}
+            </button>
+          ) : null}
         </div>
       </div>
       {advance ? <AdvanceRequestDialog onClose={() => setAdvance(false)} /> : null}
