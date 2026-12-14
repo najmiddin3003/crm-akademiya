@@ -2789,7 +2789,7 @@ o'zi tushadi.
 O'chirilgan amal turi (masalan Kirim) uchun MohirAI qoralama tuzmaydi, CRM'da qanday qilishni tushuntiradi.
 Rasmdagi «Ota-onaga Telegram xabar» va «Guruhni uzaytirish, arxivlash» amallari tizimda yo'q.
 
-**514. MohirAI oynasining ko'rinishi** — QAROR KERAK
+**514. MohirAI oynasining ko'rinishi** — QAROR KERAK (872 da yopildi)
 Mavjud MohirAI oynasi (to'liq ekran + suzuvchi oyna, tarix, qoralama va tasdiq, ogohlantirishlar) saqlandi; faqat
 «E'tibor talab qiladi» keng ekranda o'ng ustunga o'tdi. Rasmdagi to'liq qayta chizish (yangi sarlavha, javobdagi
 jadvallar, «Manba» qatori, «Sahifa bilan bog'langan» yon panel) — katta ish. Qilamizmi yoki hozirgisi yetadimi?
@@ -4449,7 +4449,7 @@ Yuqori paneldagi «MohirAI» tugmasi ochadigan panel (to'liq ekran, suzuvchi oyn
 endi yangi dizayn ranglari va shriftida, qorong'i rejimda ham. Ishlashi o'zgarmadi; eski dizayndagi panel avvalgidek.
 Lokal kompyuterda AI kaliti yo'q — javob yozish sinalmadi, faqat ko'rinish tekshirildi.
 
-**822. Savol: Mohira — to'liq qayta chizish**
+**822. Savol: Mohira — to'liq qayta chizish** (872 da yopildi)
 814-savolga javob: hozircha ranglar almashtirildi xolos. 514-banddagi to'liq qayta chizish (yangi sarlavha, javobdagi
 jadvallar, «Manba» qatori, yon panel) hali ochiq. Qilamizmi?
 
@@ -4922,6 +4922,24 @@ to'langan, o'tgan oydan, bonus, jarima — «Oylik va avans» hisobotida bor. Eg
 Sinov (admin, lokal): yangi versiyada manzil «Oylik va avans»ni ochdi (ustunlar: jami oylik, avans, to'langan, o'tgan
 oydan, bonus, jarima, qolgan oylik), /api xatosi yo'q; eski versiyada va `?classic=1` da Balans avvalgidek ochildi.
 Xarita o'zgarmadi.
+
+**872. Mohira javobi ostida «Manba» qatori** — qilindi (822 va 514 javobi)
+129-qism (14.12.2026). Egasi to'liq qayta chizish o'rniga faqat «Manba» qatorini tanladi (rasm kompyuterda
+saqlanmagan; ranglar 821 da, javobdagi jadvallar va qadamlar ro'yxati avvaldan bor). Endi har javob ostida
+«Manba: Qarzdorlar ↗ · Kassa qoldiqlari ↗ · Ma'lumotlar bazasi» kabi qator chiqadi: ma'lumot qaysi CRM bo'limidan
+olingani, sahifasi bo'lsa bosib ochiladi. Qadamlar ro'yxati («N ta qadam bajarildi») javob tugagach yig'iladi, manba
+esa doim ko'rinadi.
+- Manba nomlari faqat ma'lumot o'qiydigan vositalarda (16 ta, `lib/ai/toolLabels.ts` → TOOL_SOURCES). Qoralama,
+  tanlovlar, reja va savol manba emas; xato bergan qadam ham kirmaydi.
+- Bir nom bir marta (masalan, ikki o'quvchi profili ko'rilsa — bitta «O'quvchi profili», birinchisining havolasi),
+  ko'pi bilan 8 ta.
+- Manbalar javob bilan suhbatga saqlanadi — tarixdan ochilganda ham chiqadi. Modelga yuborilmaydi. Shu kungacha
+  saqlangan eski javoblarda manba yo'q.
+- Yangi sarlavha va «Sahifa bilan bog'langan» yon panel qilinmadi (515 ochiq qoladi).
+Sinov (admin, lokal; AI kaliti yo'q):
+- bazaga vaqtincha manbali suhbat yozildi — tarixdan ochilganda qator va havolalar chiqdi, manbasiz javobda yo'q;
+- jonli javob brauzerda soxta oqim bilan sinaldi — takror profil bitta bo'ldi, xato bergan qadam kirmadi.
+Baza va brauzer sozlamasi tiklandi. Xarita o'zgarmadi.
 
 ## Reja
 

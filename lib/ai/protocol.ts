@@ -67,8 +67,10 @@ export type AiStreamEvent =
    * oladigan bo'lsa): panel kichrayib, ekranda shu sahifani ko'rsatadi.
    * `note` — natija haqida qisqa yozuv ("23 ta to'lov · 4 500 000 so'm"),
    * ish jarayoni ro'yxatida qadam ostida chiqadi (o'zbekcha, `t()` siz).
+   * `source` — ma'lumot manbasining nomi («Qarzdorlar»; faqat `done` da, ma'lumot vositalarida):
+   * javob ostidagi «Manba» qatori (129-qism, lib/ai/toolLabels.ts → TOOL_SOURCES).
    */
-  | { type: "tool"; id: string; label: string; status: AiToolStatus; href?: string; note?: string }
+  | { type: "tool"; id: string; label: string; status: AiToolStatus; href?: string; note?: string; source?: string }
   /**
    * Vazifa rejasi (5-bosqich, Cowork kabi) — model `update_plan` bilan
    * yozadi va yangilaydi; panel uni belgilanadigan ro'yxat qilib ko'rsatadi.
@@ -93,6 +95,15 @@ export type AiStreamEvent =
   | { type: "error"; message: string; detail?: string };
 
 /** Saqlangan suhbatdagi bitta xabar (GET /api/ai/conversations). */
+/**
+ * Javob ostidagi «Manba» qatorining bandi (129-qism, SAVOLLAR 822 javobi): ma'lumot qayerdan olingani.
+ * `label` — o'zbekcha nom (panel `t()` dan o'tkazadi), `href` — xodim ocha oladigan CRM sahifasi.
+ */
+export interface AiSource {
+  label: string;
+  href?: string;
+}
+
 export interface AiChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -104,6 +115,8 @@ export interface AiChatMessage {
   actions?: AiActionView[];
   /** Shu javobda xodimga berilgan intervyu savollari (`ask_user`). */
   questions?: AiQuestion[];
+  /** Javob olingan ma'lumot manbalari — «Manba» qatori (129-qism); modelga yuborilmaydi. */
+  sources?: AiSource[];
 }
 
 // ── AMALLAR (2-bosqich) ─────────────────────────────────────────────

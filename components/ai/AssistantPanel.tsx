@@ -63,7 +63,7 @@ import { useLang, useT } from "@/components/shared/Language";
 import { MONTHS } from "@/lib/i18n";
 import { ASSISTANT_NAME, ASSISTANT_TAG } from "@/lib/ai/brand";
 import { effortLabel } from "@/lib/ai/models";
-import type { AiActionFieldKey, AiActionKind, AiActionStatus, AiModelOption, AiPlanStep, AiQuestion } from "@/lib/ai/protocol";
+import type { AiActionFieldKey, AiActionKind, AiActionStatus, AiModelOption, AiPlanStep, AiQuestion, AiSource } from "@/lib/ai/protocol";
 import { answerText, clockOf, dateParts, dayKind, needsSeparator, splitRecommended } from "./conversation";
 import { refreshScreen } from "./AiScreenRefresh";
 import AlertsCard from "./AlertsCard";
@@ -74,7 +74,7 @@ import HistorySidebar from "./HistorySidebar";
 import MessageText from "./MessageText";
 import ModelPicker from "./ModelPicker";
 import MohiraAvatar, { type MohiraMood } from "./MohiraAvatar";
-import { useAiChat, type UiAction, type UiMessage, type UiToolChip } from "./useAiChat";
+import { sourcesOf, useAiChat, type UiAction, type UiMessage, type UiToolChip } from "./useAiChat";
 
 // MOHIRAAI PANELI — AI yordamchi va tezlik sinovi (components/tezlik/
 // SpeedFab.tsx ochadi). Ikki tab:
@@ -1333,6 +1333,7 @@ const Bubble = memo(function Bubble({
         {tools.length > 0 && <WorkLog tools={tools} live={!!m.pending} onNavigate={onNavigate} />}
         {thinking && <Thinking label={t("O'ylayapti…")} />}
         {m.content && <MessageText text={m.content} onNavigate={onNavigate} caret={!!m.pending} />}
+        {m.content && !m.pending && <SourceLine sources={sourcesOf(m)} onNavigate={onNavigate} />}
         {m.questions && m.questions.length > 0 && (
           <QuestionCard questions={m.questions} active={last && idle && !m.pending} done={!last} onAnswer={onAnswer} />
         )}
@@ -1915,6 +1916,38 @@ function WorkLog({ tools, live, onNavigate }: { tools: UiToolChip[]; live: boole
           ))}
         </div>
       </Collapse>
+    </div>
+  );
+}
+
+/**
+ * «Manba» qatori (129-qism, 14.12.2026, SAVOLLAR 822 javobi — Mohira rasmidagi qator): javob qaysi CRM
+ * ma'lumotidan olingani, sahifasi bo'lsa bosib ochiladi. Qadamlar ro'yxati («N ta qadam bajarildi») javob
+ * tugagach yig'iladi — manba esa doim ko'rinib turadi. Manbasiz javobda (salomlashish, qoralama) chiqmaydi.
+ */
+function SourceLine({ sources, onNavigate }: { sources: AiSource[]; onNavigate: () => void }) {
+  const { t } = useT();
+  if (!sources.length) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground">
+      <span className="font-medium">{t("Manba")}:</span>
+      {sources.map((s, i) => (
+        <Fragment key={s.label}>
+          {i > 0 && <span aria-hidden>·</span>}
+          {s.href && isInternalHref(s.href) ? (
+            <Link
+              href={s.href}
+              onClick={onNavigate}
+              className="inline-flex items-center gap-0.5 rounded-sm text-foreground/80 underline-offset-2 hover:text-primary hover:underline"
+            >
+              {t(s.label)}
+              <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
+            </Link>
+          ) : (
+            <span>{t(s.label)}</span>
+          )}
+        </Fragment>
+      ))}
     </div>
   );
 }

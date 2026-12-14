@@ -13,7 +13,7 @@ import {
 } from "./openai";
 import { systemPrompt } from "./prompt";
 import type { AiChatMessage, AiEffort, AiQuestion, AiStreamEvent } from "./protocol";
-import { toolLabel } from "./toolLabels";
+import { toolLabel, toolSource } from "./toolLabels";
 import { isSilentTool, responseToolSpecs, runTool, tooManyCallsResult, toolSpecs, toolsFor } from "./tools";
 
 // BITTA SAVOL — model ↔ vositalar sikli.
@@ -217,11 +217,14 @@ export async function runChatTurn(input: ChatTurnInput): Promise<ChatTurnResult>
         emit({ type: "questions", questions: result.questions });
       }
       if (!silent) {
+        const source = result.ok ? toolSource(call.name) : undefined;
         emit({
           type: "tool",
           id: call.id,
           label: toolLabel(call.name),
           status: result.ok ? "done" : "error",
+          // Javob ostidagi «Manba» qatori (129-qism).
+          ...(source ? { source } : {}),
           // Panel kichrayib, ekranda shu sahifani ochadi (4-bosqich).
           ...(result.ok && result.screen ? { href: result.screen } : {}),
           // Ish jarayoni ro'yxatida qadam ostidagi yozuv (5-bosqich).

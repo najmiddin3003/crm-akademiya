@@ -8,10 +8,11 @@ import { loadAiContext } from "@/lib/ai/context";
 import { aiDb } from "@/lib/ai/db";
 import { modelChoices, resolveChoice } from "@/lib/ai/modelChoice";
 import { adminDetail, AiProviderError } from "@/lib/ai/openai";
-import type { AiChatMessage, AiStreamEvent } from "@/lib/ai/protocol";
+import type { AiChatMessage, AiSource, AiStreamEvent } from "@/lib/ai/protocol";
 import { aiAccessFor, aiRoleKey, loadAiSettings } from "@/lib/ai/settings";
 import { getCurrentUser } from "@/lib/auth";
 import { findConversation, saveTurn } from "@/lib/ai/store";
+import { addSource } from "@/lib/ai/toolLabels";
 import { refundQuota, takeQuota } from "@/lib/ai/usage";
 import { normalizeLang } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/serverT";
@@ -130,11 +131,13 @@ export async function POST(req: Request) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let closed = false;
-      // Mijozga ketgan matn va qoralamalar — navbat oxiriga yetmasa ham ma'lum.
-      const sent = { text: "", actionIds: [] as string[] };
+      // Mijozga ketgan matn, qoralamalar va manbalar — navbat oxiriga yetmasa ham ma'lum.
+      // Manbalar (129-qism) javob bilan saqlanadi — tarixdan ochilganda ham «Manba» qatori chiqsin.
+      const sent = { text: "", actionIds: [] as string[], sources: [] as AiSource[] };
       const emit = (e: AiStreamEvent) => {
         if (e.type === "delta") sent.text += e.text;
         else if (e.type === "action") sent.actionIds.push(e.action.id);
+        else if (e.type === "tool" && e.status === "done" && e.source) addSource(sent.sources, { label: e.source, href: e.href });
         if (closed) return;
         try {
           controller.enqueue(encoder.encode(`${JSON.stringify(e)}\n`));
@@ -160,7 +163,13 @@ export async function POST(req: Request) {
             conversation?.id ?? null,
             [
               { role: "user", content: message, at },
-              { role: "assistant", content: sent.text.trim() || DRAFT_ONLY_ANSWER, at, actionIds: [...sent.actionIds] },
+              {
+                role: "assistant",
+                content: sent.text.trim() || DRAFT_ONLY_ANSWER,
+                at,
+                actionIds: [...sent.actionIds],
+                ...(sent.sources.length ? { sources: [...sent.sources] } : {}),
+              },
             ],
             { newId: turnConversationId, replaceFrom },
           );
@@ -209,6 +218,7 @@ export async function POST(req: Request) {
               at: new Date().toISOString(),
               ...(actionIds.length ? { actionIds } : {}),
               ...(questions?.length ? { questions } : {}),
+              ...(sent.sources.length ? { sources: [...sent.sources] } : {}),
             },
           ],
           { newId: turnConversationId, replaceFrom },

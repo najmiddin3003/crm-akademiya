@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_EFFORT, isEffort, nearestEffort } from "@/lib/ai/models";
-import type { AiActionView, AiChatMessage, AiEffort, AiPlanStep, AiQuestion, AiStatus, AiStreamEvent, AiToolStatus } from "@/lib/ai/protocol";
+import type { AiActionView, AiChatMessage, AiEffort, AiPlanStep, AiQuestion, AiSource, AiStatus, AiStreamEvent, AiToolStatus } from "@/lib/ai/protocol";
+import { addSource } from "@/lib/ai/toolLabels";
 import { touchHistory, type AiHistoryItem } from "./history";
 
 // AI PANELINING HOLATI — yordamchi holati, xabarlar va oqimni o'qish.
@@ -31,6 +32,8 @@ export interface UiToolChip {
   note?: string;
   /** Shu qadam ko'rgan sahifa — ro'yxatdan bosib ochish mumkin. */
   href?: string;
+  /** Ma'lumot manbasining nomi — javob ostidagi «Manba» qatori (129-qism). */
+  source?: string;
 }
 
 /** Tasdiq kartasi + mijozdagi holat (so'rov ketyapti / vaqtinchalik xato). */
@@ -65,6 +68,8 @@ export interface UiMessage {
   at?: string;
   /** Intervyu savollari (`ask_user`) — panel tanlov kartasini chizadi. */
   questions?: AiQuestion[];
+  /** Tarixdan kelgan javobning manbalari (jonli javobda — `tools` dan, sourcesOf). */
+  sources?: AiSource[];
   /**
    * Xabar SERVERDA saqlangan (bazadan kelgan yoki javob `done` bilan tugagan).
    * Tahrirlashda serverdagi indeks faqat shular bo'yicha sanaladi — xato bilan
@@ -124,7 +129,19 @@ function fromStored(m: AiChatMessage): UiMessage {
     ...(m.at ? { at: m.at } : {}),
     ...(m.actions?.length ? { actions: m.actions } : {}),
     ...(m.questions?.length ? { questions: m.questions } : {}),
+    ...(m.sources?.length ? { sources: m.sources } : {}),
   };
+}
+
+/**
+ * «Manba» qatori (129-qism, SAVOLLAR 822 javobi): saqlangan javobda — o'zi bilan kelgani, jonli
+ * javobda — tugagan qadamlardan (server saqlaganidek: lib/ai/toolLabels.ts → addSource).
+ */
+export function sourcesOf(m: Pick<UiMessage, "sources" | "tools">): AiSource[] {
+  if (m.sources?.length) return m.sources;
+  const out: AiSource[] = [];
+  for (const x of m.tools ?? []) if (x.status === "done" && x.source) addSource(out, { label: x.source, href: x.href });
+  return out;
 }
 
 async function errorOf(res: Response): Promise<string> {
@@ -254,7 +271,14 @@ export function useAiChat(opts: AiChatOptions = {}) {
         // Qadam o'z joyida yangilanadi (tartib — boshlangan tartibda).
         patchLast((m) => {
           const tools = m.tools ?? [];
-          const chip: UiToolChip = { id: e.id, label: e.label, status: e.status, ...(e.note ? { note: e.note } : {}), ...(e.href ? { href: e.href } : {}) };
+          const chip: UiToolChip = {
+            id: e.id,
+            label: e.label,
+            status: e.status,
+            ...(e.note ? { note: e.note } : {}),
+            ...(e.href ? { href: e.href } : {}),
+            ...(e.source ? { source: e.source } : {}),
+          };
           const at = tools.findIndex((x) => x.id === e.id);
           return { ...m, tools: at >= 0 ? tools.map((x, i) => (i === at ? chip : x)) : [...tools, chip] };
         });
