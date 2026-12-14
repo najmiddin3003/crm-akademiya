@@ -4424,7 +4424,7 @@ Bitta kamchilik tuzatildi: «Ustoz almashuvi» oynasida «Kalendar kunlari bo'yi
 «O'quvchilarni davomatini ko'rish» sahifasi yangi dizaynda: «Keldi»/«Ketdi», sana oralig'i, o'quvchi tanlash, jami soni.
 Yangi: ro'yxat sahifalarga bo'linadi (eskida hammasi bitta ro'yxatda edi). Eski `?studentId=` havolalari ham ishlaydi.
 
-**818. «Davomat nazorati»da yangi tugma** — o'zgarish
+**818. «Davomat nazorati»da yangi tugma** — o'zgarish (869 da yopildi)
 Yangi dizayndan bu sahifaga kirish yo'li yo'q edi. «Davomat nazorati» sahifasiga, Excel yoniga, «O'quvchilarni
 davomatini ko'rish» tugmasi qo'shildi. Shu joy ma'qulmi?
 
@@ -4881,6 +4881,15 @@ Sinov (admin, lokal; 2 o'quvchi vaqtincha guruhga qo'shildi):
 - «Limitdan oshgan» filtri faqat birinchisini qoldirdi, tozalanganda ikkalasi qaytdi;
 - profilda qutidagi yozuv va chap kartadagi yozuv chiqdi, limit katta bo'lganda chiqmadi;
 - /api xatosi yo'q. Baza tiklandi.
+Xarita o'zgarmadi.
+
+**869. «Davomat nazorati»dagi tugma: joyi qoladi, nomi qisqa** — qilindi (818 javobi)
+126-qism (14.12.2026). Egasi «Shu joyda, qisqa nom» variantini tanladi. Tugma Excel yonida qoldi, nomi
+«O'quvchilarni davomatini ko'rish» o'rniga endi «Kelish-ketish». Avval noutbukda (1024 px) tugma ikkinchi qatorga
+tushardi, endi Davr, Filial va Excel bilan bir qatorga sig'adi. To'liq nom sichqoncha ustida (`title`) va ochiladigan
+sahifaning sarlavhasida qoldi. Sahifaning o'zi va eski versiyadagi tugma o'zgarmadi.
+Sinov (admin, lokal): 1024 px'da to'rttala boshqaruv bir qatorda turdi, tugma `/nazorat-davomat/viewing`ni ochdi,
+/api xatosi yo'q.
 Xarita o'zgarmadi.
 
 ## Reja

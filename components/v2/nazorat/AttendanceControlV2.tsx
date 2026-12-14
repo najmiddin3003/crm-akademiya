@@ -153,10 +153,12 @@ export default function AttendanceControlV2() {
             <Download className="size-4" strokeWidth={1.75} aria-hidden />
             Excel
           </button>
-          {/* 84-qism: turniket bo'yicha kelish-ketish (eski «Davomat»dagi tugma kabi). */}
-          <Link href="/nazorat-davomat/viewing" className={secondaryBtn}>
+          {/* 84-qism: turniket bo'yicha kelish-ketish (eski «Davomat»dagi tugma kabi). 126-qism (SAVOLLAR 818): joyi
+              egasiga ma'qul, nomi qisqa — noutbukda (1024 px) ham Excel bilan bir qatorga sig'sin; to'liq nomi —
+              ochiladigan sahifaning sarlavhasi va `title`da. */}
+          <Link href="/nazorat-davomat/viewing" className={secondaryBtn} title={t("O'quvchilarni davomatini ko'rish")}>
             <Eye className="size-4" strokeWidth={1.75} aria-hidden />
-            {t("O'quvchilarni davomatini ko'rish")}
+            {t("Kelish-ketish")}
           </Link>
         </>
       }
