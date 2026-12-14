@@ -4683,7 +4683,7 @@ Xabarnomadagi «Bekor qilish» tugmasi yo'q.
 **853. «Ishga keldim» (/xodim/keldim)** — qilindi
 114-qism. Telegram tekshiruvi, joylashuv va yuz bosqichlari eskisidek.
 
-**854. Ommaviy sahifalar hamma uchun almashadi** — taxmin; savol
+**854. Ommaviy sahifalar hamma uchun almashadi** — taxmin; savol (881 da yopildi)
 108–114-qismlardagi sahifalar CRM tashqarisida (login yo'q). Ular `uiSwitchEnabled()` bo'lgan joyda hamma uchun yangi
 dizaynda ochiladi. Prod'da bu 17.10.2026 dan yoqiq, ya'ni `main` ga chiqqach hamma tashrif buyuruvchi yangisini ko'radi.
 Eskisi `?classic=1` bilan ochiladi. Hammasi lokal sinovda telefon kengligida (375px) gorizontal siljishsiz ochildi.
@@ -5072,6 +5072,16 @@ Haqiqiy OpenAI modeli bilan sinalmadi — javob sifati (filtrni to'g'ri qo'llash
 - Savol: @tizimli_akademiya_bot ga 17.10.2026 dan ManyChat ulangan. Botning xabarlari CRM'ga kelmaydi, shuning
   uchun «🌐 Shaxsiy kabinet» va «🏆 Mening sahifam» tugmalari o'quvchilarga chiqmaydi. ManyChat menyusida shu
   sahifalarga tugma bormi? Bo'lmasa, o'quvchi kabinetiga Telegram'dan qanday kiriladi?
+
+**881. Eski versiyani olib tashlash — egasining qarorlari** — qaror (854 javobi)
+137-qism (14.12.2026). Reja: `design/v2/ESKI-VERSIYA-OLIB-TASHLASH.md`.
+- Kuzatuv: 1-bosqichdan (hamma yangi versiyada, eskisiga qaytish mumkin) keyin 2 hafta, 2-bosqichdan (eskiga
+  yo'l yopiladi) keyin 1 hafta.
+- Ikkala markaz bir kunda o'tadi.
+- 854: ommaviy sahifalarning eski ko'rinishi (`?classic=1`) 2-bosqichda yopiladi.
+- Xodimlarga oldindan xabar: CRM ichida e'lon va xodimlar botidan hammaga xabar. Botda bunday imkoniyat yo'q,
+  1-bosqichda qo'shiladi. Xabar matnini va yuborishni egasi tasdiqlaydi.
+- Hali kerak: o'tish sanasi.
 
 ## Reja
 

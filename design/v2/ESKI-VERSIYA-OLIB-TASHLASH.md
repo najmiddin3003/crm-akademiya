@@ -31,23 +31,26 @@ o'zi almashtirmagan har bir xodim hali eskisida ishlayapti. Prod'da almashtirgic
 ### 0. Tayyorgarlik (kod o'zgarmaydi)
 
 1. **Vercel deployment storage.** Bo'shatilmaguncha sinov domeniga chiqarib bo'lmaydi, chiqarish qoidasining
-   1-bosqichi esa aynan sinov domeni. Eski preview'larni o'chirishni egasi qiladi.
+   1-bosqichi esa aynan sinov domeni. Egasi 14.12.2026 da bo'shatdi.
 2. **Lokal disk.** C: 94% band. `next build` va dev kesh bir necha GB oladi.
-3. **Egasining qarorlari** (pastdagi ro'yxat).
+3. **Egasining qarorlari** — 14.12.2026 da olindi (pastdagi ro'yxat).
 
 ### 1. Sukutni v2 ga o'tkazish — eski versiya hali bor
 
 - Cookie'siz foydalanuvchi **yangi versiyani** ko'radi. `v1` ni o'zi tanlagan foydalanuvchi eskisida qoladi.
   Almashtirgich ishlayveradi.
-- Har bir markazni alohida o'tkazish uchun sukut env bilan boshqariladi: masalan `UI_DEFAULT=v2`
-  (`lib/uiVersionServer.ts`). Avval kichik markaz, keyin tizimli24.uz. Har o'tkazish faqat env va qayta ishga
-  tushirish, kod deploy'i emas.
-- «Yangi versiya ishlab chiqilmoqda» qatori (DevNotice) olib tashlanadi yoki «Eski versiyaga qaytish
-  mumkin» deb o'zgartiriladi.
+- Egasi qarori: **ikkala markaz bir kunda** o'tadi. Sukut kod deploy'isiz yoqiladigan bitta sozlama bilan
+  boshqariladi (sozlama turi 1-bosqich boshida tanlanadi), shunda kod oldindan chiqariladi, kun kelganda
+  faqat sozlama yoqiladi.
+- **Xodimlarga oldindan xabar** (egasi qarori — ikkalasi):
+  - CRM ichida e'lon: «Yangi versiya ishlab chiqilmoqda» qatori (DevNotice) o'rniga «{sana}dan boshlab
+    hamma yangi ko'rinishda, eskisiga qaytish mumkin» deb yoziladi;
+  - xodimlar botidan hammaga xabar. Bu imkoniyat hozir yo'q, qo'shiladi. Matnni egasi tasdiqlaydi, yuborishni
+    egasi boshlaydi.
 - **Orqaga qaytish:** `UI_DEFAULT` ni o'chirish (bir daqiqa). Favqulodda holatda `UI_V2_SWITCH=off` hammani
   eskisiga qaytaradi.
-- **Kuzatuv davri:** egasi belgilaydi. Xatolar va «eskisiga qaytdim» degan xodimlar so'raladi: nega qaytgani
-  — v2 dagi yetishmovchilikning eng aniq belgisi.
+- **Kuzatuv davri: 2 hafta** (egasi qarori). Xatolar va «eskisiga qaytdim» degan xodimlar so'raladi: nega
+  qaytgani — v2 dagi yetishmovchilikning eng aniq belgisi.
 
 ### 2. Eskiga yo'lni yopish (kod hali o'chirilmaydi)
 
@@ -57,9 +60,9 @@ o'zi almashtirmagan har bir xodim hali eskisida ishlayapti. Prod'da almashtirgic
   - «Eski versiyaga qaytish»: `ProfileMenuV2.tsx`, `DevNotice.tsx`;
   - «Eski ko'rinishda ochish» (7 ta): `CvListV2`, `EmployeeProfileV2`, `ShopV2`, `GroupDetailV2`,
     `LeadCardV2`, `RolesPageV2`, `StudentProfileV2`.
-- Ommaviy sahifalar (108–114: /tezlik, /natijalar, /sorovnoma, /activate, /me, /xodim/…) ham doim yangisi.
-  Bu SAVOLLAR 854 ga javob.
-- Shu holatda ham kuzatuv davri, 1-bosqichdagidan qisqaroq.
+- Ommaviy sahifalar (108–114: /tezlik, /natijalar, /sorovnoma, /activate, /me, /xodim/…) ham doim yangisi:
+  `?classic=1` shu bosqichda yopiladi (egasi qarori, SAVOLLAR 854).
+- **Kuzatuv davri: 1 hafta** (egasi qarori).
 
 ### 3. Eski kodni o'chirish (katta ish, bir necha qism)
 
@@ -109,17 +112,20 @@ Bu bo'limni agentga berilmaydi — ruxsat va xavfsizlik.
 
 - tsc, eslint, kalit skani, `next build`.
 - Brauzer: admin **va** oddiy xodim (o'qituvchi, kassir), telefon kengligi 375px.
-- Telegram Mini App'lar (o'quvchi kabineti, xodim profili) lokal sinalmaydi (initData kerak). Sinov domenida
-  egasi Telegram'dan ochib ko'radi.
+- Telegram Mini App'lar (o'quvchi kabineti, xodim profili) lokal sinalmaydi (initData kerak). Bot tugmalari
+  faqat prodni ochadi, shuning uchun ular prodga chiqqach egasi telefondan ko'radi
+  (`design/v2/TELEGRAM-SINOV.md`).
 - Chiqarish: `v2-ui` → sinov domeni → egasi telefondan tasdiqlaydi → `main` (ikkala server).
 
-## Egasining qarorlari
+## Egasining qarorlari (14.12.2026)
 
-1. Vercel storage'ni bo'shatish (sinov domeni ishlashi uchun).
-2. 1-bosqichdan keyingi kuzatuv davri qancha (masalan 2 hafta)? 2-bosqichdan keyingisi-chi?
-3. Markazlarni birma-bir o'tkazamizmi (avval kichik markaz) yoki ikkalasini birdan?
-4. SAVOLLAR 854: ommaviy sahifalarning eskisi 2-bosqichda yopiladi — ma'qulmi?
-5. Xodimlarga oldindan xabar beriladimi (masalan Telegram orqali «X kundan boshlab yangi dizayn»)?
+1. Vercel storage — bo'shatildi.
+2. Kuzatuv: 1-bosqichdan keyin **2 hafta**, 2-bosqichdan keyin **1 hafta**.
+3. Markazlar: **ikkalasi birdan**.
+4. SAVOLLAR 854: ommaviy sahifalarning eskisi (`?classic=1`) **2-bosqichda** yopiladi.
+5. Xodimlarga xabar: **CRM ichida e'lon va botdan hammaga xabar** (botdagi imkoniyat yangidan qo'shiladi).
+
+Hali kerak: o'tish sanasi. E'lon va bot xabari shu sanani aytadi.
 
 ## Hajm (taxmin)
 
