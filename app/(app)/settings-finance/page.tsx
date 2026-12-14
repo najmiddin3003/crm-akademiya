@@ -2,6 +2,7 @@ import SettingsSectionPage from "@/components/settings/SettingsSectionPage";
 import CashboxSettingsV2 from "@/components/v2/settings/CashboxSettingsV2";
 import PaymentMethodsV2 from "@/components/v2/settings/PaymentMethodsV2";
 import SettingsFrameV2 from "@/components/v2/settings/SettingsFrameV2";
+import { getCurrentUser } from "@/lib/auth";
 import { redirectMovedSettingsTab } from "@/lib/settingsMovedTabs";
 import { currentUiVersion } from "@/lib/uiVersionServer";
 
@@ -13,8 +14,10 @@ import { currentUiVersion } from "@/lib/uiVersionServer";
 //     components/v2/settings/PaymentMethodsV2.tsx.
 //   • 89–90-qism (13.12.2026): `?tab=partners|third-persons` → /settings-partners, `?tab=tax|monthly` →
 //     /settings-payroll — u yerda endi qo'shish/tahrirlash/o'chirish bor. Faqat DIREKTORGA: ikkala yangi
-//     sahifa faqat direktor uchun (/api/partners-overview, /api/payroll-settings → isAdmin), ro'yxatni esa
-//     `/settings-finance` ruxsati bor xodim ham tahrirlay olardi — unga eski tab qoladi. `?classic=1` — eski tab.
+//     sahifa faqat direktor uchun (/api/partners-overview, /api/payroll-settings → isAdmin). `?classic=1` — eski tab.
+//   • 130-qism (14.12.2026, 825 javobi): bu to'rt ro'yxat (hamkorlar, 3-shaxs, oylik foizlari, soliq) — FAQAT
+//     DIREKTORNIKI. Ilgari ularni `/settings-finance` ruxsati bor xodim eski tabda tahrirlay olardi; endi unga bu
+//     tablar ko'rinmaydi, server ham rad etadi (lib/settingsListAccess.ts). Qolgan tablar unda avvalgidek.
 //   • 103-qism (13.12.2026): `payment-manager|kpi-manager|kvi` → /settings-bonus, `payment-student` → /settings-discounts
 //     (eski tablar yozgan kalitlarni hech kim o'qimaydi; yangi sahifalarda ishlaydigan sozlamalar bor), tabsiz →
 //     «To'lov turlari». Yo'naltirish — lib/settingsMovedTabs.ts (direktor-faqat sahifaga faqat direktor).
@@ -31,6 +34,9 @@ const MOVED: Record<string, string> = {
   "": "/settings-finance?tab=payment-methods",
 };
 
+/** Faqat direktor ko'radigan eski tablar (130-qism) — kalitlar constants/settings.js dan. */
+const DIRECTOR_TABS = ["partners", "third-persons", "monthly", "tax"] as const;
+
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; classic?: string }> }) {
   const { tab, classic } = await searchParams;
   await redirectMovedSettingsTab(tab ?? "", MOVED, classic);
@@ -41,5 +47,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       </SettingsFrameV2>
     );
   }
-  return <SettingsSectionPage sectionKey="finance" />;
+  const me = await getCurrentUser();
+  return <SettingsSectionPage sectionKey="finance" hiddenTabs={me?.role === "admin" ? undefined : DIRECTOR_TABS} />;
 }

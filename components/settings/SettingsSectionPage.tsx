@@ -381,10 +381,17 @@ function NotBuilt({ label }: { label: string }) {
   );
 }
 
-export default function SettingsSectionPage({ sectionKey }: { sectionKey: string }) {
+export default function SettingsSectionPage({
+  sectionKey,
+  hiddenTabs,
+}: {
+  sectionKey: string;
+  /** Bu foydalanuvchiga ko'rsatilmaydigan tablar — ular so'ralsa birinchi ko'rinadigan tab ochiladi. */
+  hiddenTabs?: readonly string[];
+}) {
   return (
     <Suspense fallback={<div className="p-5"><SpinnerBlock /></div>}>
-      <SettingsShell sectionKey={sectionKey}>
+      <SettingsShell sectionKey={sectionKey} hiddenTabs={hiddenTabs}>
         {(tab) => {
           const built = BUILT[`${sectionKey}:${tab}`];
           if (built) return built();

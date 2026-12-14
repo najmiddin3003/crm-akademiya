@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { useT } from "@/components/shared/Language";
 import Link from "@/components/ui/Link";
 import V2Dialog from "@/components/v2/form/V2Dialog";
+import { useShell } from "@/components/v2/shell/ShellContext";
 import { Field, MoneyField } from "@/components/v2/form/fields";
 import { NoticeBar, fmtNum } from "@/components/v2/students/lists/listKit";
 import { useReportData } from "@/components/v2/reports/reportHooks";
@@ -47,6 +48,7 @@ export function EmployeeTaxDialogV2({
   onSave: (ids: number[]) => Promise<void> | void;
 }) {
   const { t } = useT();
+  const { isAdmin } = useShell();
   const describe = useDescribe();
   // Boshlang'ich tanlov MUZLATILADI: ota har renderda yangi massiv beradi
   // (`taxIds ?? []`) — u o'zgarishi bilan ro'yxat qayta hisoblanmasin.
@@ -121,14 +123,19 @@ export function EmployeeTaxDialogV2({
           {t("Soliq turlari ro'yxatini olib bo'lmadi.")}
         </NoticeBar>
       ) : items.length === 0 ? (
+        // Soliq turlarini faqat direktor qo'shadi (825, 130-qism) — havola faqat unga, «Oylik va soliq» sahifasiga.
         <NoticeBar
           action={
-            <Link href="/settings-finance?tab=tax" className="text-v2-small font-semibold text-v2-brand">
-              {t("Sozlamalarga o'tish")}
-            </Link>
+            isAdmin ? (
+              <Link href="/settings-payroll" className="text-v2-small font-semibold text-v2-brand">
+                {t("Sozlamalarga o'tish")}
+              </Link>
+            ) : undefined
           }
         >
-          {t("Soliq turlari ro'yxati bo'sh. Avval Sozlamalar → Moliya → Soliq bo'limida soliq turini qo'shing.")}
+          {isAdmin
+            ? t("Soliq turlari ro'yxati bo'sh. Avval Sozlamalar → Oylik va soliq sahifasida soliq turini qo'shing.")
+            : t("Soliq turlari ro'yxati bo'sh. Soliq turlarini direktor qo'shadi.")}
         </NoticeBar>
       ) : (
         <div className="space-y-3">

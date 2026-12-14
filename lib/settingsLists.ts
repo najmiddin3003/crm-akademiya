@@ -137,3 +137,16 @@ export const SETTINGS_LIST_KINDS = {
 } as const;
 
 export type SettingsListKind = keyof typeof SETTINGS_LIST_KINDS;
+
+// FAQAT DIREKTOR (825 javobi, 130-qism, 14.12.2026). Pul hisobiga kiradigan ro'yxatlar — hamkor ulushi,
+// 3-shaxs balansi, soliq va oylik foiz darajasi — ni faqat direktor qo'shadi, tahrirlaydi va o'chiradi
+// (yangi sahifalar /settings-partners va /settings-payroll ham faqat direktorniki). Hamkorlar va 3-shaxslarni
+// faqat direktor ko'radi ham. Soliq va foiz darajalari ro'yxatini esa xodim kartasi tanlash uchun o'qiydi —
+// o'qish sahifa ruxsati bo'yicha qoladi (lib/apiPermissions.generated.ts). Tekshiruv: lib/settingsListAccess.ts.
+export const DIRECTOR_WRITE_KINDS: ReadonlySet<SettingsListKind> = new Set<SettingsListKind>([
+  "partners",
+  "third-persons",
+  "taxes",
+  "monthly-percents",
+]);
+export const DIRECTOR_READ_KINDS: ReadonlySet<SettingsListKind> = new Set<SettingsListKind>(["partners", "third-persons"]);

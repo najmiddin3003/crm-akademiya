@@ -4467,7 +4467,7 @@ yoki Enter bosilganda saqlanadi, bo'sh qoldirilsa — cheklanmagan. Ishlashi esk
 edi. Ulush kasr bo'lishi mumkin (12,5%). Tahrirlashda «Qolgan ulush» shu hamkorning ulushini hisobga oladi. Eski
 `/settings-finance?tab=partners` va `?tab=third-persons` manzillari direktorni yangi sahifaga o'tkazadi.
 
-**825. Savol: direktor bo'lmagan xodim** — savol
+**825. Savol: direktor bo'lmagan xodim** — savol (873 da yopildi)
 Yangi sahifa faqat direktor uchun. Ilgari ro'yxatni «Sozlamalar → Moliya» ruxsati bor xodim ham tahrirlay olardi. Unga
 eski tab qoldirildi. Bu ro'yxatlar ham faqat direktorniki bo'lsinmi yoki shunday qolsinmi?
 
@@ -4940,6 +4940,27 @@ Sinov (admin, lokal; AI kaliti yo'q):
 - bazaga vaqtincha manbali suhbat yozildi — tarixdan ochilganda qator va havolalar chiqdi, manbasiz javobda yo'q;
 - jonli javob brauzerda soxta oqim bilan sinaldi — takror profil bitta bo'ldi, xato bergan qadam kirmadi.
 Baza va brauzer sozlamasi tiklandi. Xarita o'zgarmadi.
+
+**873. Hamkorlar, 3-shaxs, soliq va foiz darajalari — faqat direktor** — qilindi (825 javobi)
+130-qism (14.12.2026). Egasi «Faqat direktor»ni tanladi. Bu to'rt ro'yxatni endi faqat direktor qo'shadi, tahrirlaydi va o'chiradi.
+- Eski «Sozlamalar → Moliya»da boshqa xodimga «Hamkorlar», «3 - shaxs», «Oylik foizlari» va «Soliq» tablari
+  ko'rinmaydi (eski versiyada ham). Ular so'ralsa birinchi ko'rinadigan tab — «To'lov turlari» ochiladi.
+- Server ham rad etadi (`lib/settingsListAccess.ts`): boshqa xodim bu to'rt ro'yxatga yoza olmaydi, hamkorlar va
+  3-shaxslarni o'qiy ham olmaydi («Bu ro'yxat faqat direktor uchun», 403).
+- Tekshiruvda topilgan teshik ham yopildi. `/api/settings-lists` ni 27 ta sahifa ishlatgani uchun ilgari, masalan,
+  faqat «Guruhlar» ruxsati bor xodim ham to'g'ridan-to'g'ri so'rov bilan hamkor ulushini yoki soliqni o'zgartira olardi.
+- Soliq va foiz darajalari ro'yxatini o'qish ochiq qoldi — xodim kartasida tanlash avvalgidek ishlaydi.
+- Xodim kartasidagi «Soliq turlari ro'yxati bo'sh» oynasi: direktorga havola endi «Oylik va soliq» sahifasiga
+  (ilgari eski tabga), boshqa xodimga havolasiz «Soliq turlarini direktor qo'shadi».
+Sinov (lokal; vaqtincha moderator va o'qituvchi hisoblari, keyin o'chirildi): direktorda hammasi avvalgidek;
+moderator va o'qituvchida to'rt ro'yxatga yozish 403, hamkorlar va 3-shaxsni o'qish 403, soliq va foizni o'qish 200,
+boshqa ro'yxat («Sabablar») avvalgidek. Eski «Moliya»da moderatorga 5 ta tab. Xarita o'zgarmadi.
+
+**874. Savol: qolgan sozlama ro'yxatlariga yozish** — savol
+Shu umumiy `/api/settings-lists` orqali qolgan 11 ta ro'yxat (to'lov turlari, sabablar, bayramlar, hashtaglar,
+baho darajalari va boshqalar) hali ham 27 ta sahifadan istalgan birining ruxsati bilan yoziladi. Masalan, faqat
+«Guruhlar» ruxsati bor xodim to'lov turini qo'sha yoki o'chira oladi (sahifada tugma yo'q, lekin so'rov o'tadi).
+Har ro'yxatga yozishni o'z sozlama sahifasining ruxsati bilan cheklaymizmi?
 
 ## Reja
 

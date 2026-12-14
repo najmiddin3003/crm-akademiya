@@ -14,9 +14,12 @@ import { useT } from "@/components/shared/Language";
 
 const SECTIONS = SETTINGS_SECTIONS as SettingsSection[];
 
-export function useSettingsTab(sectionKey: string) {
+/** `hiddenTabs` — bu foydalanuvchiga ko'rsatilmaydigan tablar (masalan, faqat direktorniki — settings-finance). */
+export function useSettingsTab(sectionKey: string, hiddenTabs?: readonly string[]) {
   const params = useSearchParams();
-  const section = SECTIONS.find((s) => s.key === sectionKey);
+  const found = SECTIONS.find((s) => s.key === sectionKey);
+  const section =
+    found && hiddenTabs?.length ? { ...found, tabs: found.tabs.filter((tb) => !hiddenTabs.includes(tb.key)) } : found;
   const fallback = section?.tabs[0]?.key ?? "";
   const requested = params.get("tab");
   // Noto'g'ri/eskirgan tab so'ralsa birinchisiga tushamiz.
@@ -26,14 +29,16 @@ export function useSettingsTab(sectionKey: string) {
 
 export default function SettingsShell({
   sectionKey,
+  hiddenTabs,
   children,
 }: {
   sectionKey: string;
+  hiddenTabs?: readonly string[];
   children: (activeTab: string) => ReactNode;
 }) {
   const { t } = useT();
   const router = useRouter();
-  const { section, active } = useSettingsTab(sectionKey);
+  const { section, active } = useSettingsTab(sectionKey, hiddenTabs);
 
   if (!section) {
     return <div className="p-5 text-sm text-muted-foreground">{t("Sozlama bo'limi topilmadi.")}</div>;

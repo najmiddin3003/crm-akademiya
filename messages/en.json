@@ -3829,6 +3829,8 @@
   "Soliq ro'yxati bo'sh yoki hisoblangan oylik 0": "The tax list is empty or the calculated salary is 0",
   "Soliq turlari": "Tax types",
   "Soliq turlari ro'yxati bo'sh. Avval Sozlamalar → Moliya → Soliq bo'limida soliq turini qo'shing.": "The tax type list is empty. First add a tax type under Settings → Finance → Tax.",
+  "Soliq turlari ro'yxati bo'sh. Avval Sozlamalar → Oylik va soliq sahifasida soliq turini qo'shing.": "The tax type list is empty. First add a tax type under Settings → Payroll and tax.",
+  "Soliq turlari ro'yxati bo'sh. Soliq turlarini direktor qo'shadi.": "The tax type list is empty. Tax types are added by the director.",
   "Soliq turlarini o'zgartirish": "Change tax types",
   "Solishtirish": "Compare",
   "Soni": "Count",
