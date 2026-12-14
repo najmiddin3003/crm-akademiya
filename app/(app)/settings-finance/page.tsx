@@ -17,7 +17,7 @@ import { currentUiVersion } from "@/lib/uiVersionServer";
 //     sahifa faqat direktor uchun (/api/partners-overview, /api/payroll-settings → isAdmin). `?classic=1` — eski tab.
 //   • 130-qism (14.12.2026, 825 javobi): bu to'rt ro'yxat (hamkorlar, 3-shaxs, oylik foizlari, soliq) — FAQAT
 //     DIREKTORNIKI. Ilgari ularni `/settings-finance` ruxsati bor xodim eski tabda tahrirlay olardi; endi unga bu
-//     tablar ko'rinmaydi, server ham rad etadi (lib/settingsListAccess.ts). Qolgan tablar unda avvalgidek.
+//     tablar ko'rinmaydi, server ham rad etadi (lib/settingsListAccess.ts → LIST_WRITE_PAGE). Qolgan tablar unda avvalgidek.
 //   • 103-qism (13.12.2026): `payment-manager|kpi-manager|kvi` → /settings-bonus, `payment-student` → /settings-discounts
 //     (eski tablar yozgan kalitlarni hech kim o'qimaydi; yangi sahifalarda ishlaydigan sozlamalar bor), tabsiz →
 //     «To'lov turlari». Yo'naltirish — lib/settingsMovedTabs.ts (direktor-faqat sahifaga faqat direktor).

@@ -3,7 +3,7 @@ import { ensureIndexes } from "@/lib/mongodb";
 import { SETTINGS_LIST_KINDS, pickListFields, type SettingsListItem, type SettingsListKind } from "@/lib/settingsLists";
 import { slugifyMethod } from "@/lib/paymentMethods";
 import { isTierNameTaken } from "@/lib/percentTiers";
-import { directorOnlyDenied } from "@/lib/settingsListAccess";
+import { listAccessDenied } from "@/lib/settingsListAccess";
 
 // Sozlamalar ro'yxatlari backend'i — `?kind=` bilan barcha oddiy CRUD
 // ro'yxatlariga xizmat qiladi (Sabablar, To'lov turlari, Hamkorlar,
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
       { status: 400 },
     );
   }
-  const denied = await directorOnlyDenied(kind, false);
+  const denied = await listAccessDenied(kind, false);
   if (denied) return denied;
   const db = await ensureIndexes();
   const col = db.collection(SETTINGS_LIST_KINDS[kind]);
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   if (!isKind(kind)) {
     return NextResponse.json({ ok: false, error: "Noto'g'ri kind" }, { status: 400 });
   }
-  const denied = await directorOnlyDenied(kind, true);
+  const denied = await listAccessDenied(kind, true);
   if (denied) return denied;
 
   let body: Record<string, unknown>;

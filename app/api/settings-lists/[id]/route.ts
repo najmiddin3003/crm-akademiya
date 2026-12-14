@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ensureIndexes } from "@/lib/mongodb";
 import { freezePayrollRates } from "@/lib/payrollSources";
 import { isTierNameTaken, relinkTierName, tierStaff } from "@/lib/percentTiers";
-import { directorOnlyDenied } from "@/lib/settingsListAccess";
+import { listAccessDenied } from "@/lib/settingsListAccess";
 import {
   SETTINGS_LIST_KINDS,
   pickListFields,
@@ -25,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!Number.isFinite(itemId) || !isKind(kind)) {
     return NextResponse.json({ ok: false, error: "Noto'g'ri so'rov" }, { status: 400 });
   }
-  const denied = await directorOnlyDenied(kind, true);
+  const denied = await listAccessDenied(kind, true);
   if (denied) return denied;
 
   let body: Record<string, unknown>;
@@ -77,7 +77,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!Number.isFinite(itemId) || !isKind(kind)) {
     return NextResponse.json({ ok: false, error: "Noto'g'ri so'rov" }, { status: 400 });
   }
-  const denied = await directorOnlyDenied(kind, true);
+  const denied = await listAccessDenied(kind, true);
   if (denied) return denied;
 
   const db = await ensureIndexes();

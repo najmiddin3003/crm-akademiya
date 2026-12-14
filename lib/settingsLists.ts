@@ -138,15 +138,33 @@ export const SETTINGS_LIST_KINDS = {
 
 export type SettingsListKind = keyof typeof SETTINGS_LIST_KINDS;
 
-// FAQAT DIREKTOR (825 javobi, 130-qism, 14.12.2026). Pul hisobiga kiradigan ro'yxatlar — hamkor ulushi,
-// 3-shaxs balansi, soliq va oylik foiz darajasi — ni faqat direktor qo'shadi, tahrirlaydi va o'chiradi
-// (yangi sahifalar /settings-partners va /settings-payroll ham faqat direktorniki). Hamkorlar va 3-shaxslarni
-// faqat direktor ko'radi ham. Soliq va foiz darajalari ro'yxatini esa xodim kartasi tanlash uchun o'qiydi —
-// o'qish sahifa ruxsati bo'yicha qoladi (lib/apiPermissions.generated.ts). Tekshiruv: lib/settingsListAccess.ts.
-export const DIRECTOR_WRITE_KINDS: ReadonlySet<SettingsListKind> = new Set<SettingsListKind>([
-  "partners",
-  "third-persons",
-  "taxes",
-  "monthly-percents",
-]);
+// KIM YOZA OLADI (874 javobi, 131-qism, 14.12.2026). `/api/settings-lists` ni 27 ta sahifa o'qiydi (masalan,
+// xodim kartasi lavozim va foiz darajasini) — route shu sahifalarning istalgan ruxsati bilan ochiladi. Yozish esa
+// faqat ro'yxat TAHRIRLANADIGAN sozlama bo'limining ruxsati bilan: aks holda, masalan, faqat «Guruhlar» ruxsati bor
+// xodim to'lov turini qo'sha yoki o'chira olardi. Kalit — eski «Sozlamalar» bo'limi (constants/settings.js): yangi
+// versiyadagi alohida sahifalar (/settings-reasons, /settings-leads, …) rollar oynasida yo'q, ularni faqat direktor
+// va cheklovsiz xodim ochadi. Direktor hammasini yozadi. Yangi `kind` qo'shilsa — shu jadvalga ham yoziladi (tsc).
+//
+// `null` — FAQAT DIREKTOR (825 javobi, 130-qism): pul hisobiga kiradigan ro'yxatlar — hamkor ulushi, 3-shaxs
+// balansi, soliq va oylik foiz darajasi (yangi sahifalar /settings-partners va /settings-payroll ham faqat
+// direktorniki). Hamkorlar va 3-shaxslarni faqat direktor ko'radi ham (DIRECTOR_READ_KINDS). Soliq va foiz
+// darajalarini esa xodim kartasi tanlash uchun o'qiydi — o'qish sahifa ruxsati bo'yicha qoladi.
+// Tekshiruv: lib/settingsListAccess.ts.
+export const LIST_WRITE_PAGE: Readonly<Record<SettingsListKind, string | null>> = {
+  holidays: "/settings-general",
+  "payment-methods": "/settings-finance",
+  reasons: "/settings-academic",
+  activities: "/settings-academic",
+  "assessment-levels": "/settings-academic",
+  "lead-colors": "/settings-sales",
+  hashtags: "/settings-sales",
+  "student-categories": "/settings-sales",
+  "sms-devices": "/settings-sales",
+  "degrees-manager": "/settings-management",
+  "degrees-teacher": "/settings-management",
+  partners: null,
+  "third-persons": null,
+  taxes: null,
+  "monthly-percents": null,
+};
 export const DIRECTOR_READ_KINDS: ReadonlySet<SettingsListKind> = new Set<SettingsListKind>(["partners", "third-persons"]);

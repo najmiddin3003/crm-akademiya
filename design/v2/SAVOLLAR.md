@@ -4956,11 +4956,29 @@ Sinov (lokal; vaqtincha moderator va o'qituvchi hisoblari, keyin o'chirildi): di
 moderator va o'qituvchida to'rt ro'yxatga yozish 403, hamkorlar va 3-shaxsni o'qish 403, soliq va foizni o'qish 200,
 boshqa ro'yxat («Sabablar») avvalgidek. Eski «Moliya»da moderatorga 5 ta tab. Xarita o'zgarmadi.
 
-**874. Savol: qolgan sozlama ro'yxatlariga yozish** — savol
+**874. Savol: qolgan sozlama ro'yxatlariga yozish** — savol (875 da yopildi)
 Shu umumiy `/api/settings-lists` orqali qolgan 11 ta ro'yxat (to'lov turlari, sabablar, bayramlar, hashtaglar,
 baho darajalari va boshqalar) hali ham 27 ta sahifadan istalgan birining ruxsati bilan yoziladi. Masalan, faqat
 «Guruhlar» ruxsati bor xodim to'lov turini qo'sha yoki o'chira oladi (sahifada tugma yo'q, lekin so'rov o'tadi).
 Har ro'yxatga yozishni o'z sozlama sahifasining ruxsati bilan cheklaymizmi?
+
+**875. Sozlama ro'yxatlariga yozish — o'z bo'limi ruxsati bilan** — qilindi (874 javobi)
+131-qism (14.12.2026). Egasi «Ha» dedi. Endi `/api/settings-lists` ga yozish (qo'shish, tahrirlash, o'chirish)
+ro'yxat tahrirlanadigan sozlama bo'limining ruxsatini so'raydi (`lib/settingsLists.ts` → LIST_WRITE_PAGE):
+- Bayram kunlari — «Sozlamalar → Umumiy» (`/settings-general`);
+- To'lov turlari — «Sozlamalar → Moliya» (`/settings-finance`);
+- Sabablar, qo'shimcha mashg'ulotlar, baholash darajalari — «Sozlamalar → O'quv» (`/settings-academic`);
+- Lid ranglari, hashtaglar, o'quvchi toifalari, SMS qurilmalari — «Sozlamalar → Sotuv» (`/settings-sales`);
+- Menejer va o'qituvchi darajalari — «Sozlamalar → Boshqaruv» (`/settings-management`);
+- hamkorlar, 3-shaxs, soliq, foiz darajalari — faqat direktor (873).
+Direktor va cheklovsiz xodim avvalgidek hammasini yozadi. O'qish o'zgarmadi — xodim kartasi va boshqa sahifalar
+ro'yxatlarni avvalgidek o'qiydi. Yangi versiyadagi alohida sahifalar (`/settings-reasons`, `/settings-leads`, …)
+rollar oynasida yo'q, shuning uchun kalit — eski bo'lim. Jadval hamma ro'yxat turini qamrashi shart: yangi tur
+qo'shilsa va jadvalga yozilmasa, tsc xato beradi.
+Sinov (lokal; vaqtincha moderator va o'qituvchi hisoblari, moderator roliga vaqtincha ruxsat ro'yxati — keyin
+hammasi tiklandi): faqat «Guruhlar» ruxsati bilan — 11 ro'yxatning hammasiga yozish 403 (ilgari qo'shish o'tardi);
+«O'quv» ruxsati qo'shilgach — sabablar, mashg'ulotlar, baholash darajalari ochildi, qolganlari 403; cheklovsiz
+o'qituvchi va direktor — avvalgidek. Xarita o'zgarmadi.
 
 ## Reja
 
