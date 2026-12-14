@@ -185,6 +185,9 @@ const SHARED_EXTRA = [
   // Chek kassadan, o'quvchi kartasidan, ega kassasidan va buyruqlar oynasidan ochiladi; bo'lim ruxsatiga
   // bog'lansa, boshqa joydan ochilgan chek manzilsiz chiqardi. O'zgartirish (PUT) route ichida faqat admin.
   "/api/center-profile",
+  // Rol nomlari — faqat {id, name} (components/employees/useRoleNames.ts, 122-qism). «Tug'ilgan kunlar» hammaga
+  // ochiq sahifa, u ham xodim rolining nomini ko'rsatadi; /api/roles esa ruxsatlar bilan keladi va yopiq qoladi.
+  "/api/roles/names",
 ];
 
 /**

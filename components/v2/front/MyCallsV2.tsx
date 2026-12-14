@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarCheck, CircleCheck, Clock, Eye, Loader2, Phone } from "lucide-react";
 import { useT } from "@/components/shared/Language";
 import { useReportData } from "@/components/v2/reports/reportHooks";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { Card, CardTitle } from "@/components/v2/teacher/teacherBits";
@@ -33,7 +34,9 @@ export default function MyCallsV2({ as }: { as?: string }) {
   const { t } = useT();
   const fmt = useProfileFmt();
   const [period, setPeriod] = useState<"bugun" | "hafta" | "oy">("oy");
-  const { data: d, error } = useReportData<Stats>(`/api/front?view=stats&period=${period}${as ? `&as=${encodeURIComponent(as)}` : ""}`);
+  const { data: d, error, errorStatus, errorText } = useReportData<Stats>(`/api/front?view=stats&period=${period}${as ? `&as=${encodeURIComponent(as)}` : ""}`);
+  // 403 — sahifa boshqa lavozim uchun (API izohi bilan); qolgani — umumiy xato.
+  if (error && errorStatus === 403) return <NoAccessV2 text={errorText} />;
   if (error)
     return (
       <div data-ui="v2" className="p-4">

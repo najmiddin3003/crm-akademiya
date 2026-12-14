@@ -8,12 +8,13 @@ import { useEffect, useState } from "react";
 // (`turi: "staff"`, `hr_employees.centerRoleId`, lib/roles.ts) jadval va
 // profilda umumiy «Xodim» emas, o'z rolining nomi bilan ko'rinsin. Ro'yxat
 // sahifa davomida bir marta o'qiladi (modul keshi); xato bo'lsa keyingi
-// chaqiruv qayta urinadi.
+// chaqiruv qayta urinadi. Manba — /api/roles/names (faqat id va nom, har bir
+// xodimga ochiq; 122-qism): /api/roles «Rollar»/«Xodimlar» ruxsatini so'raydi.
 
 let cache: Promise<Map<number, string>> | null = null;
 
 function loadRoleNames(): Promise<Map<number, string>> {
-  cache ??= fetch("/api/roles")
+  cache ??= fetch("/api/roles/names")
     .then((r) => r.json())
     .then((d: { ok?: boolean; roles?: { id: number; name: string }[] }) =>
       new Map((d?.ok && Array.isArray(d.roles) ? d.roles : []).map((r) => [Number(r.id), String(r.name)] as const)),

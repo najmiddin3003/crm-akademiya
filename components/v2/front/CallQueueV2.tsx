@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { fieldCls } from "@/components/v2/form/fields";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import { useReportData } from "@/components/v2/reports/reportHooks";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import V2Select from "@/components/v2/ui/V2Select";
@@ -70,13 +71,15 @@ const fmtPhone = (p: string) => {
 export default function CallQueueV2({ as }: { as?: string }) {
   const { t } = useT();
   const q = as ? `&as=${encodeURIComponent(as)}&mode=moderator` : "";
-  const { data: d, error, reload } = useReportData<Queue>(`/api/front?view=queue${q}`);
+  const { data: d, error, errorStatus, errorText, reload } = useReportData<Queue>(`/api/front?view=queue${q}`);
   const [tab, setTab] = useState<"navbat" | "bajarildi">("navbat");
   const [selKey, setSelKey] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
   // «Lidlar» ruxsati bo'lmasa lid sahifasiga havola ko'rsatilmaydi — u yerda «ruxsat yo'q» chiqadi (FrontHomeV2 dagidek).
   const canLeads = useCanOpen("/orders-list");
 
+  // 403 — sahifa boshqa lavozim uchun (API izohi bilan); qolgani — umumiy xato.
+  if (error && errorStatus === 403) return <NoAccessV2 text={errorText} />;
   if (error)
     return (
       <div data-ui="v2" className="p-4">

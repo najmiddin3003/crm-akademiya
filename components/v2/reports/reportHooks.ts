@@ -5,7 +5,7 @@ import { useBranch } from "@/components/shared/BranchContext";
 import { useT } from "@/components/shared/Language";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { collapseBranchPools } from "@/lib/branchPools";
-import { fetchJson } from "@/lib/fetchJson";
+import { ApiError, fetchJson } from "@/lib/fetchJson";
 import { uzDateIso } from "@/lib/uzTime";
 
 // HISOBOTLAR (15-qism) — umumiy hook'lar: ma'lumot yuklash, sana yozuvlari, filiallar.
@@ -21,13 +21,16 @@ export interface ReportData<T> {
   /** Yangi so'rov ketyapti — eski ma'lumot xira turadi. */
   stale: boolean;
   error: boolean;
+  /** Xato bo'lsa — HTTP holati (403 — ruxsat yo'q, NoAccessV2) va serverning izohi; aks holda `null`. */
+  errorStatus: number | null;
+  errorText: string | null;
   reload: () => void;
 }
 
 /** `url` o'zgarsa qayta so'raydi; eski javob kechikib kelsa — tashlanadi. `null` — so'ramaydi. */
 export function useReportData<T>(url: string | null): ReportData<T> {
   const [got, setGot] = useState<{ key: string; data: T } | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [failed, setFailed] = useState<{ key: string; status: number | null; text: string | null } | null>(null);
   const [version, setVersion] = useState(0);
   const key = url ? `${url}#${version}` : null;
 
@@ -40,20 +43,22 @@ export function useReportData<T>(url: string | null): ReportData<T> {
         setGot({ key, data: d });
         setFailed(null);
       })
-      .catch(() => {
-        if (!off) setFailed(key);
+      .catch((e: unknown) => {
+        if (!off) setFailed({ key, status: e instanceof ApiError ? e.status : null, text: e instanceof ApiError ? e.serverError : null });
       });
     return () => {
       off = true;
     };
   }, [url, key]);
 
-  const error = failed !== null && failed === key;
+  const error = failed !== null && failed.key === key;
   return {
     data: got?.data ?? null,
     loading: !got && !error,
     stale: !!got && got.key !== key && !error,
     error,
+    errorStatus: error ? (failed?.status ?? null) : null,
+    errorText: error ? (failed?.text ?? null) : null,
     reload: () => setVersion((v) => v + 1),
   };
 }

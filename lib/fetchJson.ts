@@ -22,7 +22,11 @@
 // javob qaytaradi, `!d?.ok` esa ularni ham xato deb hisoblardi.
 
 export class ApiError extends Error {
-  constructor(message: string, public readonly status: number) {
+  /**
+   * `serverError` — HTTP xatosida server konvertidagi `error` matni (masalan 403: «Bu sahifa qabul admin va
+   * moderatorlar uchun»), bo'lsa. `message` o'zgarmaydi — uni ko'rsatadigan joylar avvalgidek ishlaydi.
+   */
+  constructor(message: string, public readonly status: number, public readonly serverError: string | null = null) {
     super(message);
     this.name = "ApiError";
   }
@@ -30,7 +34,10 @@ export class ApiError extends Error {
 
 export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
-  if (!res.ok) throw new ApiError(`${url}: HTTP ${res.status}`, res.status);
+  if (!res.ok) {
+    const body = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
+    throw new ApiError(`${url}: HTTP ${res.status}`, res.status, typeof body?.error === "string" && body.error ? body.error : null);
+  }
 
   const ct = res.headers.get("content-type") || "";
   if (!ct.includes("application/json")) {

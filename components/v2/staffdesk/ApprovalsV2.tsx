@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { fieldCls } from "@/components/v2/form/fields";
 import { initialsOf } from "@/components/v2/employees/employeeBits";
 import { useReportData } from "@/components/v2/reports/reportHooks";
+import NoAccessV2 from "@/components/v2/ui/NoAccessV2";
 import { NoticeBar } from "@/components/v2/students/lists/listKit";
 import { useProfileFmt } from "@/components/v2/students/profile/profileBits";
 import { primaryBtn, secondaryBtn } from "@/components/v2/ui/buttons";
@@ -33,9 +34,11 @@ type Filter = "all" | ApprovalItem["kind"];
 
 export default function ApprovalsV2({ as, openKey }: { as?: string; openKey?: string }) {
   const { t } = useT();
-  const { data: d, error, reload } = useReportData<Data>(`/api/staff-desk?view=approvals${deskQs(as, "manager")}`);
+  const { data: d, error, errorStatus, errorText, reload } = useReportData<Data>(`/api/staff-desk?view=approvals${deskQs(as, "manager")}`);
   const [filter, setFilter] = useState<Filter>("all");
   const [sel, setSel] = useState<string | null>(openKey ?? null);
+  // 403 — sahifa boshqa lavozim uchun (API izohi bilan); qolgani — umumiy xato.
+  if (error && errorStatus === 403) return <NoAccessV2 text={errorText} />;
   if (error)
     return (
       <div data-ui="v2" className="p-4">

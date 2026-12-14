@@ -4800,6 +4800,25 @@ Brauzerda «Javob berdi» → «Birinchi darsga yozish» → guruh → kun → �
 bosqichiga o'tdi, o'qituvchi guruhdan olindi, sahifada 403 bo'lmadi. Noto'g'ri so'rovlar (rad, boshqa guruh,
 noto'g'ri sana, guruhsiz, yo'q lid) 400/404 qaytardi.
 
+**865. «Ruxsat yo'q» kartasi va «Tug'ilgan kunlar»dagi rol nomlari** — qilindi
+122-qism (14.12.2026). 862 dagi qolgan ikki mayda kamchilik yopildi.
+- **«Tasdiqlashlar», «Qo'ng'iroq navbati», «Natijalarim»** hammaga ochiq sahifalar, lekin ma'lumoti bitta lavozimga
+  tegishli. Boshqa xodim ochganda API 403 qaytaradi, sahifa esa umumiy «Ma'lumot yuklanmadi» der edi. Endi
+  `NoAccessV2` kartasi chiqadi: «Ruxsat yo'q», serverning izohi («Bu sahifa qabul admin va moderatorlar uchun»,
+  «Bu sahifa menejer, IT va xizmat xodimlari uchun»), «Kerak bo'lsa, rahbaringizga murojaat qiling» va «Bosh
+  sahifaga» tugmasi.
+  - Buning uchun `fetchJson` HTTP xatosida server izohini `ApiError.serverError` ga saqlaydi (`message`
+    o'zgarmadi).
+  - `useReportData` endi `errorStatus` va `errorText` ni ham qaytaradi.
+- **Rol nomlari** (`useRoleNames`) endi `/api/roles/names` dan olinadi: faqat `{id, name}`, tizimga kirgan har bir
+  xodimga ochiq (SHARED). `/api/roles` rollarning ruxsatlari bilan keladi va «Rollar»/«Xodimlar» ruxsatisiz yopiq
+  qoladi. Ilgari shu ruxsati yo'q xodim «Tug'ilgan kunlar»da qo'lda qo'shilgan rol nomi o'rniga faqat «Xodim» ko'rardi.
+Sinov: faqat bitta hisobot ruxsati bor vaqtinchalik o'qituvchi.
+- Uch sahifada karta aniq izoh bilan chiqdi.
+- «Tug'ilgan kunlar»da vaqtinchalik rol bilan «Xodim · Ofis menejeri (sinov)» ko'rindi, sahifada 403 yo'q.
+- `/api/roles` unga 403 bo'lib qoldi.
+Xaritada farq: faqat `/api/roles/names` (SHARED) qo'shildi.
+
 ## Reja
 
 **Keyinroq — o'quvchi va ota-ona kabinetiga SMS kod bilan kirish** (egasi, 18.11.2026; 42-qism rasmlari)

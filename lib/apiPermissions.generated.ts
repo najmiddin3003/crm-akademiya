@@ -104,6 +104,7 @@ export const SHARED_API: readonly string[] = [
   "/api/people/directory",
   "/api/profile",
   "/api/pupils",
+  "/api/roles/names",
   "/api/search/global",
   "/api/search/students",
   "/api/sessions",
